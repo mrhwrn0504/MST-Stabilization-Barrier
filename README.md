@@ -55,15 +55,13 @@ Following standard Lean 4 + paper repository conventions (cf. `teorth/pfr`, `Pri
 │   ├── main.tex                  # Complete paper (uses official nips_2017.sty)
 │   ├── main.pdf                  # Compiled 10-page PDF manuscript
 │   ├── nips_2017.sty             # Official NIPS 2017 style file
-│   ├── references.bib            # Verified bibliography
-│   └── tex_to_pdf_html.py        # Reproducible MathJax CHTML + headless Edge PDF builder
+│   └── references.bib            # Verified bibliography
 ├── verification/                 # Exact arbitrary-precision Python verification suites
 │   ├── verify_b05_s226_s229.py
 │   ├── verify_round3_tomography.py
 │   ├── verify_s237_s238_sandwich.py
 │   ├── verify_step1_parity_master.py
 │   └── probe_step1_round2_rigidity.py
-├── docs/                         # Detailed technical reports (S226-S242)
 ├── CITATION.cff                  # GitHub native citation metadata
 ├── CONTRIBUTING.md               # Contribution & zero-sorry guidelines
 └── LICENSE                       # Apache License 2.0
