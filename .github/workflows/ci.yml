@@ -18,11 +18,11 @@ jobs:
           echo "$HOME/.elan/bin" >> $GITHUB_PATH
       - name: Build all 8 Lean modules (zero sorry check)
         run: |
-          lake build
-          ! grep -rnE '\bsorry\b|\badmit\b' B05Lean/ B05Lean.lean
-      - name: Audit axioms on core theorems
+          lake build 2>&1 | tee build.log
+          ! grep -q "uses 'sorry'" build.log
+      - name: Audit axioms on core theorems (zero sorryAx check)
         run: |
-          lake env lean --stdin <<'EOF'
+          lake env lean --stdin <<'EOF' | tee axioms.log
           import B05Lean
           #print axioms B05Lean.unique_primitive_factorization
           #print axioms B05Lean.b02_filter_S1
@@ -36,6 +36,7 @@ jobs:
           #print axioms B05Lean.tmTable_bit
           #print axioms B05Lean.mul_free_affine_tail_freeze
           EOF
+          ! grep -q "sorryAx" axioms.log
 
   python-verification:
     name: Python Exact Arithmetic Verification
