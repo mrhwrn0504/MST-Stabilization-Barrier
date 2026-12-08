@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use this paper, formalization, or verification suite, please cite it as below."
+title: "Stabilization Barriers, Nested Floor Lower Bounds, and the Arithmetic Complexity of Quadratic Integer Factorization and Parity"
+authors:
+  - family-names: Wang
+    given-names: Quanzhi
+    email: mrhwrn120504@gmail.com
+date-released: 2026-12-08
+license: Apache-2.0
+keywords:
+  - floor-operation
+  - arithmetic-complexity
+  - congruence-stabilization
+  - p-adic-newton-polygon
+  - lean4
+  - formal-verification
+  - quadratic-factorization
+  - parity

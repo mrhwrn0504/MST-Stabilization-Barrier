@@ -1,0 +1,6 @@
+name = "b05_lean4"
+version = "0.1.0"
+defaultTargets = ["B05Lean"]
+
+[[lean_lib]]
+name = "B05Lean"

@@ -1,0 +1,56 @@
+name: Lean 4 & Python Exact Verification CI
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  lean4:
+    name: Lean 4.36.0 Build & Axiom Audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan & Lean 4.36.0
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> $GITHUB_PATH
+      - name: Build all 8 Lean modules (zero sorry check)
+        run: |
+          lake build
+          ! grep -rnE '\bsorry\b|\badmit\b' B05Lean/ B05Lean.lean
+      - name: Audit axioms on core theorems
+        run: |
+          lake env lean --stdin <<'EOF'
+          import B05Lean
+          #print axioms B05Lean.unique_primitive_factorization
+          #print axioms B05Lean.b02_filter_S1
+          #print axioms B05Lean.b02_filter_S2
+          #print axioms B05Lean.newton_window_lemma
+          #print axioms B05Lean.polya_progression_p_val
+          #print axioms B05Lean.s234_superexp_tower
+          #print axioms B05Lean.s237_twin_identity
+          #print axioms B05Lean.s227_consecutive_gcd
+          #print axioms B05Lean.batch_legendre_carry_cancellation
+          #print axioms B05Lean.tmTable_bit
+          #print axioms B05Lean.mul_free_affine_tail_freeze
+          EOF
+
+  python-verification:
+    name: Python Exact Arithmetic Verification
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install numpy
+        run: pip install numpy
+      - name: Run all verification suites
+        run: |
+          python verification/verify_b05_s226_s229.py
+          python verification/verify_round3_tomography.py
+          python verification/verify_s237_s238_sandwich.py
+          python verification/verify_step1_parity_master.py
+          python verification/probe_step1_round2_rigidity.py

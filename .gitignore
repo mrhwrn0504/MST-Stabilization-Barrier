@@ -1,0 +1,26 @@
+# Lean 4 / Lake build artifacts
+.lake/
+build/
+
+# Python cache & virtualenvs
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# LaTeX intermediate files (keep paper/main.pdf tracked)
+paper/*.aux
+paper/*.bbl
+paper/*.blg
+paper/*.log
+paper/*.out
+paper/*.toc
+paper/*.fls
+paper/*.fdb_latexmk
+paper/*.synctex.gz
+paper/main.html
+
+# OS / Editor files
+.DS_Store
+Thumbs.db
+.vscode/
