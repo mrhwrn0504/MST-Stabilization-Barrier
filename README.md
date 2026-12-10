@@ -10,7 +10,7 @@
 [![Sorry Count](https://img.shields.io/badge/sorry-0-brightgreen.svg)](#lean-4-formalization)
 [![License](https://img.shields.io/badge/License-Apache_2.0-orange.svg)](LICENSE)
 
-[**Paper (PDF)**](paper/main.pdf) &bull; [**LaTeX Source**](paper/main.tex) &bull; [**Lean 4 Modules**](B05Lean/) &bull; [**Python Suites**](verification/) &bull; [**Citation**](CITATION.cff)
+[**Paper PDF (previous version; not regenerated on this branch)**](paper/main.pdf) &bull; [**LaTeX Source**](paper/main.tex) &bull; [**Lean 4 Modules**](B05Lean/) &bull; [**Python Suites**](verification/) &bull; [**Citation**](CITATION.cff)
 
 </div>
 
