@@ -14,6 +14,7 @@
 \newtheorem{definition}[theorem]{Definition}
 \theoremstyle{remark}
 \newtheorem{remark}[theorem]{Remark}
+\newtheorem{conjecture}[theorem]{Conjecture}
 
 \newcommand{\Z}{\mathbb{Z}}
 \newcommand{\N}{\mathbb{N}}
@@ -37,8 +38,8 @@
 \begin{document}
 \maketitle
 \begin{abstract}
-We study the worst-case deterministic arithmetic step complexity $T_B(n)$ of complete integer linear factorization of quadratic polynomials $aX^2+bX+c$ ($|a|,|b|,|c|<2^n$, $n$ unknown) and bit-parity $\mathrm{PARITY}_n(x)$ in the unit-cost integer computation-tree model $\MB$ over $\{+,-,\times,<,=,>,\lfloor u/v\rfloor,\mathrm{div}_{\mathrm{exact}}\}$ with free constants $\{0,1\}$. While unrestricted complexity remains open within $\Omega(\sqrt{\log n}) \le T_B(n) \le O(\sqrt{n})$, we establish: (1)~an unconditional $2^{\Omega(T^2)}$ modulus barrier proving that every congruence-stabilization proof is capped at $\Omega(\sqrt{\log n})$, paired with a square-root filter solving every fixed $1$-parameter unimodular family $S(K)$ in $O(\sqrt{\log n})$ steps; (2)~$\Omega(\log n)$ non-stabilizing lower bounds on a two-sided Thue--Morse sandwich hard core for parallel, $2$-layer bilinear, affine-denominator, and unbounded-depth Euclidean nested floors via $\Rring$-pseudo-division and $3$D Heisenberg nilmanifold decoupling; (3)~sharp $N^{1/3}$ twin geometry, UFD reduction no-go theorems, adaptive/stripped parameterized upper bounds, and calibrated circuit barrier $\max(D_{\TC},\log S_{\TC})=\Omega(\sqrt{n})$; and (4)~for $\mathrm{PARITY}_n$, $\Omega(n/\log n)$--$\Omega(\log n)$ non-stabilizing lower bounds across real linear, small-divisor/quotient, and multiplication-free subclasses, a zero-cheat $O(\sqrt{n})$ upper bound, and a Razborov--Rudich-style pseudorandomness obstruction. All $36$ core theorems across $8$ modules are verified in Lean~4.36.0 with zero \texttt{sorry}s.
-\end{abstract}
+We study the worst-case deterministic arithmetic step complexity $T_B(n)$ of complete integer linear factorization of quadratic polynomials $aX^2+bX+c$ ($|a|,|b|,|c|<2^n$, $n$ unknown) and bit-parity $\mathrm{PARITY}_n(x)$ in the unit-cost integer computation-tree model $\MB$ over $\{+,-,\times,<,=,>,\lfloor u/v\rfloor,\mathrm{div}_{\mathrm{exact}}\}$ with free constants $\{0,1\}$. The unrestricted quadratic-factorization complexity remains open within $\Omega(\sqrt{\log n}) \le T_B(n) \le O(\sqrt{n})$. We establish: (1) an explicit $2^{\Omega(T^2)}$ modulus obstruction for the particular congruence-stabilization gadget studied here, paired with a square-root filter for two fixed one-parameter matrix families; (2) an algebraic $\Rring$-pseudo-division procedure and a candidate two-sided Thue--Morse sandwich construction for restricted nested-floor lower bounds. The proposed $\Omega(\log n)$ bounds are stated as a conjecture, not as proved results: the required uniform denominator estimates, quantitative equidistribution hypotheses, and branch-cell selection argument remain open; (3) twin identities, a Pell--6 example, parameterized algorithms, and a collection of parity investigations; and (4) eight Lean~4.36.0 modules that compile without \texttt{sorry}, with selected declarations axiom-audited by CI. The Lean development does not formalize the nested-floor conjecture or the claimed quantitative Thue--Morse estimates.
+\end{abstract}\end{abstract}
 
 % ==============================================================================
 \section{Introduction}\label{sec:intro}
@@ -46,10 +47,11 @@ We study the worst-case deterministic arithmetic step complexity $T_B(n)$ of com
 
 Given $a,b,c \in \Z$ with $a \neq 0$ and $|a|,|b|,|c|<2^n$, \emph{complete quadratic integer factorization} asks to output $(p,q,r,s)\in\Z^4$ with $(pX+q)(rX+s)=aX^2+bX+c$ (any valid factorization suffices when non-primitive), or report irreducibility over $\Z[X]$. We work in the unit-cost deterministic integer computation-tree model $\MB$ of Mansour, Schieber, and Tiwari~\cite{MST91gcd,MST91floor}: the input is $(a,b,c)$ ($n$ is \emph{not} given), the only free constants are $0$ and $1$, and each operation in $\{+,-,\times,<,=,>,\lfloor u/v\rfloor,\mathrm{div}_{\mathrm{exact}}\}$ costs $1$ step (exact division requires $v\neq 0$ and $v\mid u$ along the path). While square testing ($X^2-N$) has tight complexity $\Theta(\sqrt{\log n})$ and batched Farey/Kronecker GCD yields $T_B(n)=O(\sqrt{n})$, the unrestricted gap $\Omega(\sqrt{\log n}) \le T_B(n) \le O(\sqrt{n})$ has remained open for 35 years.
 
-\paragraph{Why $\Omega(\sqrt{\log n})$ resisted improvement, and how we bypass it.}
-Every known unconditional lower bound in $\MB$~\cite{MST91gcd,MST91floor,vdDM04,vdDM09} restricts inputs to an arithmetic progression $N=c+Lu$ where floor gates collapse to polynomials. Theorem~\ref{thm:barrier} proves unconditionally via a $(7t+O(1))$-step gadget that congruence stabilization forces $\log_2 L \ge 2^{\Omega(T^2)}$, capping it at $\Omega(\sqrt{\log n})$, while generalized Fermat solves every fixed $1$-parameter family $S(K)$ in $O(\sqrt{\log n})$ steps. To break $\Omega(\sqrt{\log n})$, Theorem~\ref{thm:nested} introduces a two-sided Thue--Morse sandwich family and $\Rring$-pseudo-division coupled with 3D Heisenberg nilmanifold decoupling~\cite{GT12}, yielding $\Omega(\log n)$ for nested rational floors. Sections~\ref{sec:twins}--\ref{sec:parity} map twin geometry, UFD no-go theorems, adaptive upper bounds, calibrated threshold-circuit barriers, and non-stabilizing $\mathrm{PARITY}_n$ bounds; Section~\ref{sec:lean} summarizes our zero-dependency Lean~4.36.0 formalization ($36$ theorems, $8$ modules, $0$ \texttt{sorry}s).
+\paragraph{Why did 35 years of lower bounds stall at $\Omega(\sqrt{\log n})$?}
+Theorem~\ref{thm:barrier}(1) analyzes one explicit stabilization gadget and shows that polynomial stabilization of its floor outputs on an arithmetic progression forces a large modulus. This is a limitation of that particular stabilization route, not a theorem about every possible lower-bound proof. We also give a square-root filter for two fixed one-parameter matrix families. Section~\ref{sec:nested} develops an algebraic pseudo-division procedure and a candidate Thue--Morse construction; the resulting $\Omega(\log n)$ nested-floor statements are explicitly left as Conjecture~\ref{conj:nested}. Sections~\ref{sec:twins}--\ref{sec:parity} record further identities, algorithms, and parity investigations.
 
 % ==============================================================================
+\section{Preliminaries% ==============================================================================
 \section{Preliminaries and Native Primitive Embedding}\label{sec:prelim}
 % ==============================================================================
 
@@ -175,99 +177,158 @@ For any prime $p \mid a_{k-1}$ ($e = v_p(a_{k-1})\ge 1$), Lemma~\ref{lem:newton}
 
 To establish $\Omega(\log n)$ lower bounds on a family that \emph{passes} the Square-Root Filter (Theorem~\ref{thm:barrier}(2)), we introduce a two-sided Thue--Morse sandwich family.
 
-\begin{definition}[Balanced Three-Way Thue--Morse Sandwich Family; Lean~\texttt{SandwichAndB02Filter.lean}]\label{def:sandwich}
-For each target bit-length $n$, choose two independent positive unimodular matrices $M_1 = M_1(t_n) = \begin{pmatrix}h_1 & g_1\\ a_1 & b_1\end{pmatrix}$ and $M_2 = M_2(t_n) = \begin{pmatrix}u_1 & u_2\\ v_1 & v_2\end{pmatrix}$ in $\SL_2(\Z_{>0})$ built from even-length prefixes ($t_n = \Theta(n)$) of the overlap-free Thue--Morse continued-fraction word $a_k = 1 + (s_2(k)\bmod 2)\in\{1,2\}$ so that $X_1 := h_1+g_1$, $Y_1 := a_1+b_1$, $U_2 := u_1+v_1$, $V_2 := u_2+v_2$ all lie in $[2^{n/6}, 2^{n/6+2}]$ (with $\gcd(X_1,Y_1)=\gcd(U_2,V_2)=1$). Varying $K \in [2^{n/6}, 2^{n/6+1}]$ defines
+\begin{definition}[Scaled two-sided Thue--Morse sandwich candidate; Lean~\texttt{SandwichAndB02Filter.lean}] \label{def:sandwich}
+Let $\omega_j=1+(s_2(j)\bmod 2)\in\{1,2\}$, and define
 \[
-M(K) \;:=\; M_1\cdot S_1(K)\cdot M_2 \;=\; \begin{pmatrix}h(K) & g(K)\\ a(K) & b(K)\end{pmatrix}\in\SL_2(\Z_{>0}),
+C_t^{(s)}:=\prod_{j=0}^{t-1}
+\begin{pmatrix}\omega_{j+s}&1\\1&0\end{pmatrix},
 \]
-producing the native primitive quadratic $f_K(X) = N(K)X^2 + (2E(K)-1)X + R(K)$ of~\eqref{eq:native-embed} with $N(K), E(K), R(K) < 2^n$.
+with factors in increasing order from left to right. For even $t_1,t_2$, set
+\[
+M_1=C_{t_1}^{(0)}=\begin{pmatrix}h_1&g_1\\a_1&b_1\end{pmatrix},
+\qquad
+M_2=(C_{t_2}^{(1000)})^{\mathsf T}
+=\begin{pmatrix}u_1&u_2\\v_1&v_2\end{pmatrix}.
+\]
+Thus $M_1,M_2$ are positive unimodular matrices for $t_1,t_2\ge2$. Put
+\[
+X_1=h_1+g_1,\quad Y_1=a_1+b_1,\quad
+U_2=u_1+v_1,\quad V_2=u_2+v_2.
+\]
+For a scale $m\ge1$, suppose the even prefix lengths have been selected so that, for some fixed absolute constant $C\ge1$,
+\[
+2^m\le X_1,Y_1,U_2,V_2\le C\,2^m.
+\]
+This prefix-selection assertion is a separate existence lemma; it is not proved in this paper version. Varying an integer $K\in[2^m,2^{m+1}]$ defines
+\[
+M(K):=M_1S_1(K)M_2
+=\begin{pmatrix}h(K)&g(K)\\a(K)&b(K)\end{pmatrix}\in\SL_2(\Z_{>0}),
+\]
+and the native primitive quadratic
+\[
+f_K(X)=N(K)X^2+(2E(K)-1)X+R(K)
+\]
+from~\eqref{eq:native-embed}, where $N=gh$, $E=hb$, and $R=ab$.
 \end{definition}
 
-Direct expansion yields $\det M(K)=1$ and leading $K^2$ terms
+Direct multiplication gives
 \[
-N(K) = 4U_2V_2 X_1^2 K^2 + O(K), \quad E(K) = 4U_2V_2 X_1Y_1 K^2 + O(K), \quad R(K) = 4U_2V_2 Y_1^2 K^2 + O(K),
+\begin{aligned}
+h(K)&=2X_1U_2K+g_1u_1-h_1v_1,\\
+g(K)&=2X_1V_2K+g_1u_2-h_1v_2,\\
+a(K)&=2Y_1U_2K+b_1u_1-a_1v_1,\\
+b(K)&=2Y_1V_2K+b_1u_2-a_1v_2.
+\end{aligned}
 \]
-so every nonzero $W \in \Rring$ of degree $d=\deg_{\Rring}(W)$ satisfies $W(K) = (4U_2V_2)^d\Phi_W(X_1,Y_1)K^{2d} + O(K^{2d-1})$. Note that if $W$ is allowed arbitrary $\Theta(n)$-bit coefficients (such as $W = Y_1^2 N - X_1^2 R$), $\Phi_W(X_1,Y_1)$ can vanish and $\deg_K W(K)$ can drop to~$1$. However, for any nonzero $W \in \Rring$ whose integer coefficients all have magnitude $< \min(X_1,Y_1)$ (in particular, bit-length $< n/6$), $\gcd(X_1,Y_1)=1$ and the Rational Root Theorem applied to $\Phi_W\not\equiv 0$ guarantee $\Phi_W(X_1,Y_1)\neq 0$, forcing $\deg_K W(K) = 2d$ to be strictly \emph{even}. Meanwhile, by Lemma~\ref{lem:unique}, any valid factorization must output $\pm h(K)$ or $\pm g(K)$, both of \emph{odd} degree~$1$ in $K$. Moreover, while $\lim_{K\to\infty} h(K)/g(K) = U_2/V_2 \in \Q$ for fixed $M_2$, the $\Theta(n)$-bit rational convergent $U_2/V_2$ approximates the non-quadratic Thue--Morse irrational to $O(2^{-n/3})$, defeating generalized Fermat factorization and all fixed bounded-height quadratic-remainder tables on $K \in [2^{n/6}, 2^{n/6+1}]$.
-
-\begin{lemma}[$\Rring$-Pseudo-Division Dichotomy]\label{lem:Rpseudodiv}
-Let $P,Q \in \Rring$ with $\deg_{\Rring}(P) > \deg_{\Rring}(Q) \ge 0$, and write $\Phi_Q = \gamma_Q \Phi_Q^{\mathrm{prim}}$ ($\gamma_Q = \cont(\Phi_Q)$). Iteratively cancelling $G_t = \gcd_{\Z[x,y]}(\Phi_{P_t}, \Phi_Q)$ and lifting $\Psi_t = \Phi_{P_t}/\Phi_Q^{\mathrm{prim}}$ into $\Rring$ via $x^{2i}y^{2j}\mapsto N^iR^j$ and $x^{2i+1}y^{2j+1}\mapsto E N^i R^j$ terminates in at most $\Delta d = \deg_{\Rring}(P)-\deg_{\Rring}(Q)$ steps with an exact identity $C\cdot P = A_{\mathrm{alg}}\cdot Q + P_{\mathrm{rem}}$ in $\Rring$ ($C \mid \gamma_Q^{\Delta d}$), yielding an exhaustive dichotomy:
-\begin{itemize}
-\item \textbf{Case~A ($\deg_{\Rring}(P_{\mathrm{rem}}) > \deg_{\Rring}(Q)$ and $\deg \widetilde{\Phi}_Q \ge 1$):} $\Res(\widetilde{\Phi}_{P_{\mathrm{rem}}}^{\mathrm{prim}}, \widetilde{\Phi}_Q^{\mathrm{prim}}) \neq 0$, and for $\Delta := \deg_{\Rring}(P_{\mathrm{rem}})-\deg_{\Rring}(Q) \ge 1$ with $\gcd(U_2V_2, \widetilde{\Phi}_Q^{\mathrm{prim}}(X_1,Y_1))=1$, the $\Q[K]$-quotient $A(K)$ of $P(K)/Q(K)$ has $K^{2\Delta}$-coefficient denominator
+Since all matrix entries are positive, for $K\ge1$ each of these entries is bounded below by its leading coefficient times $K$ and above by three times that quantity. Consequently
 \[
-\denom\bigl(\mathrm{coeff}_{K^{2\Delta}}(A)\bigr) \;\ge\; \frac{|\widetilde{\Phi}_Q^{\mathrm{prim}}(X_1,Y_1)|}{(\gamma_P/\gcd(\gamma_P,C\gamma_Q))\cdot 4^\Delta\cdot |\Res(\widetilde{\Phi}_{P_{\mathrm{rem}}}^{\mathrm{prim}},\widetilde{\Phi}_Q^{\mathrm{prim}})|} \;\gg\; 2^{\Omega(\log X_1)}.
+\begin{aligned}
+X_1^2U_2V_2K^2&\le N(K)\le9X_1^2U_2V_2K^2,\\
+X_1Y_1U_2V_2K^2&\le E(K)\le9X_1Y_1U_2V_2K^2,\\
+Y_1^2U_2V_2K^2&\le R(K)\le9Y_1^2U_2V_2K^2.
+\end{aligned}
 \]
-\item \textbf{Case~B ($\deg_{\Rring}(P_{\mathrm{rem}}) \le \deg_{\Rring}(Q)$):} On every residue class $K \equiv K_0 \pmod C$ (for $K \ge K_{\mathrm{thr}}$), $\lfloor P(K)/Q(K)\rfloor$ freezes identically to $\frac{1}{C}(A_{\mathrm{alg}}(N,E,R)-r_0) + c_0 \in \frac{1}{C}\Rring$. When $\gamma_Q = 1$ (e.g., $Q=N$ or $Q=N+1$), $C=1$ and no modulus restriction is required.
-\end{itemize}
-\end{lemma}
+Under the scale assumptions above and $K\in[2^m,2^{m+1}]$, all three coefficient bit-lengths are $6m+O_C(1)$. Thus the natural input-size parameter is $n=6m+O_C(1)$; the earlier requirement that all six factors be at least $2^{n/6}$ while also requiring $N<2^n$ is inconsistent and is withdrawn.
 
-\begin{theorem}[$\Omega(\log n)$ Lower Bounds for Nested Rational Floors]\label{thm:nested}
-Consider any depth-$T$ $\MB$ computation tree solving complete quadratic integer factorization on $n$-bit inputs. Allow arbitrary nested scale-invariant floors and arbitrary $\gamma_Q=1$ Case-B floors before layer~$1$, and an arbitrary floor-free algebraic tree after the final floor layer. Then there exists an absolute constant $c_0 > 0$ such that:
+The ratios $X_1/Y_1$ and $U_2/V_2$ are mediants of adjacent convergents of the two shifted Thue--Morse continued fractions. Since the partial quotients lie in $\{1,2\}$, these are $O(2^{-2m})=2^{-n/3+O(1)}$ approximations to their respective limits. The transpose in the definition of $M_2$ is important: without it, the column-sum ratio used in the matrix product need not converge to the continued-fraction limit.
+
+For $W\in\Rring$, let $\Phi_W$ denote its homogeneous top form as in Definition~\ref{def:Rring}. If $W\ne0$ and its integer coefficients have magnitude below $\min(X_1,Y_1)$, the Rational Root Theorem and $\gcd(X_1,Y_1)=1$ show that $\Phi_W(X_1,Y_1)\ne0$. This is only a non-vanishing statement: it gives the lower bound $|\Phi_W(X_1,Y_1)|\ge1$, not a bound of the form $X_1^\delta$. Such a quantitative lower bound is needed for the proposed Case-A denominator estimate and is not established here. In particular, the parity-of-$K$-degree argument is conditional on a separate quantitative height estimate for all reachable $W$.
+
+\begin{remark}[Algebraic pseudo-division procedure and its limits]
+The Python routine in \texttt{verification/verify\_b05\_s226\_s229.py} implements a proposed homogeneous-form cancellation procedure. Algebraically, it separates a residual-divisibility case (where the reduced homogeneous forms have nonzero resultant) from a degree-drop case. This is useful experimental infrastructure, but it does not by itself prove a uniform lower bound for the denominator of the quotient in $\Q[K]$.
+
+There are two concrete gaps in the previous denominator claim. First, the claimed Case-A estimate assumes
+$\gcd(U_2V_2,\widetilde\Phi_Q(X_1,Y_1))=1$, but this condition is not part of the construction and is not automatic. For the concrete Thue--Morse prefix pair used by the verification script, taking $P=R^2$ and $Q=N$ gives $\Phi_Q(x,y)=x^2$ and $\gcd(U_2V_2,X_1^2)>1$. Second, the Rational Root Theorem proves only that $\Phi_Q(X_1,Y_1)$ is nonzero under a coefficient-height hypothesis; it does not prove that its magnitude is a positive power of $X_1$. Therefore the former universal Case-A denominator lower bound is withdrawn. The finite Python stress tests do not establish either missing uniform statement.
+\end{remark}
+
+\begin{conjecture}[$\Omega(\log n)$ Lower Bounds for Restricted Nested Rational Floors]\label{conj:nested}
+Consider a depth-$T$ $\MB$ computation tree solving complete quadratic integer factorization on $n$-bit inputs, with free constants $\{0,1\}$ and the restricted floor patterns described below. The conjecture is that there is an absolute $c_0>0$ such that:
 \begin{enumerate}
-\item \emph{(Parallel arbitrary rational floors and remainders.)} If layer~$1$ executes $f$ parallel arbitrary rational floors $y_i = \lfloor P_i(a,b,c)/Q_i(a,b,c)\rfloor$ and remainders $P_i \bmod Q_i$, then $T \ge c_0 \log_2 n - O_f(\log\log n)$ for constant $f$, and $T = \Omega(\log n / \log\log n)$ for $f \le T$.
-\item \emph{(Two-layer adaptive bilinear rational-divisor nesting.)} If layer~$1$ computes $y_1 = \lfloor P_1/Q_1\rfloor$, branches via arbitrary algebraic comparisons on $(a,b,c,y_1)$ to a node $v$, and layer~$2$ computes $y_2 = \lfloor (A_v y_1 + B_v)/Q_{2,v}\rfloor$, then $T \ge c_0 \log_2 n - O(\log\log n)$.
-\item \emph{(Two-layer affine-denominator nesting.)} If layer~$2$ computes $y_2 = \lfloor P_2/(C_1 y_1 + C_0)\rfloor$ with non-cancelling $q_0 = C_1 A_1 + C_0$, $g = \deg_K(q_0)-\deg_K(C_1)\ge 2$, and $\Delta_2 = \deg_K(P_2)-\deg_K(q_0) < 2g$, then $T = \Omega(\log n)$.
-\item \emph{(Unbounded-depth Euclidean remainder chains.)} If any Case-A floor $y_1 = \lfloor P_1/Q_1\rfloor$ is followed by an unbounded depth (up to $T$) nested Euclidean remainder chain $r_0=Q_1$, $r_1=P_1-y_1 Q_1$, $y_{j+1}=\lfloor r_{j-1}/r_j\rfloor$, $r_{j+1}=r_{j-1}-y_{j+1}r_j$, then $T \ge c_0 \log_2 n - O(\log\log n)$.
+\item \emph{(Parallel rational floors and remainders.)} If layer~$1$ executes $f$ parallel rational floors $y_i=\lfloor P_i(a,b,c)/Q_i(a,b,c)\rfloor$ and remainders $P_i\bmod Q_i$, then $T\ge c_0\log_2n-O_f(\log\log n)$ for constant $f$, and $T=\Omega(\log n/\log\log n)$ for $f\le T$.
+\item \emph{(Two-layer adaptive bilinear nesting.)} If layer~$1$ computes $y_1=\lfloor P_1/Q_1\rfloor$, branches via algebraic comparisons on $(a,b,c,y_1)$ to a node $v$, and layer~$2$ computes $y_2=\lfloor(A_vy_1+B_v)/Q_{2,v}\rfloor$, then $T\ge c_0\log_2n-O(\log\log n)$.
+\item \emph{(Two-layer affine-denominator nesting.)} If layer~$2$ computes $y_2=\lfloor P_2/(C_1y_1+C_0)\rfloor$ with the non-cancellation and degree hypotheses stated in the original formulation, then $T=\Omega(\log n)$.
+\item \emph{(Unbounded-depth Euclidean remainder chains.)} If a Case-A floor is followed by an unbounded-depth nested Euclidean remainder chain, then $T\ge c_0\log_2n-O(\log\log n)$.
 \end{enumerate}
-\end{theorem}
+These are conjectural restricted-class statements, not a theorem about unrestricted $\MB$ computation trees.
+\end{conjecture}
 
-\begin{proof}[Proof Sketch]
-On the balanced sandwich family $M(K)$ (Definition~\ref{def:sandwich}), a depth-$T$ $\MB$ program (with free constants $\{0,1\}$ only) constructs polynomials in $\Rring$ of degree $\le 2^{O(T)}$ and integer-coefficient bit-length $\le 2^{C T}$ for an absolute constant $C$. Choosing $c_0 > 0$ small enough ensures that for $T \le c_0 \log_2 n$, every reachable nonzero $W \in \Rring$ (including after Case-B freezing and small-rational specialization) has all integer coefficients strictly smaller than $2^{n/6} \le \min(X_1, Y_1)$. By the Rational Root Theorem ($\gcd(X_1,Y_1)=1$), $\Phi_W(X_1,Y_1)\neq 0$, so $\deg_K W(K) = 2\deg_{\Rring}(W)$ is strictly \emph{even}, whereas any valid factor $\pm h(K)$ has \emph{odd} degree~$1$ in $K$.
+\begin{remark}[Proposed proof strategy; not a proof]
+The intended parity argument is that low-height nonzero elements of $\Rring$ have even $K$-degree, whereas the unique factor outputs $h(K)$ and $g(K)$ have degree one. To turn this into a lower bound one still needs all of the following:
+\begin{enumerate}
+\item a uniform prefix-selection lemma for the two shifted Thue--Morse matrices, with explicit constants and coefficient bit-lengths;
+\item a quantitative lower bound for $\left|\Phi_Q(X_1,Y_1)\right|$ for every reachable Case-A denominator, including a treatment of the exceptional common-factor cases;
+\item a uniform quantitative Weyl theorem for the complete vector of phases generated by all Case-A floors, with all nonzero integer combinations and the relevant coefficient-height ranges checked;
+\item an explicit filtered nilmanifold sequence, filtration, Mal'cev basis, and horizontal-character bounds for the proposed Heisenberg step;
+\item a branch-cell selection argument that produces more than the relevant polynomial degree many integer values of $K$ in one computation-tree cell; and
+\item a proof that Case-B freezing and all residue-class specializations preserve the required coefficient-height bound.
+\end{enumerate}
+Green--Tao's one-dimensional polynomial-orbit estimates do not automatically supply these multidimensional and nilmanifold hypotheses. Until these obligations are proved, Conjecture~\ref{conj:nested} remains open and is not formalized in Lean.
+\end{remark}
 
-\emph{(1)} By Lemma~\ref{lem:Rpseudodiv}, each floor is either Case~B (freezes to an $\Rring$-polynomial on residue classes mod $M_{\mathrm{all}}$) or Case~A (remainder denominator $\ge 2^{\Omega(\log X_1)}$). Modding out Case-B linear dependencies, quantitative Weyl equidistribution~\cite[Prop.~4.3]{GT12} implies the remaining Case-A fractional parts $(\theta_1,\dots,\theta_{a'})$ equidistribute on $\T^{a'}$ over $K\in[2^{n/6},2^{n/6+1}]$. By Remez--Markov, we pick a small open box $\mathcal{C}'\subset\T^{a'}$ avoiding all $\le 3^{T+1}$ comparison zero-loci; evaluating at a small-denominator rational point in $\mathcal{C}'$ collapses the output equation to $A(K) = \pm h(K) B(K)$ with $A,B \in \Rring$ of bounded coefficient height $< 2^{n/6}$ on $> \deg$ values of $K$, contradicting the even/odd $K$-degree parity!
-
-\emph{(2)--(3)} Assume $y_1$ is Case~A (else $y_2$ reduces to~(1)). For bilinear $y_2 = \lfloor(A_v y_1+B_v)/Q_{2,v}\rfloor$, choosing a clean $\theta_1$-interval routing to one node $v^*$ and embedding $(\theta_1,\theta_2)$ into the 3D Heisenberg nilmanifold, Green--Tao~\cite[Thm.~2.9]{GT12} forces a nontrivial integer combination of the inner and outer phase coefficients to lie in Case~B. In the resulting decoupling identity, all $\delta_1$-cross terms cancel identically, collapsing $y_2$ into $\operatorname{Frac}(\Rring)$ and reducing to 1D Weyl on $\theta_1$. The affine-denominator case $\Delta_2 < 2g$ truncates at $O(\theta_1)$ and reduces directly to~(2).
-
-\emph{(4)} Restricting $\theta_1$ to the golden-ratio cylinder $I_{[1,\dots,1]}\subset(0,1)$ of width $\Theta(\varphi^{-2T})$ freezes every Euclidean quotient $y_2=\dots=y_T=1$, making all remainders $r_j$ $\Z$-linear in $(Q_1,r_1)$; 1D Weyl on $\theta_1$ then forces $T \ge c_0\log_2 n - O(\log\log n)$.
-\end{proof}
-
-\begin{remark}[Hyperbolic Remainder Boundary]
-The exact analytic boundary of two-layer rational-divisor nesting is the hyperbolic remainder floor $y_2 = \lfloor P_2/(P_1 - y_1 Q_1)\rfloor$ with $\deg_{\Rring}(P_2) > \deg_{\Rring}(Q_1)$, where $P_2/r_1$ exhibits a $1/\theta_1$ pole coupled with non-vanishing $O(K^{2\Delta_2-1})$ remainders. Moreover, pinning $r_1(K,L)$ to a small constant on a two-parameter family $(K,L)\in[1,2^{n/4}]^2$ has expected solution count $2^{n/2}/Q_1 = O(1)$, ruling out algebraic constant-remainder bypasses.
+\begin{remark}[Hyperbolic remainder boundary: heuristic]
+The floor $y_2=\lfloor P_2/(P_1-y_1Q_1)\rfloor$ is a candidate boundary case because the denominator is the first remainder and may create a $1/\theta_1$ pole. The expected-solution-count heuristic for pinning a remainder on a two-parameter family is not a proof that all algebraic bypasses are impossible.
 \end{remark}
 
 % ==============================================================================
-\section{Twin Geometry, UFD No-Go, and Circuit Barrier Calibration}\label{sec:twins}
+\section{Twin Identities, Pell--6 Example, and Circuit Barrier Calibration}\label{sec:twins}
 % ==============================================================================
 
-\begin{theorem}[Twin Geometry and UFD Reduction No-Go; Lean~\texttt{TwinDichotomy.lean}]\label{thm:twins}
+\begin{theorem}[Same-$N$ CRT identities and Pell--6 example]\label{thm:twins}
 \leavevmode
 \begin{enumerate}
-\item \emph{(Sharp same-$N$ uncertainty.)} Any two primitive $\IDEM_n$ instances sharing the same $N$ with distinct factorizations satisfy $|E_1-E_2| \ge N^{1/3} - 1$; this bound is tight up to constants via $u_1=6k+2$, $u_2=18k+7$, $\Delta=u_1u_2$, $v_1=\Delta-1$, $v_2=(\Delta+1)/3$.
-\item \emph{($2^n$-factor Archimedean Lipschitz separation and $O(1)$-distance dichotomy.)} For every solution $(X,Y)$ of $X^2-6Y^2=1$, the primitive $\Delta=1$ quadratics $f^{(1)}(Z) = (XZ+(3X-6Y))((X-Y)Z+(4X-9Y))$ and $f^{(2)}(Z) = ((6Y-X)Z+(24Y-9X))(YZ+(3Y-X))$ satisfy $f^{(1)}(Z)-f^{(2)}(Z)\equiv Z^2+6Z+3$ while $|h_1-h_2|=\Theta(2^{n/2})$. Conversely, \emph{any} two $\IDEM_n$ instances satisfy
+\item \emph{(CRT structure; no separation bound.)} For two positive unimodular matrices $M_i=\begin{pmatrix}h_i&g_i\\a_i&b_i\end{pmatrix}$ with the same $N=h_ig_i$ and $E_i=h_ib_i$, define
 \[
-\Delta N\cdot R_2 + \Delta R\cdot N_2 - 2\Delta E\cdot E_2 \;=\; \Delta E(\Delta E - 1) - \Delta N\cdot\Delta R,
+u_{00}=\gcd(h_1,h_2),\quad u_{01}=\gcd(h_1,g_2),\quad
+u_{10}=\gcd(g_1,h_2),\quad u_{11}=\gcd(g_1,g_2).
 \]
-so every $O(1)$-distance twin forces $E_2/N_2$ to approximate a bounded-height quadratic irrational to $O(1/N)$ (killed in $O(\sqrt{\log n})$ steps by quadratic remainders; for Pell-6, $|b_2^2-6b_2g_2+3g_2^2|=1$), whereas non-quadratic hard cores have $\Omega(N^{1/4})$ isolation.
-\item \emph{(UFD reduction no-go.)} There exists no non-trivial polynomial reduction from general $\GCD(x,y)$ to quadratic factorization, nor from quadratic factorization to $\IDEM_n$ (by unique factorization in $\Z[g_1,g_2,u,v]$ under the scaling $(g_1,g_2,u,v)\mapsto(\lambda g_1,\lambda^{-1}g_2,\lambda^{-1}u,\lambda v)$).
+These factors are pairwise coprime, their product is $N$, and
+\[
+u_{00}u_{11}\mid(E_1-E_2),\quad
+E_1-E_2\equiv-1\pmod{u_{01}},\quad
+E_1-E_2\equiv1\pmod{u_{10}}.
+\]
+These relations do not imply a universal $N^{1/3}$ separation.
+\item \emph{(Pell--6 exact pair.)} For every solution $(X,Y)$ of $X^2-6Y^2=1$, the two primitive quadratics
+\[
+f^{(1)}(Z)=(XZ+(3X-6Y))((X-Y)Z+(4X-9Y)),
+\]
+\[
+f^{(2)}(Z)=((6Y-X)Z+(24Y-9X))(YZ+(3Y-X))
+\]
+have determinant-one factor matrices and satisfy
+$f^{(1)}(Z)-f^{(2)}(Z)=Z^2+6Z+3$ and
+$(3Y-X)^2-6(3Y-X)Y+3Y^2=1$.
+\item \emph{(Exact twin identity.)} Any two $\IDEM_n$ instances satisfy
+\[
+\Delta N\cdot R_2+\Delta R\cdot N_2-2\Delta E\cdot E_2
+=\Delta E(\Delta E-1)-\Delta N\cdot\Delta R.
+\]
+If the deltas are bounded and $E_2/N_2$ is bounded, this gives an $O(1/N_2)$ approximation by an integer polynomial of degree at most two. The polynomial may be linear, reducible, or have rational roots; no algorithmic consequence is claimed without additional hypotheses.
 \end{enumerate}
 \end{theorem}
 
 \begin{proof}
-\emph{(1)} Write $N = h_1 g_1 = h_2 g_2$ with $\gcd(h_i,g_i)=1$ and $E_i \equiv 0 \pmod{h_i}$, $E_i \equiv 1 \pmod{g_i}$. Decompose $N = u_{00}u_{01}u_{10}u_{11}$ into pairwise coprime factors $u_{00}=\gcd(h_1,h_2)$, $u_{01}=\gcd(h_1,g_2)$, $u_{10}=\gcd(g_1,h_2)$, $u_{11}=\gcd(g_1,g_2)$. Then $u_{00}u_{11} \mid (E_1-E_2)$, while $E_1-E_2 \equiv -1 \pmod{u_{01}}$ and $E_1-E_2 \equiv 1 \pmod{u_{10}}$. Note that $|E_1-E_2|=1$ is impossible: if $E_2=E_1+1$, subtracting $E_1(E_1-1)=NR_1$ from $(E_1+1)E_1=NR_2$ forces $N \mid 2E_1$, so $2E_1=N$ ($0<E_1<N$), contradicting $N \mid \frac{N}{2}(\frac{N}{2}-1)$. Hence $E_1-E_2 \neq 0,\pm 1$, giving $|E_1-E_2| \ge \max(u_{00}u_{11},\, u_{01}-1,\, u_{10}-1) \ge (u_{00}u_{11} u_{01} u_{10})^{1/3} - 1 = N^{1/3} - 1$. Tightness via $\mathcal{T}_{\mathrm{cube}}(k)$ follows by direct substitution (Lean~\texttt{v3\_sameN\_cube\_bound}).
-
-\emph{(2)} Direct polynomial expansion using $X^2-6Y^2=1$ gives $f^{(1)}(Z)-f^{(2)}(Z) = Z^2+6Z+3$ identically (Lean~\texttt{s237\_twin\_identity}), while $h_1-h_2 = 2X-6Y = \Theta(N^{1/2}) = \Theta(2^{n/2})$ (Lean~\texttt{v3\_pell6\_exact}). For the converse, expanding $(E_2+\Delta E)^2 - (E_2+\Delta E) = (N_2+\Delta N)(R_2+\Delta R)$ and subtracting $E_2^2-E_2 = N_2R_2$ yields the stated linear Diophantine identity. Dividing by $N_2^2$ and substituting $R_2 = (E_2^2-E_2)/N_2$ turns it into a quadratic equation for $E_2/N_2$ with $O(1/N_2)$ error whenever $|\Delta N|,|\Delta E|,|\Delta R|=O(1)$, forcing $E_2/N_2$ to be an $O(1/N)$-convergent to a bounded-height quadratic irrational; generalized Fermat / quadratic remainder steps then factor it in $O(\sqrt{\log n})$ steps.
-
-\emph{(3)} A polynomial oracle for $\IDEM_n$ has coefficients $(N,E,R)$ satisfying $E^2-E=NR$. Writing $N=g_1 g_2 u v$ in the UFD $\Z[g_1,g_2,u,v]$ (after homogenizing by content), the scaling symmetry $(g_1,g_2,u,v)\mapsto(\lambda g_1,\lambda^{-1}g_2,\lambda^{-1}u,\lambda v)$ leaves $N,E,R$ invariant, prohibiting recovery of $\gcd(x,y)$ without solving an auxiliary factoring step, and symmetrically blocking polynomial reduction from general quadratic factorization to $\IDEM_n$.
-\end{proof}
-
-\begin{theorem}[Calibrated Circuit Barrier and Packing Obstruction]\label{thm:circuit}
-\leavevmode
-\begin{enumerate}
-\item \emph{(\texttt{CG-AK-Wall}.)} Every $T(n)$-step $\MB$ program compiles to a uniform $\TC$ circuit with $\max(D_{\TC},\log S_{\TC}) = O(T(n)+\log n)$. While Adleman--Kompella~\cite{AK88} combined with Hesse--Allender--Barrington~\cite{HAB02} yields randomized uniform (and non-uniform deterministic) $\TC$ circuits for $\GCD_n$ and $\IDEM_n$ with $D_{\TC}=O(1)$ and $\log S_{\TC}=O(\sqrt{n\log n})$ (breaking the product bound $D_{\TC}\log S_{\TC}=\Omega(n)$), both Chor--Goldreich~\cite{CG90} and~\cite{AK88,HAB02} obey $\max(D_{\TC},\log S_{\TC})=\Omega(\sqrt{n})$. Under this calibrated barrier, $T_B(n)=\Theta(\sqrt{n})$.
-\item \emph{(No $\mathrm{P}\neq\mathrm{NC}$ or $\tau$-conjecture obstruction to $\omega(\log n)$.)} Naive floor-extensions of the Shub--Smale $\tau$-conjecture fail in $2$ steps ($x\bmod 2$ has $2^{n-1}$ integer roots; Shamir~\cite{Shamir79} computes $M!$ in $O(\log M)$ steps). Meanwhile, $\MB$ lacks parallel lane-truncation: a single $\lfloor X/2\rfloor$ on a packed integer $X=\sum d_i B^i$ truncates only lane $i=0$ while leaking higher-lane remainders $(d_i\bmod 2)(B/2)$ into lane $i-1$.
-\end{enumerate}
-\end{theorem}
-
-\begin{proof}
-\emph{(1)} On $n$-bit inputs, each $\MB$ step acts on integers of bit-length at most $n \cdot 2^{O(T(n))}$. By Hesse--Allender--Barrington~\cite{HAB02}, iterated multiplication and integer division (hence $\lfloor u/v\rfloor$ and exact division) on $M$-bit integers admit uniform $\TC^0$ circuits of depth $O(1)$ and size $M^{O(1)}$. Unrolling a depth-$T(n)$ $\MB$ tree into $O(T(n))$ sequential $\TC^0$ layers gives $D_{\TC} = O(T(n))$ and $\log S_{\TC} = O(T(n) + \log n)$ (plus $O(\log n)$ to bound input bit-length). If $T(n) = o(\sqrt{n})$, this would yield a uniform $\TC$ circuit for $\IDEM_n$ with both $D_{\TC} = o(\sqrt{n})$ and $\log S_{\TC} = o(\sqrt{n})$, violating \texttt{CG-AK-Wall}. Note that~\cite{AK88} solves smoothness-based GCD in $O(1)$ parallel rounds with $\exp(O(\sqrt{n\log n}))$ processors, which when instantiated with~\cite{HAB02} breaks $D_{\TC}\log S_{\TC}=\Omega(n)$ while still obeying $\max(D_{\TC},\log S_{\TC})=\Omega(\sqrt{n})$.
-
-\emph{(2)} Writing $X = d_0 + \sum_{i=1}^{k-1} d_i B^i$ with even base $B=2^w$ and $0 \le d_i < B$, exact Euclidean division by~$2$ gives
+\emph{(1)} The divisibility and congruence statements follow from $E_i\equiv0\pmod{h_i}$ and $E_i\equiv1\pmod{g_i}$. Pairwise coprimality follows from $\gcd(h_i,g_i)=1$, and the four gcd factors account for each prime power of $N$. However, the claimed separation bound $|E_1-E_2|\ge N^{1/3}-1$ is false. For every odd $m\ge3$, take
 \[
-\left\lfloor \frac{X}{2} \right\rfloor \;=\; \left\lfloor \frac{d_0}{2}\right\rfloor + \sum_{i=1}^{k-1} \left\lfloor \frac{d_i}{2}\right\rfloor B^i + \sum_{i=1}^{k-1} (d_i \bmod 2)\frac{B}{2}\, B^{i-1},
+M_1=\begin{pmatrix}m&2\\(m-1)/2&1\end{pmatrix},\qquad
+M_2=\begin{pmatrix}2&m\\1&(m+1)/2\end{pmatrix}.
 \]
-so the parity carry $(d_i\bmod 2)(B/2)$ leaks into the high bit of lane $i-1$ whenever $d_i$ is odd, preventing single-floor SIMD truncation.
+Both matrices are positive and have determinant one. They give the same $N=2m$, but $E_1=m$ and $E_2=m+1$, so $|E_1-E_2|=1$ for arbitrarily large $N$.
+\emph{(2)} Direct expansion using $X^2-6Y^2=1$ gives the stated identities.
+\emph{(3)} Expanding $(E_2+\Delta E)^2-(E_2+\Delta E)=(N_2+\Delta N)(R_2+\Delta R)$ and subtracting $E_2^2-E_2=N_2R_2$ gives the exact identity. Substituting $R_2=(E_2^2-E_2)/N_2$ and setting $\alpha=E_2/N_2$ yields
+\[
+\Delta N\,\alpha^2-2\Delta E\,\alpha+\Delta R
+=\frac{\Delta E(\Delta E-1)-\Delta N\Delta R+\Delta N\alpha}{N_2},
+\]
+which is $O(1/N_2)$ when the deltas and $\alpha$ are bounded.
 \end{proof}
+
+\begin{remark}[A scaling symmetry is not a reduction no-go theorem]
+The displayed scaling action on $(g_1,g_2,u,v)$ shows that this particular parameterization is non-injective. By itself, non-injectivity does not rule out polynomial or arithmetic reductions between GCD and quadratic factorization. No UFD-based reduction no-go theorem is claimed here.
+\end{remark}
 
 % ==============================================================================
+\section{Parameterized Upper Bounds% ==============================================================================
 \section{Parameterized Upper Bounds and the Thue--Morse Hard Core}\label{sec:upper}
 % ==============================================================================
 
@@ -349,7 +410,7 @@ In $\MB$, standard pseudorandomness-based lower-bound frameworks fail before $O(
 \section{Machine Verification in Lean~4 and Open Frontier}\label{sec:lean}
 % ==============================================================================
 
-To eliminate algebraic and edge-case errors, we formalized $36$ core theorems across $8$ modules in Lean~4.36.0 (\texttt{b05\_lean4}) with \emph{zero external dependencies} (compiling from scratch via \texttt{lake build} in $\sim 5$s) and \emph{zero \texttt{sorry}s} (audited via \texttt{\#print axioms}):
+The repository contains $8$ Lean~4.36.0 modules with \emph{zero external dependencies}; the current CI builds the library and checks for \\texttt{sorryAx}. It runs \\texttt{\\#print axioms} on a selected list of $11$ declarations, not on every theorem in the repository. These formalizations verify the specific algebraic identities listed below; they do not formalize Conjecture~\\ref{conj:nested}, the quantitative prefix-selection claim, or the full same-$N$ separation statement (which is withdrawn).
 
 \begin{center}
 \begin{tabular}{@{}lll@{}}
@@ -357,11 +418,11 @@ To eliminate algebraic and edge-case errors, we formalized $36$ core theorems ac
 Lean~4 Module & Key Verified Theorems & Paper Reference \\
 \midrule
 \texttt{PrimitiveIdem.lean} & \texttt{idem\_identity}, \texttt{primitive\_content}, \texttt{unique\_primitive\_factorization} & Lemma~\ref{lem:unique} \\
-\texttt{RRingNormalForm.lean} & \texttt{RElemVal.eval\_mul}, \texttt{even\_odd\_monomial\_disjoint} & Definition~\ref{def:Rring} \\
-\texttt{SandwichAndB02Filter.lean} & \texttt{sandwich\_det\_one}, \texttt{b02\_filter\_S1}, \texttt{b02\_filter\_S2} & Thm.~\ref{thm:barrier}(2), Def.~\ref{def:sandwich} \\
+\texttt{RRingNormalForm.lean} & Pair-evaluator multiplication identity and elementary parity facts & Partial algebraic helper only \\
+\texttt{SandwichAndB02Filter.lean} & Matrix determinant, one entry decomposition, B-02 inequalities & Partial matrix/filter identities only \\
 \texttt{PadicNewtonWindow.lean} & \texttt{vpRat\_normalize}, \texttt{newton\_window\_lemma}, \texttt{s234\_ultrametric\_Ck\_dominance} & Lemma~\ref{lem:newton}, Thm.~\ref{thm:barrier}(1) \\
 \texttt{PolyaAndS234Barrier.lean} & \texttt{polya\_factorial\_mul\_lead\_int}, \texttt{polya\_progression\_p\_val}, \texttt{s234\_superexp\_tower} & Lemmas~\ref{lem:polya}--\ref{lem:tower} \\
-\texttt{TwinDichotomy.lean} & \texttt{s237\_twin\_identity}, \texttt{v3\_pell6\_exact}, \texttt{v3\_sameN\_cube\_bound} & Theorem~\ref{thm:twins} \\
+\texttt{TwinDichotomy.lean} & Exact twin identity, Pell--6 identities, conditional product inequality & Selected algebraic identities only \\
 \texttt{S227\_BarrierInvariants.lean} & \texttt{s225\_line1009\_counterexample}, \texttt{s227\_consecutive\_gcd}, \texttt{s202\_exact\_freeze} & Theorem~\ref{thm:upper} \\
 \texttt{Step1ParityAndCarry.lean} & \texttt{batch\_legendre\_carry\_cancellation}, \texttt{tmTable\_bit}, \texttt{mul\_free\_affine\_tail\_freeze} & Thms.~\ref{thm:parity-lb}--\ref{thm:parity-ub} \\
 \bottomrule
@@ -369,7 +430,7 @@ Lean~4 Module & Key Verified Theorems & Paper Reference \\
 \end{center}
 
 \paragraph{Open Frontier.}
-Theorems~\ref{thm:barrier} and~\ref{thm:pr-wall} prove that surpassing $\Omega(\sqrt{\log n})$ in unrestricted $\MB$ requires an invariant that is simultaneously \emph{non-stabilizing} and \emph{anti-pseudorandom}. Combining Theorems~\ref{thm:parity-lb}(2) and~\ref{thm:pr-wall}(2) highlights a sharp structural contrast: $\mathrm{PARITY}_n$ has tensor rank~$1$ across every bit partition and exact dyadic functional equations $t(2x)=t(x)$, $t(2x+1)=-t(x)$ ($|\Delta_k|\equiv 1$), whereas $2$--$3$-layer remainder gadgets inject near-full-rank ($2^{\Omega(n)}$) phase entanglement ($\Delta_k \approx 0$). However, two obstructions still block a naive anti-entanglement proof: (i)~balanced huge chunking floors such as $\lfloor x/2^{n/2}\rfloor$ satisfy $\log_2|v_1|,\log_2|q_1|=\Theta(n)$ while retaining tensor rank~$1$; and (ii)~rank-$1$ rigidity of the output alone does not forbid downstream arithmetic steps from algebraically cancelling correlated high-rank intermediates. Closing the unrestricted gap beyond $\Omega(\sqrt{\log n})$ on $\mathrm{PARITY}_n$ and $\mathcal{F}_{\{1,2\}}^{(t)}$ therefore awaits a method capable of ruling out both multi-scale rank-$1$ chunking and downstream high-rank cancellation simultaneously without congruence stabilization.
+Theorem~\ref{thm:barrier} and the experiments in~\ref{thm:pr-wall} indicate that surpassing $\Omega(\sqrt{\log n})$ in unrestricted $\MB$ requires an invariant that is simultaneously \emph{non-stabilizing} and \emph{anti-pseudorandom}. Combining Theorems~\ref{thm:parity-lb}(2) and~\ref{thm:pr-wall}(2) highlights a sharp structural contrast: $\mathrm{PARITY}_n$ has tensor rank~$1$ across every bit partition and exact dyadic functional equations $t(2x)=t(x)$, $t(2x+1)=-t(x)$ ($|\Delta_k|\equiv 1$), whereas $2$--$3$-layer remainder gadgets inject near-full-rank ($2^{\Omega(n)}$) phase entanglement ($\Delta_k \approx 0$). However, two obstructions still block a naive anti-entanglement proof: (i)~balanced huge chunking floors such as $\lfloor x/2^{n/2}\rfloor$ satisfy $\log_2|v_1|,\log_2|q_1|=\Theta(n)$ while retaining tensor rank~$1$; and (ii)~rank-$1$ rigidity of the output alone does not forbid downstream arithmetic steps from algebraically cancelling correlated high-rank intermediates. Closing the unrestricted gap beyond $\Omega(\sqrt{\log n})$ on $\mathrm{PARITY}_n$ and $\mathcal{F}_{\{1,2\}}^{(t)}$ therefore awaits a method capable of ruling out both multi-scale rank-$1$ chunking and downstream high-rank cancellation simultaneously without congruence stabilization.
 
 \bibliographystyle{plain}
 \bibliography{references}
