@@ -47,18 +47,18 @@ flowchart LR
 
 | Theorem | Scope | Headline Result | Verification |
 | :--- | :---: | :--- | :---: |
-| **Theorem 3.1(1)** (`S234`) | **Unconditional Barrier** | Explicit $(7t+O(1))$-step gadget forces $\log_2 L \ge 2^{\Omega(T^2)}$ on *every* arithmetic progression | Lean 4 + Python |
-| **Theorem 3.1(2)** (`B-02` Filter) | **Unconditional** | $T_B(X^2-N)=\Theta(\sqrt{\log n})$ and every fixed 1-parameter family $S(K)$ solves in $O(\sqrt{\log n})$ | Lean 4 + Python |
-| **Conjecture 4.2** (`S226, S230–232`) | **Restricted $\mathcal{M}_B$** | Candidate $\Omega(\log n)$ lower bounds; quantitative denominator and equidistribution steps remain open | Not formalized |
+| **Theorem 3.1(1)** (`S234`) | **Specific gadget** | Modulus obstruction for the stabilization gadget defined in the paper; not a universal limitation on all proof methods | Lean + Python components |
+| **Theorem 3.1(2)** (`B-02` Filter) | **Specific families** | Square-root filter for the two fixed one-parameter matrix families analyzed in the paper | Lean + Python components |
+| **Conjecture 4.2** (`S226, S230–232`) | **Restricted $\mathcal{M}_B$** | Candidate $\Omega(\log n)$ bounds; uniform denominator, equidistribution, and branch-cell steps remain open | Not formalized |
 | **Twin identities** (`S233, S237`) | **Algebraic examples** | Exact twin identity and Pell-6 example; universal $N^{1/3}-1$ separation withdrawn due to an infinite counterexample family | Lean 4 + Python |
-| **Conditional circuit remark** (`CG-AK-Wall`) | **Circuit Calibration** | Calibrates TC barrier to $\max(D_{\mathrm{TC}},\log S_{\mathrm{TC}})=\Omega(\sqrt{n})$ (AK88+HAB02 break $D\log S=\Omega(n)$) | Analytic |
-| **Theorem 6.1** (`S227–238`) | **Selected algorithms** | Consecutive-remainder and $p$-adic identities; the universal Thue–Morse hard-core lower-bound claim remains unproved | Lean + Python components |
+| **Circuit calibration** | **Conditional** | An IDEM-specific TC lower bound would imply a computation-tree lower bound under the stated compilation hypothesis; not established here | Conditional derivation |
+| **Selected algorithmic identities** (`S227–238`) | **Restricted claims** | Consecutive-remainder and $p$-adic identities; the universal Thue–Morse hard-core lower-bound claim remains unproved | Lean + Python components |
 | **Theorem 7.1** (`S239–240`) | **Restricted $\mathcal{M}_B$** | `PARITY_n`: $\Omega(n/\log n)$ real-linear, $\Omega(\log n)$–$\Omega(n)$ hybrid, $\ge \log_2 n - O(1)$ mul-free | Lean 4 + Python |
 | **Theorem 7.2** (`S242`) | **Upper Bound** | Zero-cheat $O(\sqrt{n})$ `PARITY_n` algorithm + Batch-Legendre exact carry cancellation | Lean 4 + Python |
 | **Theorem 7.3** (`S241`) | **Obstruction Map** | 2–3 balanced floor layers beat `PARITY_n` in $L^\infty$, $U^2/U^3$, & rank; $U^{D+1}$ & cell walls | Python (FFT/SVD) |
 
 > [!IMPORTANT]
-> **Honest Scope:** The **unrestricted** global lower bound for both quadratic factorization (`B-05`) and `PARITY_n` remains $\Omega(\sqrt{\log n})$. This work explains *why* stabilization and standard pseudorandomness frameworks stall at $\Omega(\sqrt{\log n})$, breaks through to $\Omega(\log n)$–$\Omega(n/\log n)$ across major non-stabilizing subclasses, and isolates the exact remaining frontier.
+> **Honest Scope:** The unrestricted lower bound for quadratic factorization remains $\Omega(\sqrt{\log n})$. This work analyzes one stabilization route and investigates restricted non-stabilizing subclasses. The nested-floor $\Omega(\log n)$ claims are conjectural; parity results apply only under their stated subclass hypotheses.
 
 ---
 
