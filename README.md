@@ -4,7 +4,7 @@
 
 ### *Proof-Theoretic Barriers, Conjectural Nested-Floor Bounds, and Lean 4 Formalization*
 
-[![CI](https://github.com/mrhwrn0504/quadratic-floor-complexity/actions/workflows/ci.yml/badge.svg)](https://github.com/mrhwrn0504/quadratic-floor-complexity/actions/workflows/ci.yml)
+[![CI](https://github.com/mrhwrn0504/MST-Stabilization-Barrier/actions/workflows/ci.yml/badge.svg)](https://github.com/mrhwrn0504/MST-Stabilization-Barrier/actions/workflows/ci.yml)
 [![Lean 4.36.0](https://img.shields.io/badge/Lean-4.36.0-blue.svg)](https://leanprover-community.github.io/)
 [![Dependencies](https://img.shields.io/badge/dependencies-zero-brightgreen.svg)](#lean-4-formalization)
 [![Sorry Count](https://img.shields.io/badge/sorry-0-brightgreen.svg)](#lean-4-formalization)
@@ -37,7 +37,7 @@ flowchart LR
     A -->|"Candidate construction:<br/>Thue–Morse + pseudo-division"| C["Restricted Nested Floors:<br/>Conjectural Ω(log n) bounds"]
     A -->|"Non-Stabilizing PARITYₙ Attack"| D["Real Linear: Ω(n / log n)<br/>Small-Div/Quot & Mul-Free: Ω(log n)"]
     C --> E["Unrestricted Gap Still Open<br/>Ω(√log n) ≤ T_B(n) ≤ O(√n)"]
-    D -->|"S241 Pseudorandomness Wall<br/>(2-3 floors beat PARITYₙ)"| E
+    D -->|"S241: general Gowers identity<br/>+ finite n=12 experiments"| E
     E -->|"Additional IDEM circuit lower bound needed"| F["Conditional only:<br/>possible Ω(√n) implication"]
 ```
 
