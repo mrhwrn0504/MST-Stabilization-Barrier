@@ -5,6 +5,8 @@ These tests are finite executable checks, not proofs of the asymptotic lower bou
 from importlib.util import module_from_spec, spec_from_file_location
 from math import gcd, comb
 from itertools import product
+from fractions import Fraction
+from decimal import Decimal, localcontext, ROUND_HALF_UP
 from pathlib import Path
 
 
@@ -37,6 +39,80 @@ def _tm_sl2(length, shift=0):
     assert h * b - g * a == 1
     return h, g, a, b
 
+
+
+def _is_prime_64(n):
+    """Deterministic Miller-Rabin for unsigned 64-bit integers."""
+    if n < 2:
+        return False
+    for p in (2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37):
+        if n % p == 0:
+            return n == p
+    d, r = n - 1, 0
+    while d % 2 == 0:
+        d //= 2
+        r += 1
+    for a in (2, 325, 9375, 28178, 450775, 9780504, 1795265022):
+        if a % n == 0:
+            continue
+        x = pow(a, d, n)
+        if x in (1, n - 1):
+            continue
+        for _ in range(r - 1):
+            x = (x * x) % n
+            if x == n - 1:
+                break
+        else:
+            return False
+    return True
+
+
+def _next_prime_64(n):
+    candidate = n + 1
+    if candidate % 2 == 0:
+        candidate += 1
+    while not _is_prime_64(candidate):
+        candidate += 2
+    return candidate
+
+
+def _positive_sl2_with_row_sums(x, y):
+    assert x > 1 and y > 1 and gcd(x, y) == 1
+    u = pow(y, -1, x)
+    v = (u * y - 1) // x
+    M = ((u, x - u), (v, y - v))
+    assert min(M[0] + M[1]) > 0
+    assert M[0][0] * M[1][1] - M[0][1] * M[1][0] == 1
+    assert (sum(M[0]), sum(M[1])) == (x, y)
+    return M
+
+
+def _cf_digits_of_fraction(frac):
+    digits = []
+    n, d = frac.numerator, frac.denominator
+    while d:
+        a = n // d
+        digits.append(a)
+        n, d = d, n - a * d
+    if len(digits) > 1 and digits[-1] == 1:
+        digits[-2] += 1
+        digits.pop()
+    return digits
+
+
+def _cf_value(digits):
+    p0, p1, q0, q1 = 0, 1, 1, 0
+    for a in digits:
+        p0, p1 = p1, a * p1 + p0
+        q0, q1 = q1, a * q1 + q0
+    return p1, q1
+
+
+def _matmul2(A, B):
+    return tuple(
+        tuple(sum(A[i][k] * B[k][j] for k in range(2)) for j in range(2))
+        for i in range(2)
+    )
 
 
 
@@ -476,6 +552,88 @@ def test_one_call_pseudodivision_height_bound():
         )
 
 
+def test_prime_separated_uniform_caseA_family():
+    # D=2, H=1.  The degree-three algebraic center beta=2^(1/3)
+    # has a root-free interval for every nonzero integer form of
+    # degree at most two and coefficient height at most one.
+    D, H = 2, 1
+    B = H * (D + 1) * (2 ** D)
+    lam = Fraction(1, B ** D)
+    with localcontext() as ctx:
+        ctx.prec = 100
+        beta = Decimal(2) ** (Decimal(1) / Decimal(D + 1))
+        eps = min(
+            (beta - 1) / 2,
+            (2 - beta) / 2,
+            Decimal(lam.numerator) / Decimal(lam.denominator)
+            / (2 * H * D * (2 ** D)),
+        )
+        q0 = int((Decimal(16) / eps).to_integral_value(rounding=ROUND_HALF_UP))
+        p_center = int((beta * q0).to_integral_value(rounding=ROUND_HALF_UP))
+        p0 = None
+        for offset in (0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 6, -6):
+            candidate = p_center + offset
+            if gcd(candidate, q0) == 1:
+                distance = abs(Decimal(candidate) / Decimal(q0) - beta)
+                if distance < eps / 8:
+                    p0 = candidate
+                    break
+        assert p0 is not None
+        prefix = _cf_digits_of_fraction(Fraction(p0, q0))
+        X, Y = _cf_value(prefix + [2] * 6)
+        ratio = Decimal(X) / Decimal(Y)
+        assert beta - eps < ratio < beta + eps
+
+    assert gcd(X, Y) == 1
+    assert 1 < X < 2 * Y
+    assert len(prefix) + 6 >= 6
+
+    # Exhaust every homogeneous form of degrees 0, 1, 2 and height <= 1.
+    # The exact lower bound is lambda/2 = 1/288.
+    for degree in range(D + 1):
+        for coeffs in product((-1, 0, 1), repeat=degree + 1):
+            if not any(coeffs):
+                continue
+            value = sum(
+                c * X ** (degree - i) * Y ** i
+                for i, c in enumerate(coeffs)
+            )
+            assert abs(value) * 288 >= Y ** degree
+
+    Amax = B * (Y ** D) + 1
+    U = _next_prime_64(Amax)
+    V = _next_prime_64(2 * Amax)
+    assert Amax < U < 2 * Amax
+    assert 2 * Amax < V < 4 * Amax
+    assert gcd(U, V) == 1
+
+    M1 = _positive_sl2_with_row_sums(X, Y)
+    Buv = _positive_sl2_with_row_sums(U, V)
+    M2 = tuple(zip(*Buv))
+    assert tuple(sum(M2[i][j] for i in range(2)) for j in range(2)) == (U, V)
+
+    K = 7
+    S1 = ((2 * K, 2 * K - 1), (2 * K + 1, 2 * K))
+    M = _matmul2(_matmul2(M1, S1), M2)
+    h, g = M[0]
+    a, b = M[1]
+    assert min(M[0] + M[1]) > 0
+    assert h * b - g * a == 1
+    N, E, R = g * h, h * b, a * b
+    assert E * E - E == N * R
+    assert (h * g, h * b + a * g, a * b) == (N, 2 * E - 1, R)
+
+    # The external U,V factors are coprime to every bounded form value.
+    P, Q = [1, 0, 0, 0, 1], [1, 0, 1]  # x^4+y^4 and x^2+y^2
+    pval = B05.poly_eval_homog(P, X, Y)
+    qval = B05.poly_eval_homog(Q, X, Y)
+    assert abs(qval) < Amax and gcd(qval, U * V) == 1
+    r0 = abs(B05.sylvester_resultant_homog(Q, P))
+    assert r0 > 0
+    actual_den = abs(qval) // gcd(abs(qval), 4 * U * V * abs(pval))
+    assert actual_den * 4 * r0 >= abs(qval)
+
+
 if __name__ == "__main__":
     test_prefix_matrix_invariants_for_all_binary_partial_quotients()
     test_uniform_even_prefix_scale_selection()
@@ -492,4 +650,5 @@ if __name__ == "__main__":
     test_caseB_residue_specialization_height_bound()
     test_aligned_shift_avoids_caseA_external_gcd()
     test_one_call_pseudodivision_height_bound()
-    print("PASS: prefix matrix invariants, prefix-scale selection, negative-offset sandwich bounds, Case-B residue freezing, exact Case-A denominator identity, RRT small-value counterexample, counterexamples, homogeneous GCD, pseudo-division identities, Case-A gcd regression, and aligned-shift resultant bound, and one-call pseudo-division height bound")
+    test_prime_separated_uniform_caseA_family()
+    print("PASS: prefix matrix invariants, prefix-scale selection, negative-offset sandwich bounds, Case-B residue freezing, exact Case-A denominator identity, RRT small-value counterexample, counterexamples, homogeneous GCD, pseudo-division identities, Case-A gcd regression, and aligned-shift resultant bound, one-call pseudo-division height bound, and prime-separated uniform Case-A family")
