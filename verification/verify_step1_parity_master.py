@@ -61,23 +61,25 @@ print("  [PASS] Floating-point checks of the 4 S35 inequalities for b = 2..20 (J
 print("\n" + "=" * 78)
 print("TEST 1b: EXACT-INTEGER S35 COEFFICIENT-EXTRACTION EXAMPLE (J=4)")
 print("=" * 78)
-# Tight valid parameters for J = 4:
-# Check directly the exact integer values P_a(j, J-j) for J=4, L=24, H=96 (so H/L = 4)
-# First verify exact rounding |P_2(j, J-j)/P_1(j, J-j) - 2^j| < 1/4 for J=4, L=24, H=96:
+# Exact all-j test at the lemma's actual S35 parameters for J=4:
+# L = 128*J^3 and H = L*J. The assertion is integer-only:
+# |P2/P1 - 2^j| < 1/4 iff 4*|P2 - 2^j*P1| < P1.
 J = 4
-L = 24
-H = L * J  # 96
+L = 128 * (J ** 3)
+H = L * J
 for j in range(J):
     P1 = sum(math.comb(H, L * k) * (j ** (L * k)) * ((J - j) ** (H - L * k)) for k in range(J))
     P2 = sum((2 ** k) * math.comb(H, L * k) * (j ** (L * k)) * ((J - j) ** (H - L * k)) for k in range(J))
+    gap = abs(P2 - (1 << j) * P1)
+    assert 4 * gap < P1, f"Exact S35 error bound failed at J={J}, j={j}"
     approx = (2 * P2 + P1) // (2 * P1)
-    err = abs(P2 / P1 - (1 << j))
     assert approx == (1 << j), f"S35 rounding failed at j={j}: got {approx}"
-    assert err < 0.01, f"Error too large at j={j}: {err}"
-    print(f"  Exact polynomial check j={j}: |P2/P1 - 2^{j}| = {err:.3e}, floor((2P2+P1)/(2P1)) = {approx} == {1<<j}")
+    print(f"  Exact S35 lemma-parameter check j={j}: 4*gap < P1 and rounded value == {1<<j}")
 
-# Evaluate the S35 coefficient-extraction formulas exactly with Python integers.
-# Python pow/math.comb and this script do not constitute a Model B operation trace.
+# The following smaller J=4, L=12, H=48 case is only an exact-integer smoke test
+# of coefficient extraction and modular recovery. It is not the lemma's L,H choice
+# and it is not a Model B operation trace.
+# Evaluate these formulas with Python integers, not Model B operations.
 # Required bounds:
 #   W > 2^J * J^H + J       => 16 * 4^96 = 2^196 => pick W = 2^200
 #   Z > 2^J * (J + W)^H + J => ~ 2^(4 + 96*201) = 2^19300 => pick Z = 2^19400
