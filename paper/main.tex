@@ -299,7 +299,11 @@ Under the scale assumptions above and $K\in[2^m,2^{m+1}]$, all three coefficient
 
 The ratios $X_1/Y_1$ and $U_2/V_2$ are mediants of adjacent convergents of the two shifted Thue--Morse continued fractions. For partial quotients in $\{1,2\}$, consecutive denominators satisfy $q_t\ge q_{t-1}$ and $q_t\le3q_{t-1}$; the adjacent-convergent interval has length $1/(q_tq_{t-1})\le16/(q_t+q_{t-1})^2$. Since the mediant denominator is the corresponding row sum, Lemma~\ref{lem:prefix-scale} gives an error at most $16\cdot2^{-2m}=2^{-n/3+O(1)}$ for each ratio. The transpose in the definition of $M_2$ is important: without it, the column-sum ratio used in the matrix product need not converge to the continued-fraction limit.
 
-For $W\in\Rring$, let $\Phi_W$ denote its homogeneous top form as in Definition~\ref{def:Rring}. If $W\ne0$ and its integer coefficients have magnitude below $\min(X_1,Y_1)$, the Rational Root Theorem and $\gcd(X_1,Y_1)=1$ show that $\Phi_W(X_1,Y_1)\ne0$. This is only a non-vanishing statement: it gives the lower bound $|\Phi_W(X_1,Y_1)|\ge1$, not a bound of the form $X_1^\delta$. Such a quantitative lower bound is needed for the proposed Case-A denominator estimate and is not established here. In particular, the parity-of-$K$-degree argument is conditional on a separate quantitative height estimate for all reachable $W$.
+For $W\in\Rring$, let $\Phi_W$ denote its homogeneous top form as in Definition~\ref{def:Rring}. If $W\ne0$ and its integer coefficients have magnitude below $\min(X_1,Y_1)$, the Rational Root Theorem and $\gcd(X_1,Y_1)=1$ show that $\Phi_W(X_1,Y_1)\ne0$. This is only a non-vanishing statement: it gives the lower bound $|\Phi_W(X_1,Y_1)|\ge1$, not a bound of the form $X_1^\delta$. For example, the shift-$0$ prefix at scale $m=3$ has $(X_1,Y_1)=(64,45)$, while the height-$25$ quadratic form
+\[
+\Phi(x,y)=x^2-19xy+25y^2
+\]
+satisfies $\Phi(64,45)=1$ and all three coefficients have magnitude below $\min(64,45)$. Thus the coefficient-height hypothesis alone cannot yield a power-size lower bound. Such a quantitative lower bound is needed for the proposed Case-A denominator estimate and is not established here. In particular, the parity-of-$K$-degree argument is conditional on a separate quantitative height estimate for all reachable $W$.
 
 \begin{lemma}[Exact leading-coefficient denominator identity]\label{lem:caseA-denominator}
 Let $P,Q\in\Rring$ have $\deg_R(P)=d_P>\deg_R(Q)=d_Q$, and put
