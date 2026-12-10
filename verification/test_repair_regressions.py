@@ -364,6 +364,84 @@ def test_caseB_residue_specialization_height_bound():
                 )
 
 
+def test_aligned_shift_avoids_caseA_external_gcd():
+    # The two external factors U,V become fixed linear forms in X,Y
+    # when t1=s+t2. A finite root-avoidance argument selects s so
+    # neither linear form divides the reduced Case-A denominator form.
+    def linear_forms(s):
+        hs, gs, aa, bb = _tm_sl2(s, 0)
+        return (hs, gs, aa, bb), [bb, -gs], [-aa, hs]
+
+    # Build a degree-two form whose roots are exactly the two bad roots
+    # for s=2. The first acceptable shift must therefore be a later pair.
+    _, L1_2, L2_2 = linear_forms(2)
+    Q_bad = _mul_coeffs(L1_2, L2_2)
+    selected = None
+    roots = []
+    for s0 in range(2, 2 * (2 + 1) + 1, 2):
+        matrix, L1, L2 = linear_forms(s0)
+        roots.extend(((-L1[1], L1[0]), (-L2[1], L2[0])))
+        G1, _, _ = B05.homog_gcd_Z(Q_bad, L1)
+        G2, _, _ = B05.homog_gcd_Z(Q_bad, L2)
+        if len(G1) == len(G2) == 1:
+            selected = s0
+            break
+    assert selected == 4
+
+    # The candidate convergent slopes for s=2,4,6 are all distinct.
+    # (Fractions avoid floating-point comparisons.)
+    from fractions import Fraction
+    slopes = []
+    for s0 in (2, 4, 6):
+        (hs, gs, aa, bb), _, _ = linear_forms(s0)
+        slopes.extend((Fraction(gs, bb), Fraction(hs, aa)))
+    assert len(set(slopes)) == 6
+
+    # A genuine Case-A pair with reduced forms x^4 and x^2+y^2.
+    N = B05.RElem.var_N()
+    R = B05.RElem.var_R()
+    P = N ** 3
+    Q = N ** 2 + N * R
+    info = B05.R_pseudo_divide(P, Q)
+    assert info["case"] == "CASE_A" and info["steps"] == 0
+    G, P_tilde, Q_tilde = B05.homog_gcd_Z(
+        info["P_rem"].phi_univariate(), Q.phi_univariate()
+    )
+    assert len(Q_tilde) - 1 == 2
+    assert B05.sylvester_resultant_homog(P_tilde, Q_tilde) != 0
+
+    # Use the aligned construction t1=s+t2, M2=(C_t2^(s))^T.
+    s0 = 2  # x^2+y^2 has no positive rational root, so this pair is safe.
+    (hs, gs, aa, bb), L1, L2 = linear_forms(s0)
+    delta = info["P_rem"].deg_R() - Q.deg_R()
+    for m in range(1, 16):
+        target = 4 * (1 << m)
+        h, g, a, b = 1, 0, 0, 1
+        t = 0
+        while True:
+            qdigit = 1 + (((t + s0).bit_count()) & 1)
+            h, g, a, b = h * qdigit + g, h, a * qdigit + b, a
+            t += 1
+            if t % 2 == 0 and h + g + a + b >= target:
+                break
+        U, V = h + g, a + b
+        X, Y = hs * U + gs * V, aa * U + bb * V
+        assert U == bb * X - gs * Y
+        assert V == -aa * X + hs * Y
+        assert gcd(X, Y) == 1
+
+        pval = B05.poly_eval_homog(P_tilde, X, Y)
+        qval = B05.poly_eval_homog(Q_tilde, X, Y)
+        actual_den = abs(qval) // gcd(
+            abs(qval), (4 * U * V) ** delta * abs(pval)
+        )
+        r0 = abs(B05.sylvester_resultant_homog(Q_tilde, P_tilde))
+        r1 = abs(B05.sylvester_resultant_homog(Q_tilde, L1))
+        r2 = abs(B05.sylvester_resultant_homog(Q_tilde, L2))
+        assert r0 > 0 and r1 > 0 and r2 > 0
+        assert actual_den * (4 ** delta) * r0 * (r1 ** delta) * (r2 ** delta) >= abs(qval)
+
+
 if __name__ == "__main__":
     test_prefix_matrix_invariants_for_all_binary_partial_quotients()
     test_uniform_even_prefix_scale_selection()
@@ -378,4 +456,5 @@ if __name__ == "__main__":
     test_caseA_cross_coprimality_is_not_automatic()
     test_base_digit_ip_packing_exact()
     test_caseB_residue_specialization_height_bound()
-    print("PASS: prefix matrix invariants, prefix-scale selection, negative-offset sandwich bounds, Case-B residue freezing, exact Case-A denominator identity, RRT small-value counterexample, counterexamples, homogeneous GCD, pseudo-division identities, and Case-A gcd regression")
+    test_aligned_shift_avoids_caseA_external_gcd()
+    print("PASS: prefix matrix invariants, prefix-scale selection, negative-offset sandwich bounds, Case-B residue freezing, exact Case-A denominator identity, RRT small-value counterexample, counterexamples, homogeneous GCD, pseudo-division identities, Case-A gcd regression, and aligned-shift resultant bound")
