@@ -589,11 +589,15 @@ To test whether the $\Omega(\sqrt{\log n})$ barrier is an artifact of quadratic 
 Let $\eta := \frac{1}{4}\log_2(27/16) \approx 0.188722$. On $[0,2^n)$:
 \begin{enumerate}
 \item \emph{(Parallel arbitrary-real linear floors; Lean helper scope: \texttt{tmSign\_pair\_cancel} proves adjacent-pair cancellation, while \texttt{tmSign\_interval\_witness} is only a tightness example. The all-interval bound is proved by the pairing argument below, not formalized in Lean.)} Every interval $[A,B)\subset\Z_{\ge 0}$ satisfies $|\sum_{x=A}^{B-1}(-1)^{s_2(x)}|\le 2$ (tight on $[1,3)$), and for every $\gamma\in\R$, $|\sum_{x=A}^{B-1}(-1)^{s_2(x)}e(\gamma x)| \le 5.30\,(B-A)^{1-\eta}$~\cite{Gelfond68,Newman69}. Consequently, floor-free $\MB$ requires $T \ge (n-1)/2 - O(\log n)$, and any boolean combination of $k$ parallel arbitrary-real linear floors $z_i = \lfloor \alpha_i x + \beta_i \rfloor \bmod 2$ ($\alpha_i,\beta_i \in \R$) achieving non-negligible correlation with $\mathrm{PARITY}_n$ requires $k = \Omega(n/\log n)$ (via simultaneous Dirichlet approximation, with no congruence stabilization).
-\item \emph{(Adaptive small-divisor / small-quotient hybrid.)} Consider any depth-$T$ $\MB$ tree computing $\mathrm{PARITY}_n$ whose $f = k_Q + k_D \le T$ division gates (floor or exact) satisfy, along each path, either $|q_t(x)| \le 2^{B_Q}$ ($k_Q$ gates) or $1 \le |v_t(x)| \le 2^{B_D}$ ($k_D$ gates), with multiplicative nesting depth $m_{\mathrm{depth}} \le T-1$. Then
+\item \emph{(Conditional adaptive small-divisor / small-quotient hybrid.)} Consider any depth-$T$ $\MB$ tree computing $\mathrm{PARITY}_n$ whose $f = k_Q + k_D \le T$ division gates (floor or exact) satisfy, along each path, either $|q_t(x)| \le 2^{B_Q}$ ($k_Q$ gates) or $1 \le |v_t(x)| \le 2^{B_D}$ ($k_D$ gates). Let $m_{\mathrm{depth}}\le T-1$ be the maximum multiplication depth after a small-divisor gate. Assume, in addition, that the branch-wise residue-stabilization argument supplies a modulus $L$ for the divisibility constraints with
+\[
+\log_2 L\le\min\bigl(B_D2^T,\ k_DB_D2^{m_{\mathrm{depth}}}\bigr).
+\]
+Under this explicit modulus hypothesis,
 \[
 \eta\, n \;\le\; 2T + k_Q(B_Q+2) + k_D(2B_D+1) + \frac{1}{2}\min\bigl(B_D 2^T,\, k_D B_D 2^{m_{\mathrm{depth}}}\bigr) + O(\log T).
 \]
-In particular, pure small-quotient programs ($k_D=0$) obey $T \ge (n - O(\log n))/(B_Q+4)$ ($\Omega(n)$ for $B_Q=O(1)$), and any hybrid $\min(|v_t(x)|,|q_t(x)|) \le 2^{n^{1-\varepsilon}}$ forces $T = \Omega(\log n)$. Thus every $o(\log n)$-step $\MB$ program for $\mathrm{PARITY}_n$ must execute balanced huge $x$-dependent divisions with $\log_2|v_t(x)|, \log_2|q_t(x)| = n^{1-o(1)}$.
+Consequently, the pure small-quotient case ($k_D=0$) obeys $T \ge (n - O(\log n))/(B_Q+4)$, and the stated $T=\Omega(\log n)$ hybrid consequence holds whenever the modulus hypothesis holds uniformly for the family of trees.
 \item \emph{(Multiplication-free $\MB$ with arbitrary variable divisors; Lean~\texttt{mul\_free\_affine\_tail\_freeze} formalizes the variable-divisor freezing sublemma only, not the full lower bound.)} Over $\{+,-,<,\lfloor u/v\rfloor,\mathrm{div}_{\mathrm{exact}}\}$ without $\times$ (allowing arbitrary $x$-dependent divisors), every register stabilizes on residue classes to an affine function $(A_j x + B_j)/Q_t$ with $\log_2 Q_t \le 2^T + O(1)$ (variable divisors $(A_u x+B_u)/(A_v x+B_v)$ freeze to a constant on the tail), yielding $T(\mathrm{PARITY}_n) \ge \log_2 n - O(1)$.
 \end{enumerate}
 \end{theorem}
@@ -601,10 +605,21 @@ In particular, pure small-quotient programs ($k_D=0$) obey $T \ge (n - O(\log n)
 \begin{proof}
 \emph{(1)} Since $(-1)^{s_2(2k)}+(-1)^{s_2(2k+1)}=0$, any interval sum cancels in pairs except at most two endpoints, giving $|\sum_{x=A}^{B-1}(-1)^{s_2(x)}|\le 2$. Floor-free $\MB$ partitions $[0,2^n)$ into $K \le T\cdot 2^{2T}+2^T$ constant intervals, so $2K \ge 2^n$ forces $T \ge (n-1)/2 - O(\log n)$. For $k$ parallel linear floors, simultaneous Dirichlet approximation yields a step $q\le Q$ with $\|q\alpha_i\| \le Q^{-1/k}$; Beurling--Selberg expansion plus the uniform interval Gel'fond bound on all nonzero harmonics forces $Q^{1/k} = 2^{\Omega(n)}$, i.e., $k = \Omega(n/\log n)$.
 
-\emph{(2)} Small-quotient gates take at most $2^{B_Q+2}$ integer values, so we branch on them directly with zero modulus growth. Small-divisor gates branch on $d_t = v_t(x) \in [-2^{B_D},2^{B_D}]\setminus\{0\}$ and $u_t(x)\bmod |d_t|$ (non-constant $v_t(x)=d_t$ hits $\le 2^T$ points), making all divisibility constraints periodic modulo $L \mid M_T$ with $\log_2 L \le \min(B_D 2^T, k_D B_D 2^{m_{\mathrm{depth}}})$. Summing the uniform interval Gel'fond bound via Parseval ($\sum_\xi |\widehat{\mathbf{1}_S}(\xi)| \le \sqrt{L}$) over all constant intervals gives the bound.
+\emph{(2)} By the additional modulus hypothesis, fix a common modulus $L$ on each branch after the small-gate values and residues have been fixed. A small-quotient gate has at most $2^{B_Q+2}$ possible values; a small-divisor gate has at most $2^{2B_D+1}$ choices of divisor and numerator residue. The polynomial comparison conditions create at most $T2^{2T}+2^T$ interval pieces, since each branch polynomial has degree at most $2^T$. Thus the total number $K$ of interval/branch pieces satisfies
+\[
+\log_2 K\le 2T+k_Q(B_Q+2)+k_D(2B_D+1)+O(\log T).
+\]
+On each interval piece, the output is periodic modulo $L$. For any $|g|\le1$ periodic modulo $L$, its normalized Fourier coefficients have $\ell^1$ norm at most $\sqrt L$ by Parseval, so the uniform interval Gel'fond bound gives
+$|\sum_{x\in I}(-1)^{s_2(x)}g(x)|\le5.30\sqrt L\,|I|^{1-\eta}$.
+Summing over the $K$ pieces and using concavity yields
+$2^n\le5.30\sqrt L\,K^\eta 2^{n(1-\eta)}$ for an exact parity computation. Taking logarithms, using $\eta<1$, and substituting the assumed bound on $\log_2L$ gives the displayed inequality.
 
 \emph{(3)} Inductively, each register stabilizes on residue classes to $(A_j x+B_j)/Q_t$: additions double coefficient height $M_t$, constant-divisor floors multiply $Q_t$ by $|B_v|\le M_t$, and variable-divisor floors $\lfloor(A_u x+B_u)/(A_v x+B_v)\rfloor$ ($A_v\neq 0$) freeze to a constant on $x\ge N_{t+1}$ (Lean~\texttt{mul\_free\_affine\_tail\_freeze}). Thus $\log_2 Q_T \le 2^T + O(1)$, and Gel'fond's theorem yields $T \ge \log_2 n - O(1)$.
 \end{proof}
+
+\begin{remark}[Status of the adaptive hybrid modulus hypothesis]
+The branch-wise modulus bound used in Theorem~\ref{thm:parity-lb}(2) is an explicit additional hypothesis. The current paper does not derive it from the small-divisor gate bounds and the stated multiplication-depth parameter. Accordingly, the hybrid consequence in item~(2) is conditional, not an unconditional lower bound for all such $\MB$ trees.
+\end{remark}
 
 \begin{lemma}[Uniform S35 power lookup]\label{lem:s35}
 Let $J=2^q\ge4$, $L=128J^3$, and $H=LJ$. Put
