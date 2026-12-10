@@ -54,11 +54,11 @@ flowchart LR
 | **Circuit calibration** | **Conditional** | An IDEM-specific TC lower bound would imply a computation-tree lower bound under the stated compilation hypothesis; not established here | Conditional derivation |
 | **Selected algorithmic identities** (`S227–238`) | **Restricted claims** | Consecutive-remainder and $p$-adic identities; the universal Thue–Morse hard-core lower-bound claim remains unproved | Lean + Python components |
 | **Theorem 7.1** (`S239–240`) | **Restricted subclasses** | Analytic lower-bound arguments under the stated hypotheses; Lean covers only helper lemmas (pair cancellation and variable-divisor freezing), not the full theorem | Selected Lean lemmas + finite experiments |
-| **Conditional parity upper-bound construction** (`S242`) | **Conditional / proposed** | The $O(\sqrt n)$ algorithm depends on the S35 power-table construction and lookup bounds; tests cover one exact-integer instance and a Python-oracle cost model, not end-to-end execution | Component tests only |
+| **Theorem 7.2** (`S242`) | **Proved upper bound** | Uniform S35 lemma proves an $O(\sqrt n)$ Model B parity algorithm; Python checks the actual-parameter $J=4$ error bound and a reduced-parameter extraction example; the analytic proof is not Lean-formalized | Analytic proof + component tests |
 | **Theorem 7.3** (`S241`) | **General identity + finite data** | Gowers degeneracy bound; the IP packing is still a proposed construction, and the $n=12$ spectral comparisons are finite experiments only | Lean-independent proof + finite FFT/SVD |
 
 > [!IMPORTANT]
-> **Honest Scope:** The unrestricted lower bound for quadratic factorization remains $\Omega(\sqrt{\log n})$. This work analyzes one stabilization route and investigates restricted non-stabilizing subclasses. The nested-floor $\Omega(\log n)$ claims are conjectural; parity results apply only under their stated subclass hypotheses.
+> **Honest Scope:** The unrestricted lower bound for quadratic factorization remains $\Omega(\sqrt{\log n})$. This work analyzes one stabilization route and investigates restricted non-stabilizing subclasses. The nested-floor $\Omega(\log n)$ claims remain conjectural. Parity lower bounds are restricted-subclass results; the $O(\sqrt n)$ parity upper bound is proved for the stated Model B.
 
 ---
 
@@ -78,7 +78,7 @@ All **8 Lean 4.36.0 modules** sit at the repository root and compile with **zero
 | Lemmas 3.3–3.4 | [`B05Lean/PolyaAndS234Barrier.lean`](B05Lean/PolyaAndS234Barrier.lean) | `fwdDiff_evalPoly_eq`, `polya_factorial_mul_lead_int`, `polya_progression_p_val`, `s234_superexp_tower` |
 | Selected twin identities | [`B05Lean/TwinDichotomy.lean`](B05Lean/TwinDichotomy.lean) | `s237_twin_identity`, `v3_pell6_exact`; no universal same-$N$ separation theorem |
 | Selected algorithmic invariants | [`B05Lean/S227_BarrierInvariants.lean`](B05Lean/S227_BarrierInvariants.lean) | `s225_line1009_counterexample`, `s227_consecutive_gcd`, `s234_primitivity_invariant`, `s202_exact_freeze` |
-| Selected parity helper lemmas | [`B05Lean/Step1ParityAndCarry.lean`](B05Lean/Step1ParityAndCarry.lean) | CI axiom-audits `batch_legendre_carry_cancellation`, `tmTable_bit`, `mul_free_affine_tail_freeze`; `tmSign_pair_cancel`, `tmSign_three_consec_bound`, and `tmSign_interval_witness` are build-checked only |
+| Selected parity helper lemmas | [`B05Lean/Step1ParityAndCarry.lean`](B05Lean/Step1ParityAndCarry.lean) | CI axiom-audits `batch_legendre_carry_cancellation`, `tmTable_bit`, `mul_free_affine_tail_freeze`; `tmSign_pair_cancel`, `tmSign_three_consec_bound`, and `tmSign_interval_witness` are build-checked only. The S35 power-lookup proof is in the paper and is not Lean-formalized. |
 
 </details>
 
