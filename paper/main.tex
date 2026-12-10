@@ -175,7 +175,7 @@ For any prime $p \mid a_{k-1}$ ($e = v_p(a_{k-1})\ge 1$), Lemma~\ref{lem:newton}
 \section{$\Rring$-Pseudo-Division and Conjectural Nested-Floor Bounds}\label{sec:nested}
 % ==============================================================================
 
-To establish $\Omega(\log n)$ lower bounds on a family that \emph{passes} the Square-Root Filter (Theorem~\ref{thm:barrier}(2)), we introduce a two-sided Thue--Morse sandwich family.
+We investigate a candidate two-sided Thue--Morse sandwich family intended to pass the Square-Root Filter (Theorem~\ref{thm:barrier}(2)); the quantitative lower-bound argument remains conjectural.
 
 \begin{definition}[Scaled two-sided Thue--Morse sandwich candidate; Lean~\texttt{SandwichAndB02Filter.lean}] \label{def:sandwich}
 Let $\omega_j=1+(s_2(j)\bmod 2)\in\{1,2\}$, and define
@@ -350,10 +350,10 @@ Thus a single global division by $2$ introduces a carry into the preceding lane 
 \end{remark}
 
 % ==============================================================================
-\section{Parameterized Upper Bounds and the Thue--Morse Hard Core}\label{sec:upper}
+\section{Parameterized Upper Bounds and Continued-Fraction Experiments}\label{sec:upper}
 % ==============================================================================
 
-\begin{theorem}[Adaptive Consecutive-Remainder, $p$-Adic Stripping, and Thue--Morse Hard Core; Lean~\texttt{S227\_BarrierInvariants.lean}]\label{thm:upper}
+\begin{theorem}[Adaptive Consecutive-Remainder and $p$-Adic Stripping Invariants; Lean~\texttt{S227\_BarrierInvariants.lean}]\label{thm:upper}
 For any reducible quadratic $f(X)=aX^2+bX+c$ ($c\neq 0$, cross-terms $m,k=(b\pm\sqrt{\Delta})/2$) with rank-$1$ matrix $M=h\binom{l}{r}(u,v)$, let $(H,J,B)=(2G_0 L^2, 2G_0 R^2, G_0 LR)$ ($G_0=h^2|uv|$, $L=\max(|l|,|r|)$, $R=\min(|l|,|r|)$) and define the hidden-multiple Euclidean chain $T_{-1}=2B$, $T_0=H-2\lfloor\sqrt{\lfloor H/J\rfloor}\rfloor B$, $T_{i+1}=T_{i-1}-\lfloor T_{i-1}/T_i\rfloor T_i = 2G_0 L R_{i+1}$.
 \begin{enumerate}
 \item \emph{(Exact consecutive invariant.)} For all $i\ge 0$ with $T_i>0$, $\gcd(R_i,R_{i-1})=1$ yields $G_* := \gcd(T_i,T_{i-1}) = 2G_0 L$ identically, recovering $L=H/G_*$ and $G_0=G_*/(2L)$ with exact divisions and no parity branching. Budget-doubling interleaving achieves
@@ -362,7 +362,6 @@ O\!\left(1 + \sqrt{\log(n+2)} + \min\Bigl\{\min_{j\ge 0}\bigl(j+\sqrt{\log(1+R_j
 \]
 $\MB$ steps (worst-case $O(\sqrt{n})$).
 \item \emph{($p$-adic valuation stripping.)} For any fixed finite prime set $\mathcal{P}$, repeated-squaring binary search computes $v_p(R_i)=\max(0,v_p(T_i)-v_p(T_{i-1}))$ in $O_{\mathcal{P}}(\log n)$ $\MB$ steps, reducing the normalized GCD input to the $\mathcal{P}$-free core $R_i^{(\mathcal{P}\text{-free})}$ and solving smooth-remainder families with $\Theta(n)$-long Euclidean chains in $O_{\mathcal{P}}(\log n)$ steps.
-\item \emph{(Cross-factor Shamir window and Thue--Morse evasion.)} Lacunary non-periodic words $a_k=1+\mathbf{1}_{k=2^m}$ evade all forward quadratic-remainder and Euclidean shortcuts yet leak via their backward cross-factor continued fraction $L_t/U_t\to\phi$, admitting a zero-GCD $O((\log n)^2)$-step $\MB$ factorization. Upgrading to the overlap-free Thue--Morse word $a_k = 1+(s_2(k)\bmod 2)$ simultaneously defeats all nine algorithmic classes above, forcing $\Omega(\sqrt{n})$ on every branch.
 \end{enumerate}
 \end{theorem}
 
@@ -371,8 +370,11 @@ $\MB$ steps (worst-case $O(\sqrt{n})$).
 
 \emph{(2)} For each $p\in\mathcal{P}$, repeated squaring forms $p^{2^k}$ up to $T_i$ in $O(\log n)$ steps, and binary search over $2^k$ determines $v_p(T_i)$ and $v_p(T_{i-1})$ via exact divisibility tests in $O(\log n)$ steps. Dividing $T_i/T_{i-1}$'s core by $\prod_{p\in\mathcal{P}} p^{v_p(R_i)}$ leaves $R_i^{(\mathcal{P}\text{-free})} = O(1)$ on smooth-remainder families.
 
-\emph{(3)} On lacunary words $a_k=1+\mathbf{1}_{k=2^m}$, the backward convergent ratio $L_t/U_t$ stays within $O(2^{-t})$ of $\phi$ across $O(\log n)$-long gaps, enabling $O((\log n)^2)$ window recovery via Shamir-style linear recurrence. By contrast, the overlap-free Thue--Morse word has bounded partial quotients $\{1,2\}$ with zero long periodic blocks, zero quadratic-irrational tails, and non-smooth remainders, defeating all nine forward/backward shortcuts simultaneously.
 \end{proof}
+
+\begin{remark}[Continued-fraction hard-core claims remain exploratory]
+The repository includes experiments with lacunary bounded-quotient words and the Thue--Morse continued fraction. The bounded-partial-quotient and non-periodicity properties of the Thue--Morse word do not, by themselves, prove that all nine listed algorithmic shortcuts are defeated, nor do they imply an $\Omega(\sqrt n)$ lower bound on every computation-tree branch. Those stronger claims are withdrawn pending a separate proof.
+\end{remark}
 
 % ==============================================================================
 \section{Beyond Quadratic Factorization: Non-Stabilizing Lower Bounds, Exact Parity, and Pseudorandomness Walls}\label{sec:parity}
