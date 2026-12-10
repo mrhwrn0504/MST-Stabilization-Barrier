@@ -54,7 +54,7 @@ flowchart LR
 | **Circuit calibration** | **Conditional** | An IDEM-specific TC lower bound would imply a computation-tree lower bound under the stated compilation hypothesis; not established here | Conditional derivation |
 | **Selected algorithmic identities** (`S227–238`) | **Restricted claims** | Consecutive-remainder and $p$-adic identities; the universal Thue–Morse hard-core lower-bound claim remains unproved | Lean + Python components |
 | **Theorem 7.1** (`S239–240`) | **Restricted subclasses** | Parity lower-bound claims under the stated linear-floor, small-divisor/quotient, and multiplication-free hypotheses; only selected lemmas are formalized | Selected Lean lemmas + Python experiments |
-| **Theorem 7.2** (`S242`) | **Upper-bound construction** | Proposed $O(\sqrt n)$ parity algorithm; recurrence, one small S35 instance, and carry identity are checked separately, while large-$n$ cost tests use a Python oracle | Component tests only |
+| **Conditional parity upper-bound construction** (`S242`) | **Conditional / proposed** | The $O(\sqrt n)$ algorithm depends on the S35 power-table construction and lookup bounds; tests cover one exact-integer instance and a Python-oracle cost model, not end-to-end execution | Component tests only |
 | **Theorem 7.3** (`S241`) | **General identity + finite data** | Gowers degeneracy bound; the IP packing is still a proposed construction, and the $n=12$ spectral comparisons are finite experiments only | Lean-independent proof + finite FFT/SVD |
 
 > [!IMPORTANT]
@@ -69,7 +69,7 @@ All **8 Lean 4.36.0 modules** sit at the repository root and compile with **zero
 <details>
 <summary><b>Click to expand: Selected Paper-to-Lean-4 Traceability Matrix (8 modules; not a complete theorem audit)</b></summary>
 
-| Paper Reference | Lean 4 Module | Key Audited Theorems |
+| Paper Reference | Lean 4 Module | Selected declarations and audit status |
 | :--- | :--- | :--- |
 | Lemma 2.2 | [`B05Lean/PrimitiveIdem.lean`](B05Lean/PrimitiveIdem.lean) | `idem_identity`, `primitive_content`, `unique_primitive_factorization` |
 | Definition 2.3 | [`B05Lean/RRingNormalForm.lean`](B05Lean/RRingNormalForm.lean) | `RElemVal.eval_mul`, `even_odd_monomial_disjoint`, `even_degree_ne_linear` |
@@ -78,7 +78,7 @@ All **8 Lean 4.36.0 modules** sit at the repository root and compile with **zero
 | Lemmas 3.3–3.4 | [`B05Lean/PolyaAndS234Barrier.lean`](B05Lean/PolyaAndS234Barrier.lean) | `fwdDiff_evalPoly_eq`, `polya_factorial_mul_lead_int`, `polya_progression_p_val`, `s234_superexp_tower` |
 | Selected twin identities | [`B05Lean/TwinDichotomy.lean`](B05Lean/TwinDichotomy.lean) | `s237_twin_identity`, `v3_pell6_exact`; no universal same-$N$ separation theorem |
 | Selected algorithmic invariants | [`B05Lean/S227_BarrierInvariants.lean`](B05Lean/S227_BarrierInvariants.lean) | `s225_line1009_counterexample`, `s227_consecutive_gcd`, `s234_primitivity_invariant`, `s202_exact_freeze` |
-| Theorems 7.1–7.2 | [`B05Lean/Step1ParityAndCarry.lean`](B05Lean/Step1ParityAndCarry.lean) | `batch_legendre_carry_cancellation`, `tmTable_bit`, `mul_free_affine_tail_freeze`, `tmSign_three_consec_bound` |
+| Selected parity helper lemmas | [`B05Lean/Step1ParityAndCarry.lean`](B05Lean/Step1ParityAndCarry.lean) | `batch_legendre_carry_cancellation`, `tmTable_bit`, `mul_free_affine_tail_freeze` (these 3 are in the CI axiom-audit list); `tmSign_three_consec_bound` is build-checked but not in that list |
 
 </details>
 
