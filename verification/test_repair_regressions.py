@@ -269,6 +269,17 @@ def test_caseA_exact_leading_denominator_identity():
             )
             assert predicted.denominator == exact_den
 
+
+def test_rational_root_nonvanishing_does_not_give_power_lower_bound():
+    # At the m=3 shift-0 prefix, X=64 and Y=45. The quadratic form
+    # x^2 - 19xy + 25y^2 has coefficient height < min(X,Y), yet evaluates to 1.
+    X, Y = 64, 45
+    coeffs = (1, -19, 25)
+    value = coeffs[0] * X * X + coeffs[1] * X * Y + coeffs[2] * Y * Y
+    assert gcd(X, Y) == 1
+    assert max(abs(c) for c in coeffs) < min(X, Y)
+    assert value == 1
+
 def test_caseA_cross_coprimality_is_not_automatic():
     # Same 44-letter Thue--Morse prefixes as S238, with M2 transposed as in
     # the revised paper definition. For Q=N, Phi_Q^prim=x^2.
@@ -293,5 +304,6 @@ if __name__ == "__main__":
     test_pseudo_division_cases_have_exact_ring_identity()
     test_caseB_residue_freezing_including_integer_limit_edges()
     test_caseA_exact_leading_denominator_identity()
+    test_rational_root_nonvanishing_does_not_give_power_lower_bound()
     test_caseA_cross_coprimality_is_not_automatic()
-    print("PASS: prefix matrix invariants, prefix-scale selection, negative-offset sandwich bounds, Case-B residue freezing, exact Case-A denominator identity, counterexamples, homogeneous GCD, pseudo-division identities, and Case-A gcd regression")
+    print("PASS: prefix matrix invariants, prefix-scale selection, negative-offset sandwich bounds, Case-B residue freezing, exact Case-A denominator identity, RRT small-value counterexample, counterexamples, homogeneous GCD, pseudo-division identities, and Case-A gcd regression")
