@@ -279,6 +279,19 @@ def test_rational_root_nonvanishing_does_not_give_power_lower_bound():
     assert gcd(X, Y) == 1
     assert max(abs(c) for c in coeffs) < min(X, Y)
     assert value == 1
+    N, E, R = B05.RElem.var_N(), B05.RElem.var_E(), B05.RElem.var_R()
+    Q = N - E.scale(19) + R.scale(25)
+    P = R**2
+    info = B05.R_pseudo_divide(P, Q)
+    assert info["case"] == "CASE_A"
+    assert info["P_rem"].deg_R() - Q.deg_R() == 1
+    # The top denominator form evaluates to one, so its leading coefficient
+    # contributes no denominator at all on this scale.
+    G, p_tilde, q_tilde = B05.homog_gcd_Z(
+        info["P_rem"].phi_univariate(), Q.phi_univariate()
+    )
+    assert B05.poly_eval_homog(G, X, Y) != 0
+    assert B05.poly_eval_homog(q_tilde, X, Y) == 1
 
 def test_caseA_cross_coprimality_is_not_automatic():
     # Same 44-letter Thue--Morse prefixes as S238, with M2 transposed as in
