@@ -37,6 +37,28 @@ def _tm_sl2(length, shift=0):
     return h, g, a, b
 
 
+
+def test_uniform_even_prefix_scale_selection():
+    # Mirrors Lemma 4.1: choose the first even t with total matrix-entry
+    # sum S_t >= 4*2^m. The proof gives 2^m <= both row sums < 36*2^m.
+    for shift in (0, 1000):
+        for m in range(1, 25):
+            target = 4 * (1 << m)
+            h, g, a, b = 1, 0, 0, 1
+            t = 0
+            while True:
+                q = 1 + (((t + shift).bit_count()) & 1)
+                h, g, a, b = h * q + g, h, a * q + b, a
+                t += 1
+                if t % 2 == 0 and h + g + a + b >= target:
+                    break
+            assert t >= 2 and t % 2 == 0
+            X, Y = h + g, a + b
+            assert 1 <= h * b - g * a == 1
+            assert target // 4 <= X and target // 4 <= Y
+            assert X < 36 * (1 << m) and Y < 36 * (1 << m)
+            assert h + g + a + b < 36 * (1 << m)
+
 def test_same_N_unit_gap_infinite_family():
     # Every odd m >= 5 gives positive SL_2(Z) matrices with N=2m and |dE|=1.
     for m in range(5, 1000, 2):
@@ -113,9 +135,10 @@ def test_caseA_cross_coprimality_is_not_automatic():
 
 
 if __name__ == "__main__":
+    test_uniform_even_prefix_scale_selection()
     test_same_N_unit_gap_infinite_family()
     test_original_six_way_scale_is_inconsistent()
     test_homogeneous_gcd_reconstructs_forms_with_x_y_factors()
     test_pseudo_division_cases_have_exact_ring_identity()
     test_caseA_cross_coprimality_is_not_automatic()
-    print("PASS: counterexamples, homogeneous GCD, pseudo-division identities, and Case-A gcd regression")
+    print("PASS: prefix-scale selection, counterexamples, homogeneous GCD, pseudo-division identities, and Case-A gcd regression")
