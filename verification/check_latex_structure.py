@@ -28,11 +28,21 @@ for line in text.splitlines():
 clean = "\n".join(clean_lines)
 
 stack = []
+theorem_like = []
+theorem_like_envs = {"theorem", "lemma", "definition", "conjecture", "proposition", "corollary"}
 for match in re.finditer(r"\\(begin|end)\{([^}]+)\}", clean):
     action, env = match.groups()
     line = clean.count("\n", 0, match.start()) + 1
     if action == "begin":
+        if env in theorem_like_envs and theorem_like:
+            parent, parent_line = theorem_like[-1]
+            raise SystemExit(
+                f"Nested theorem-like environment {env} at line {line} "
+                f"inside {parent} from line {parent_line}"
+            )
         stack.append((env, line))
+        if env in theorem_like_envs:
+            theorem_like.append((env, line))
         continue
     if not stack:
         raise SystemExit(f"Unmatched \\end{{{env}}} at line {line}")
@@ -42,6 +52,10 @@ for match in re.finditer(r"\\(begin|end)\{([^}]+)\}", clean):
             f"Environment mismatch at line {line}: "
             f"\\end{{{env}}} closes \\begin{{{opened}}} from line {opened_line}"
         )
+    if env in theorem_like_envs:
+        if not theorem_like or theorem_like[-1] != (env, opened_line):
+            raise SystemExit(f"Theorem-like environment stack mismatch at line {line}")
+        theorem_like.pop()
 if stack:
     env, line = stack[-1]
     raise SystemExit(f"Unclosed \\begin{{{env}}} at line {line}")
