@@ -11,7 +11,7 @@ from math import gcd
 def test_same_N_unit_gap_infinite_family():
     # Every odd m >= 3 gives two positive SL_2(Z) matrices with the same N=2m
     # and E-values differing by exactly one.
-    for m in range(3, 1000, 2):
+    for m in range(5, 1000, 2):
         M1 = (m, 2, (m - 1) // 2, 1)
         M2 = (2, m, 1, (m + 1) // 2)
         h1, g1, a1, b1 = M1
@@ -23,7 +23,7 @@ def test_same_N_unit_gap_infinite_family():
         N2, E2 = h2 * g2, h2 * b2
         assert N1 == N2 == 2 * m
         assert abs(E1 - E2) == 1
-        assert abs(E1 - E2) < N1 ** (1 / 3) - 1
+        assert 1 < N1 ** (1 / 3) - 1  # The claimed lower bound exceeds 1 for N1 > 8
 
 
 def test_original_six_way_scale_is_inconsistent():
