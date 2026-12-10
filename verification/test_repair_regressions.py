@@ -446,6 +446,36 @@ def test_aligned_shift_avoids_caseA_external_gcd():
         assert actual_den * (4 ** delta) * r0 * (r1 ** delta) * (r2 ** delta) >= abs(qval)
 
 
+def test_one_call_pseudodivision_height_bound():
+    def r_l1(W):
+        return sum(abs(c) for c in W.terms.values())
+
+    N, E, R = B05.RElem.var_N(), B05.RElem.var_E(), B05.RElem.var_R()
+    cases = (
+        (E ** 3, N ** 2 + E),
+        (N ** 3, N ** 2 + N * R),
+        (R ** 2, N),
+        (E ** 4, N ** 2 + E),
+    )
+    for P, Q in cases:
+        info = B05.R_pseudo_divide(P, Q)
+        if info["case"] != "CASE_A":
+            continue
+        D = max(1, P.deg_R(), Q.deg_R())
+        hP, hQ = r_l1(P), r_l1(Q)
+        F = (2 * D + 1) ** 2 * (2 ** (2 * D))
+        bound = F * hP * (hQ * (1 + 2 * F)) ** D
+        height = max(
+            abs(c)
+            for c in info["Phi_Prem_tilde"] + info["Phi_Q_tilde"]
+        )
+        assert height <= bound
+        assert info["C"] <= hQ ** D
+        assert r_l1(info["P_rem"]) <= (
+            hP * (hQ * (1 + 2 * F)) ** D
+        )
+
+
 if __name__ == "__main__":
     test_prefix_matrix_invariants_for_all_binary_partial_quotients()
     test_uniform_even_prefix_scale_selection()
@@ -461,4 +491,5 @@ if __name__ == "__main__":
     test_base_digit_ip_packing_exact()
     test_caseB_residue_specialization_height_bound()
     test_aligned_shift_avoids_caseA_external_gcd()
-    print("PASS: prefix matrix invariants, prefix-scale selection, negative-offset sandwich bounds, Case-B residue freezing, exact Case-A denominator identity, RRT small-value counterexample, counterexamples, homogeneous GCD, pseudo-division identities, Case-A gcd regression, and aligned-shift resultant bound")
+    test_one_call_pseudodivision_height_bound()
+    print("PASS: prefix matrix invariants, prefix-scale selection, negative-offset sandwich bounds, Case-B residue freezing, exact Case-A denominator identity, RRT small-value counterexample, counterexamples, homogeneous GCD, pseudo-division identities, Case-A gcd regression, and aligned-shift resultant bound, and one-call pseudo-division height bound")
