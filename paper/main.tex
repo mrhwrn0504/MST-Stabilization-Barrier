@@ -422,7 +422,7 @@ The current Python suite verifies the Thue--Morse table recurrence for $b\le12$,
 \end{remark}
 
 \begin{theorem}[Gowers degeneracy lower bound]\label{thm:pr-wall}
-For every function $f:\mathbb Z/2^n\mathbb Z\to\mathbb C$ with $|f(x)|=1$ and every integer $s\ge1$, the normalized Gowers norm satisfies
+For every function $f:\mathbb Z/2^n\mathbb Z\to\mathbb C$ with $|f(x)|=1$ and every integer $s\ge2$, the normalized Gowers norm satisfies
 \[
 \|f\|_{U^s}\ge 2^{-n/2^s}.
 \]
@@ -430,7 +430,14 @@ In particular, when $s=2^T+1$ and $T=\lceil\log_2\log_2 n\rceil$, this degenerac
 \end{theorem}
 
 \begin{proof}
-In the defining average for $\|f\|_{U^s}^{2^s}$, restrict to the slice $h_1=0$ while allowing $x,h_2,\ldots,h_s$ to vary freely. For each such tuple, the vertices indexed by $\omega_1=0$ and $\omega_1=1$ coincide in pairs; since $|f|=1$, each pair contributes $f(z)\overline{f(z)}=1$. Thus the cube product is exactly $1$ throughout this slice, whose measure is $2^{-n}$. Hence $\|f\|_{U^s}^{2^s}\ge2^{-n}$, proving the bound.
+Use the recursive Gowers identity
+\[
+\|f\|_{U^s}^{2^s}
+=\mathbb E_{h\in G}\|\Delta_h f\|_{U^{s-1}}^{2^{s-1}},
+\qquad
+\Delta_h f(x):=f(x+h)\overline{f(x)},
+\]
+where $G=\mathbb Z/2^n\mathbb Z$. Every summand is nonnegative. The $h=0$ summand equals $\|1\|_{U^{s-1}}^{2^{s-1}}=1$ and occurs with probability $|G|^{-1}=2^{-n}$. Therefore $\|f\|_{U^s}^{2^s}\ge2^{-n}$ and $\|f\|_{U^s}\ge2^{-n/2^s}$. The restriction $s\ge2$ matters: for $s=1$, $\|f\|_{U^1}=|\mathbb E f|$ can vanish for a balanced function.
 \end{proof}
 
 \begin{remark}[Proposed two-input inner-product packing]
