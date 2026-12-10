@@ -417,6 +417,10 @@ In particular, pure small-quotient programs ($k_D=0$) obey $T \ge (n - O(\log n)
 \emph{(2)} Writing $x(2^n-1) = (x-1)2^n + (2^n-x)$ with $0 < 2^n-x < 2^n$ immediately gives $\lfloor x(2^n-1)/2^n\rfloor = x-1$ (Lean~\texttt{batch\_legendre\_carry\_cancellation}).
 \end{proof}
 
+\begin{remark}[Verification scope of the parity upper-bound construction]
+The current Python suite verifies the Thue--Morse table recurrence for $b\le12$, one literal S35 lookup instance with $J=4$, and logarithmic inequalities for the proposed S35 parameters over a finite range. In the large-$n$ cost loop, however, the harness uses host-language $1\ll c$ values for S35 outputs and calls Python's \texttt{bit\_count} parity oracle when $b>12$; it charges the proposed Model~B operation budget rather than executing the complete Model~B lookup path. Thus CI checks components and a cost model, not an end-to-end literal execution of the $O(\sqrt n)$ algorithm.
+\end{remark}
+
 \begin{theorem}[Two-input inner-product embedding and Gowers degeneracy bound]\label{thm:pr-wall}
 \begin{enumerate}
 \item A two-input, constant-step $\MB$ computation using $\lfloor X/Y\rfloor\bmod2$ can encode the inner-product function $\mathrm{IP}_m$ for $m=\Omega(n/\log n)$ under the separated-prime packing used in the construction. The standard bounds are then discrepancy $2^{-m/2}=2^{-\Omega(n/\log n)}$ and sign-rank at least $\Omega(2^{m/2})=2^{\Omega(n/\log n)}$.
@@ -458,13 +462,13 @@ Lean~4 Module & Key Verified Theorems & Paper Reference \\
 \texttt{PolyaAndS234Barrier.lean} & \texttt{polya\_factorial\_mul\_lead\_int}, \texttt{polya\_progression\_p\_val}, \texttt{s234\_superexp\_tower} & Lemmas~\ref{lem:polya}--\ref{lem:tower} \\
 \texttt{TwinDichotomy.lean} & Exact twin identity, Pell--6 identities, conditional product inequality & Selected algebraic identities only \\
 \texttt{S227\_BarrierInvariants.lean} & \texttt{s225\_line1009\_counterexample}, \texttt{s227\_consecutive\_gcd}, \texttt{s202\_exact\_freeze} & Theorem~\ref{thm:upper} \\
-\texttt{Step1ParityAndCarry.lean} & \texttt{batch\_legendre\_carry\_cancellation}, \texttt{tmTable\_bit}, \texttt{mul\_free\_affine\_tail\_freeze} & Thms.~\ref{thm:parity-lb}--\ref{thm:parity-ub} \\
+\texttt{Step1ParityAndCarry.lean} & \texttt{batch\_legendre\_carry\_cancellation}, \texttt{tmTable\_bit}, \texttt{mul\_free\_affine\_tail\_freeze} & Selected parity lemmas only; not the full lower/upper-bound theorems \\
 \bottomrule
 \end{tabular}
 \end{center}
 
 \paragraph{Open Frontier.}
-Theorem~\ref{thm:barrier} and the experiments in~\ref{thm:pr-wall} indicate that surpassing $\Omega(\sqrt{\log n})$ in unrestricted $\MB$ requires an invariant that is simultaneously \emph{non-stabilizing} and \emph{anti-pseudorandom}. Combining Theorems~\ref{thm:parity-lb}(2) and~\ref{thm:pr-wall}(2) highlights a sharp structural contrast: $\mathrm{PARITY}_n$ has tensor rank~$1$ across every bit partition and exact dyadic functional equations $t(2x)=t(x)$, $t(2x+1)=-t(x)$ ($|\Delta_k|\equiv 1$), whereas $2$--$3$-layer remainder gadgets inject near-full-rank ($2^{\Omega(n)}$) phase entanglement ($\Delta_k \approx 0$). However, two obstructions still block a naive anti-entanglement proof: (i)~balanced huge chunking floors such as $\lfloor x/2^{n/2}\rfloor$ satisfy $\log_2|v_1|,\log_2|q_1|=\Theta(n)$ while retaining tensor rank~$1$; and (ii)~rank-$1$ rigidity of the output alone does not forbid downstream arithmetic steps from algebraically cancelling correlated high-rank intermediates. Closing the unrestricted gap beyond $\Omega(\sqrt{\log n})$ on $\mathrm{PARITY}_n$ and $\mathcal{F}_{\{1,2\}}^{(t)}$ therefore awaits a method capable of ruling out both multi-scale rank-$1$ chunking and downstream high-rank cancellation simultaneously without congruence stabilization.
+Theorem~\ref{thm:barrier} and the experiments in~\ref{thm:pr-wall} indicate that surpassing $\Omega(\sqrt{\log n})$ in unrestricted $\MB$ requires an invariant that is simultaneously \emph{non-stabilizing} and \emph{anti-pseudorandom}. Combining Theorems~\ref{thm:parity-lb}(2) and~\ref{thm:pr-wall}(2) suggests a structural contrast: $\mathrm{PARITY}_n$ has tensor rank~$1$ across every bit partition and exact dyadic functional equations $t(2x)=t(x)$, $t(2x+1)=-t(x)$ ($|\Delta_k|\equiv 1$), whereas the selected $2$--$3$-layer remainder examples show near-full rank and small dyadic autocorrelation in the finite $n=12$ experiments only. No uniform near-full-rank theorem for all such gadgets is claimed. However, two obstructions still block a naive anti-entanglement proof: (i)~balanced huge chunking floors such as $\lfloor x/2^{n/2}\rfloor$ satisfy $\log_2|v_1|,\log_2|q_1|=\Theta(n)$ while retaining tensor rank~$1$; and (ii)~rank-$1$ rigidity of the output alone does not forbid downstream arithmetic steps from algebraically cancelling correlated high-rank intermediates. Closing the unrestricted gap beyond $\Omega(\sqrt{\log n})$ on $\mathrm{PARITY}_n$ and $\mathcal{F}_{\{1,2\}}^{(t)}$ therefore awaits a method capable of ruling out both multi-scale rank-$1$ chunking and downstream high-rank cancellation simultaneously without congruence stabilization.
 
 \bibliographystyle{plain}
 \bibliography{references}
