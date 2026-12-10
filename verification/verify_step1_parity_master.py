@@ -1,15 +1,22 @@
-"""
-Mixed verification and cost-model experiments for B-05 Step 1 (PARITY_n, S239-S242).
-Tests:
-  1. S242 components: analytical S35 inequalities, one literal S35 instance (J=4),
-     and literal Thue-Morse table construction for b <= 12.
-  2. The large-n O(sqrt(n)) loop is a cost-model estimate: the harness uses Python
-     power/parity oracles for S35 lookups and for b > 12; it is NOT a literal
-     end-to-end Model B execution or a proof of the operation count.
-  2. S242-B: Exact Batch-Legendre carry-cancellation identity
-  3. S239: Exhaustive interval Thue-Morse bound <= 2 (refuting <= 1) + Uniform Interval Gelfond check
-  4. S240: Multiplication-free Model B affine invariant + Hybrid Small-Divisor/Quotient exponent check
-  5. S241: Pseudorandomness wall (L_inf, U^2, rank) vs Anti-Entanglement dyadic-shift autocorrelation Delta_k
+"""Mixed formalization checks, exact-arithmetic examples, and cost-model experiments
+for B-05 Step 1 (PARITY_n, S239-S242).
+
+What this script actually checks:
+  1. S35 parameter inequalities using floating-point logarithms for b=2..20;
+     this is a finite numerical sanity check, not a proof for all b.
+  2. One exact-integer S35 coefficient-extraction example at J=4. Python
+     exponentiation, math.comb, and big-integer arithmetic evaluate the formulas;
+     this is not a literal Model B operation trace.
+  3. The Thue-Morse table recurrence by direct integer simulation for b<=12.
+  4. The large-n parity loop as a charged cost model. S35 outputs and parity
+     answers use host-language oracles; this is not end-to-end Model B execution.
+  5. Additional finite checks for carry cancellation, interval sums, Fourier
+     quantities, and selected affine/remainder examples. These experiments do
+     not prove asymptotic lower bounds.
+
+The corresponding Lean file proves selected helper identities. Neither this
+script nor the Lean development formalizes the full parity lower-bound or the
+claimed O(sqrt(n)) upper-bound operation count.
 """
 import math
 import numpy as np
@@ -27,7 +34,7 @@ def thue_morse_arr(n: int) -> np.ndarray:
 
 
 print("=" * 78)
-print("TEST 1a: ANALYTICAL CHECK OF ALL B-05-S35 INEQUALITIES FOR J = 2^b (b=2..20)")
+print("TEST 1a: FLOATING-POINT SANITY CHECKS OF S35 PARAMETER INEQUALITIES (b=2..20)")
 print("=" * 78)
 for b in range(2, 21):
     J = 1 << b
@@ -49,10 +56,10 @@ for b in range(2, 21):
     log2_X = 4 * H * (log2_Z + 2)
     log2_rhs_X = J + H * (log2_Z + 1)
     assert log2_rhs_X < log2_X - 1, f"X bound failed at b={b}"
-print("  [PASS] All 4 S35 inequalities hold with huge margin for all b = 2..20 (J = 4..2^20).")
+print("  [PASS] Floating-point checks of the 4 S35 inequalities for b = 2..20 (J = 4..2^20).")
 
 print("\n" + "=" * 78)
-print("TEST 1b: LITERAL BIT-EXACT MODEL B EXECUTION OF S35 (J=4, TIGHT VALID PARAMS)")
+print("TEST 1b: EXACT-INTEGER S35 COEFFICIENT-EXTRACTION EXAMPLE (J=4)")
 print("=" * 78)
 # Tight valid parameters for J = 4:
 # Check directly the exact integer values P_a(j, J-j) for J=4, L=24, H=96 (so H/L = 4)
@@ -69,7 +76,7 @@ for j in range(J):
     assert err < 0.01, f"Error too large at j={j}: {err}"
     print(f"  Exact polynomial check j={j}: |P2/P1 - 2^{j}| = {err:.3e}, floor((2P2+P1)/(2P1)) = {approx} == {1<<j}")
 
-# Now test literal Model B extraction of P_a(Z, W) from (Z*X + W)^H * S_a using tight no-carry bases W, Z, X!
+# Evaluate the S35 coefficient-extraction formulas exactly with Python integers.\n# Python pow/math.comb and this script do not constitute a Model B operation trace.
 # Required bounds:
 #   W > 2^J * J^H + J       => 16 * 4^96 = 2^196 => pick W = 2^200
 #   Z > 2^J * (J + W)^H + J => ~ 2^(4 + 96*201) = 2^19300 => pick Z = 2^19400
@@ -105,7 +112,7 @@ x_var = X ** L  # X^12
 x_var_J = x_var ** J
 div_shift = x_var_J // x_var
 base_pow = (Z * X + W) ** H
-# Exact Model B operations ONLY (+, -, *, //, exact /):
+# Exact-integer formula evaluation (not a Model B operation trace):
 P_table = {}
 for a in (1, 2):
     # S_a = (x^J - a^J) / (x - a) — exact division!
@@ -129,8 +136,8 @@ for j in range(J):
         v[a] = t2
     ans = (2 * v[2] + v[1]) // (2 * v[1])
     assert ans == (1 << j), f"Literal S35 Model B lookup failed at j={j}: got {ans}"
-print(f"  [PASS] Literal bit-exact S35 Model B execution (J={J}, L={L}, H={H}, X has {X.bit_length():,} bits)")
-print(f"         recovered 2^j EXACTLY for all j in {{0,1,2,3}} with ZERO bitwise ops!")
+print(f"  [PASS] Exact-integer S35 extraction example (J={J}, L={L}, H={H}, X has {X.bit_length():,} bits)")
+print(f"         the formula recovers 2^j exactly for j in {{0,1,2,3}}; operation count is not audited here.")
 
 print("\n" + "=" * 78)
 print("TEST 1c: LITERAL SMALL P_b TABLES & LARGE-n PARITY COST-MODEL SMOKE TEST")
@@ -265,7 +272,7 @@ for n in [16, 32, 64, 128, 256, 1024, 4096]:
         if st > max_steps:
             max_steps = st
     ratio = max_steps / math.sqrt(n)
-    mode = "literal P_b; S35 oracle" if b_used <= 12 else "cost model + Python parity oracle"
+    mode = "literal P_b recurrence; S35/parity oracles" if b_used <= 12 else "cost model + Python oracles"
     print(f"  {n:8d} | {b_used:4d} | {ch_used:6d} | {max_steps:14d} | {ratio:13.2f} | PASS ({mode})")
 
 print("\n" + "=" * 78)
