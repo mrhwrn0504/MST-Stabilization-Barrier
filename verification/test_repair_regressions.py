@@ -3,7 +3,7 @@
 These tests are finite executable checks, not proofs of the asymptotic lower bounds.
 """
 from importlib.util import module_from_spec, spec_from_file_location
-from math import gcd
+from math import gcd, comb
 from itertools import product
 from pathlib import Path
 
@@ -309,6 +309,61 @@ def test_caseA_cross_coprimality_is_not_automatic():
     assert gcd(U2 * V2, X1 * X1) == 117
 
 
+def test_base_digit_ip_packing_exact():
+    # Exact no-carry identity for the parameterized IP_m quotient packing.
+    for m in range(1, 8):
+        B = 1 << (2 * m + 1).bit_length()
+        assert B >= 2 * m + 2 and B % 2 == 0
+        C = B ** m
+        vectors = list(product((0, 1), repeat=m))
+        for x in vectors:
+            X = sum(x[i] * (B ** i) for i in range(m))
+            for y in vectors:
+                Y = sum(y[i] * (B ** (m - i)) for i in range(m))
+                high = sum(
+                    x[i] * y[j] * (B ** (i - j))
+                    for i in range(m) for j in range(m) if i > j
+                )
+                diagonal = sum(x[i] * y[i] for i in range(m))
+                low_numerator = sum(
+                    x[i] * y[j] * (B ** (m + i - j))
+                    for i in range(m) for j in range(m) if i < j
+                )
+                assert 0 <= diagonal <= m < B
+                assert 0 <= low_numerator < C
+                assert X * Y == C * (high + diagonal) + low_numerator
+                quotient = (X * Y) // C
+                assert quotient % 2 == diagonal % 2
+
+
+def test_caseB_residue_specialization_height_bound():
+    # For A(k0+C*u)=r0+C*G(u), verify the exact binomial coefficients,
+    # integrality, degree preservation, and the paper's coarse height bound.
+    for coeffs in product(range(-2, 3), repeat=4):
+        if not any(coeffs):
+            continue
+        d = len(coeffs) - 1
+        H = max(abs(c) for c in coeffs)
+        for C in range(1, 6):
+            for k0 in range(C):
+                value = sum(coeffs[i] * (k0 ** i) for i in range(d + 1))
+                r0 = value % C
+                out = []
+                for j in range(d + 1):
+                    coefficient = sum(
+                        coeffs[i] * comb(i, j) * (k0 ** (i - j)) * (C ** j)
+                        for i in range(j, d + 1)
+                    )
+                    if j == 0:
+                        coefficient -= r0
+                    assert coefficient % C == 0
+                    out.append(coefficient // C)
+                assert len(out) == d + 1
+                assert max(abs(c) for c in out) <= (
+                    (H + C + 3) * (d + 1) * (2 ** d) * (C ** d)
+                )
+
+
 if __name__ == "__main__":
     test_prefix_matrix_invariants_for_all_binary_partial_quotients()
     test_uniform_even_prefix_scale_selection()
@@ -321,4 +376,6 @@ if __name__ == "__main__":
     test_caseA_exact_leading_denominator_identity()
     test_rational_root_nonvanishing_does_not_give_power_lower_bound()
     test_caseA_cross_coprimality_is_not_automatic()
+    test_base_digit_ip_packing_exact()
+    test_caseB_residue_specialization_height_bound()
     print("PASS: prefix matrix invariants, prefix-scale selection, negative-offset sandwich bounds, Case-B residue freezing, exact Case-A denominator identity, RRT small-value counterexample, counterexamples, homogeneous GCD, pseudo-division identities, and Case-A gcd regression")
