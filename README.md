@@ -1,8 +1,8 @@
 <div align="center">
 
-# The MST (1991) Stabilization Barrier, Nested Floor Lower Bounds, and Quadratic Integer Factorization Complexity
+# The MST (1991) Stabilization Barrier & Quadratic Factorization
 
-### *Proof-Theoretic Barriers, Restricted $\Omega(\log n)$ Lower Bounds, and a Zero-Dependency Lean 4 Formalization*
+### *Proof-Theoretic Barriers, Restricted $\Omega(\log n)$ Bounds, and Lean 4 Formalization*
 
 [![CI](https://github.com/mrhwrn0504/quadratic-floor-complexity/actions/workflows/ci.yml/badge.svg)](https://github.com/mrhwrn0504/quadratic-floor-complexity/actions/workflows/ci.yml)
 [![Lean 4.36.0](https://img.shields.io/badge/Lean-4.36.0-blue.svg)](https://leanprover-community.github.io/)
