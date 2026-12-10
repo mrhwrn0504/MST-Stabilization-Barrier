@@ -53,9 +53,9 @@ flowchart LR
 | **Twin identities** (`S233, S237`) | **Algebraic examples** | Exact twin identity and Pell-6 example; universal $N^{1/3}-1$ separation withdrawn due to an infinite counterexample family | Lean 4 + Python |
 | **Circuit calibration** | **Conditional** | An IDEM-specific TC lower bound would imply a computation-tree lower bound under the stated compilation hypothesis; not established here | Conditional derivation |
 | **Selected algorithmic identities** (`S227–238`) | **Restricted claims** | Consecutive-remainder and $p$-adic identities; the universal Thue–Morse hard-core lower-bound claim remains unproved | Lean + Python components |
-| **Theorem 7.1** (`S239–240`) | **Restricted $\mathcal{M}_B$** | `PARITY_n`: $\Omega(n/\log n)$ real-linear, $\Omega(\log n)$–$\Omega(n)$ hybrid, $\ge \log_2 n - O(1)$ mul-free | Lean 4 + Python |
-| **Theorem 7.2** (`S242`) | **Upper Bound** | Zero-cheat $O(\sqrt{n})$ `PARITY_n` algorithm + Batch-Legendre exact carry cancellation | Lean 4 + Python |
-| **Theorem 7.3** (`S241`) | **Obstruction Map** | 2–3 balanced floor layers beat `PARITY_n` in $L^\infty$, $U^2/U^3$, & rank; $U^{D+1}$ & cell walls | Python (FFT/SVD) |
+| **Theorem 7.1** (`S239–240`) | **Restricted subclasses** | Parity lower-bound claims under the stated linear-floor, small-divisor/quotient, and multiplication-free hypotheses; only selected lemmas are formalized | Selected Lean lemmas + Python experiments |
+| **Theorem 7.2** (`S242`) | **Upper-bound construction** | Proposed $O(\sqrt n)$ parity algorithm; recurrence, one small S35 instance, and carry identity are checked separately, while large-$n$ cost tests use a Python oracle | Component tests only |
+| **Theorem 7.3** (`S241`) | **Mixed analytic / finite** | IP embedding gives $2^{-\Omega(n/\log n)}$ discrepancy at packed dimension; $n=12$ spectral comparisons are finite experiments, not an asymptotic separation theorem | Analytic lemmas + finite FFT/SVD |
 
 > [!IMPORTANT]
 > **Honest Scope:** The unrestricted lower bound for quadratic factorization remains $\Omega(\sqrt{\log n})$. This work analyzes one stabilization route and investigates restricted non-stabilizing subclasses. The nested-floor $\Omega(\log n)$ claims are conjectural; parity results apply only under their stated subclass hypotheses.
