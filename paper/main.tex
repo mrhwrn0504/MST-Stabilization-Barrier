@@ -317,7 +317,7 @@ quotients integral. Then exactly one of the following occurs:
 \item If $\deg\Psi_Q\ge1$, the forms $\Psi_P,\Psi_Q$ are coprime, so their
 homogeneous resultant is nonzero. This is the Case-A stopping condition.
 \item If $\deg\Psi_Q=0$, write $\Psi_Q=c\in\mathbb Z\setminus\{0\}$.
-Then $|c|=\operatorname{cont}(\Phi_Q)$. There is a unique
+Then $|c|=\operatorname{cont}(\Phi_Q)$. There is a unique homogeneous
 $S_t\in\Rring$ whose top form is
 $\Phi_{S_t}=\operatorname{sgn}(c)\Psi_P$, and
 \[
@@ -341,9 +341,9 @@ The top-form map is multiplicative on leading terms: the associated graded
 relation of $\Rring$ is $E^2=NR$, so
 $\Phi_{UV}=\Phi_U\Phi_V$ whenever the top degrees add. If
 $\deg\Psi_Q=0$, then $\Phi_Q=cG$ with $G$ primitive, hence
-$|c|=\operatorname{cont}(\Phi_Q)$. By surjectivity of the top-form
-identification in each even degree, $\operatorname{sgn}(c)\Psi_P$ is the
-top form of a unique $S_t\in\Rring$. Consequently
+$|c|=\operatorname{cont}(\Phi_Q)$. By the degree-by-degree identification of homogeneous elements of $\Rring$
+with even-degree binary forms, $\operatorname{sgn}(c)\Psi_P$ is the
+top form of a unique homogeneous $S_t\in\Rring$. Consequently
 \[
 \Phi_{S_tQ}
 =\operatorname{sgn}(c)\Psi_P\cdot Gc
@@ -356,6 +356,7 @@ iteration and drops by at least one, there are at most $d_P-d_Q$ such
 iterations. If $\deg\Psi_Q\ge1$, maximality of $G$ makes the residual
 forms coprime, which is equivalent to nonvanishing of their resultant.
 \end{proof}
+\end{lemma}
 
 \begin{lemma}[Exact leading-coefficient denominator identity]\label{lem:caseA-denominator}
 Let $P,Q\in\Rring$ have $\deg_R(P)=d_P>\deg_R(Q)=d_Q$, and put
