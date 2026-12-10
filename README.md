@@ -16,14 +16,16 @@
 
 ---
 
-> **The 35-Year Open Gap:** How many unit-cost arithmetic steps over $\{+, -, \times, <, =, >, \lfloor u/v \rfloor, \mathrm{div}_{\mathrm{exact}}\}$ with free constants $\{0, 1\}$ (model $\mathcal{M}_B$) are required to completely factor an $n$-bit integer quadratic $aX^2 + bX + c$ ($n$ unknown)? Since Mansour–Schieber–Tiwari (*JACM*/*SICOMP* 1991), the unrestricted complexity has remained stuck in the exponential gap $\Omega(\sqrt{\log n}) \le T_B(n) \le O(\sqrt{n})$.
+> **The 35-Year MST (1991) Open Problem:** Given a quadratic polynomial $aX^2 + bX + c$ with $n$-bit integer coefficients ($n$ unknown), how many basic arithmetic and floor operations ($\{+, -, \times, <, =, >, \lfloor u/v \rfloor, \mathrm{div}_{\mathrm{exact}}\}$, free constants $\{0,1\}$, model $\mathcal{M}_B$) are needed to factor it completely over $\mathbb{Z}[X]$? Since **Mansour–Schieber–Tiwari (MST, *JACM*/*SICOMP* 1991)**, the unrestricted complexity has been trapped in the exponential gap $\Omega(\sqrt{\log n}) \le T_B(n) \le O(\sqrt{n})$ for 35 years.
 
-This repository accompanies the paper ***Stabilization Barriers, Nested Floor Lower Bounds, and the Arithmetic Complexity of Quadratic Integer Factorization and Parity*** by **Quanzhi Wang** (`mrhwrn120504@gmail.com`). It provides:
+**Why did 35 years of lower bounds stall at $\Omega(\sqrt{\log n})$, and how do we move past it?**
 
-1. **An Unconditional $2^{\Omega(T^2)}$ Proof-Theoretic Barrier (`S234`)** proving *why* every congruence-stabilization proof since 1991 is capped at $\Omega(\sqrt{\log n})$, formalized from first principles in **Lean 4.36.0 with zero external dependencies and zero `sorry`s**;
-2. **$\Omega(\log n)$ Non-Stabilizing Lower Bounds (`S226, S230–S232`)** for parallel, $2$-layer adaptive bilinear, affine-denominator, and unbounded-depth Euclidean nested floors on a two-sided **Thue–Morse sandwich hard core**, via $\mathcal{R}$-pseudo-division and 3D Heisenberg nilmanifold decoupling;
-3. **Generalization to $\mathrm{PARITY}_n$ (`S239–S242`)**, establishing $\Omega(n/\log n)$ and $\Omega(\log n)$ bounds across real-linear, small-divisor/quotient, and multiplication-free subclasses, an exact **$O(\sqrt{n})$** $\mathcal{M}_B$ algorithm, and a **Razborov–Rudich-style pseudorandomness obstruction**;
-4. **Machine-Checked & Numerically Audited Artifacts**: **36** `#print axioms`-audited Lean 4 theorems across **8** standalone modules + **5** exact arbitrary-precision Python verification suites, all continuously verified in GitHub Actions.
+This repository accompanies the paper ***Stabilization Barriers, Nested Floor Lower Bounds, and the Arithmetic Complexity of Quadratic Integer Factorization and Parity*** by **Quanzhi Wang** (`mrhwrn120504@gmail.com`). It delivers four interlocking contributions:
+
+1. **Proof-Theoretic Diagnosis (`S234` — Lean 4 Verified):** We prove unconditionally that *every* congruence-stabilization proof since MST (1991) hits a hard $2^{\Omega(T^2)}$ modulus wall (via a $p$-adic Newton polygon window lemma and Pólya's theorem), explaining why classical methods are permanently capped at $\Omega(\sqrt{\log n})$—and showing that every fixed $1$-parameter unimodular family $S(K)$ collapses to $O(\sqrt{\log n})$ via generalized Fermat (`B-02` filter).
+2. **Breaking $\Omega(\sqrt{\log n})$ Without Stabilization (`S226, S230–S232`):** Constructing a two-sided **Thue–Morse sandwich hard core** that evades $9$ known algorithmic shortcuts, we introduce an $\mathcal{R}$-pseudo-division calculus and $3$D Heisenberg nilmanifold decoupling to prove **$\Omega(\log n)$** lower bounds for parallel, $2$-layer adaptive bilinear, affine-denominator, and unbounded-depth Euclidean nested floors.
+3. **Extension to $\mathrm{PARITY}_n$ & Pseudorandomness Obstruction (`S239–S242`):** On bit-parity, we establish non-stabilizing lower bounds of **$\Omega(n/\log n)$** (arbitrary-real linear floors) and **$\Omega(\log n)$** (small-divisor/quotient and multiplication-free $\mathcal{M}_B$), construct a zero-cheat **$O(\sqrt{n})$** $\mathcal{M}_B$ algorithm, and prove a **Razborov–Rudich-style obstruction** showing $2$–$3$ balanced floor layers already exceed $\mathrm{PARITY}_n$ in $L^\infty$ flatness, Gowers $U^2/U^3$, and matrix rank.
+4. **Zero-Dependency Machine Verification:** **36** `#print axioms`-audited theorems across **8** standalone Lean 4.36.0 modules (**0 `sorry`s**, no Mathlib) + **5** exact arbitrary-precision Python verification suites, continuously checked by GitHub Actions.
 
 ---
 
