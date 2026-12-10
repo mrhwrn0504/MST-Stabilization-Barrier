@@ -440,8 +440,8 @@ Write
 \[
 B_{j,k}:=\binom{H}{Lk}j^{Lk}(J-j)^{H-Lk}.
 \]
-For $j=0$, only the $k=0$ term is nonzero, so $P_2/P_1=1=2^j$. Suppose $1\le j<J$. The binomial weights
-$\binom Hr j^r(J-j)^{H-r}$ have their mode at $r=Lj$. For the first sampled point above the mode,
+For $j=0$, only the $k=0$ term is nonzero, so $P_2/P_1=1=2^j$. Suppose $1\le j<J$. The ratio of consecutive binomial weights is
+$\frac{(H-r)j}{(r+1)(J-j)}$; it is greater than $1$ at $r=Lj-1$ and less than $1$ at $r=Lj$, and is decreasing in $r$. Thus their mode is $r=Lj$. For the first sampled point above the mode,
 \[
 \frac{B_{j,j+1}}{B_{j,j}}
 =\prod_{i=1}^{L}
@@ -524,7 +524,7 @@ Finally, all exponents $L,H,4H,J-1$ have $O(\log J)$ binary digits. Repeated-squ
 \begin{theorem}[Unconditional $O(\sqrt{n})$ Model~B Upper Bound and Exact Carry Cancellation]\label{thm:parity-ub}
 \leavevmode
 \begin{enumerate}
-\item For every integer $x\ge0$ with binary length $n$ (with $n$ not supplied to the algorithm), $\MB$ computes $\mathrm{PARITY}_n(x)=s_2(x)\bmod2$ and $s_2(x)$ in $O(\sqrt n)$ steps. For $x=0$ the output is immediate. For $x>0$, repeated squaring finds a power of two $N$ with $n\le N<2n$ and $2^{N/2}\le x<2^N$. Choose the least power of two $b\ge2$ with $b^2\ge N$ and put $B=2^b$. Build the $2^b$-bit Thue--Morse integer
+\item For every integer $x\ge0$, $\MB$ computes $\mathrm{PARITY}_n(x)=s_2(x)\bmod2$ in $O(\sqrt{n+1})$ steps, where $n$ is the binary length of $x$ and is not supplied to the algorithm. For $x\in\{0,1\}$ the output is immediate. For $x>0$, repeated squaring finds a power of two $N$ with $n\le N<2n$ and $2^{N/2}\le x<2^N$. Choose the least power of two $b\ge2$ with $b^2\ge N$ and put $B=2^b$. Build the $2^b$-bit Thue--Morse integer
 \[
 P_b=\sum_{j=0}^{2^b-1}(s_2(j)\bmod2)\,2^j
 \]
@@ -534,7 +534,7 @@ in $5b$ steps by the recurrence $P_{k+1}=P_k+U_k(A_k-P_k)$, $U_{k+1}=U_k^2$, $A_
 \end{theorem}
 
 \begin{proof}
-For $x>0$, let $n=\lfloor\log_2x\rfloor+1$. Repeatedly square $2$ until the current power $2^N$ exceeds $x$, doubling $N$ at each iteration. At termination $N$ is a power of two, $n\le N<2n$, and $2^{N/2}\le x<2^N$. Doubling $b$ and squaring $B=2^b$ until $b^2\ge N$ gives $b=\Theta(\sqrt n)$ and $B=2^b$; these setup loops take $O(\log n)$ steps.
+For $x\ge2$, let $n=\lfloor\log_2x\rfloor+1$. Repeatedly square $2$ until the current power $2^N$ exceeds $x$, doubling $N$ at each iteration. At termination $N$ is a power of two, $n\le N<2n$, and $2^{N/2}\le x<2^N$. Doubling $b$ and squaring $B=2^b$ until $b^2\ge N$ gives $b=\Theta(\sqrt n)$ and $B=2^b$; these setup loops take $O(\log n)$ steps.
 
 The recurrence for $P_k$ has five arithmetic operations per stage and the induction in Lean~\texttt{tmTable\_bit} proves that its $j$-th bit is $s_2(j)\bmod2$ for every $j<2^k$. Lemma~\ref{lem:s35} constructs the S35 lookup in $O(\log B)=O(b)$ preprocessing steps and returns $2^{c_i}$ in $O(1)$ steps for each block. Each block extraction, lookup, table-bit read, and parity accumulation costs $O(1)$ steps. There are at most $\lceil n/b\rceil$ blocks, so the total is
 \[
