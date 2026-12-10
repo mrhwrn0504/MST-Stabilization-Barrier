@@ -4,6 +4,7 @@ These tests are finite executable checks, not proofs of the asymptotic lower bou
 """
 from importlib.util import module_from_spec, spec_from_file_location
 from math import gcd
+from itertools import product
 from pathlib import Path
 
 
@@ -37,6 +38,24 @@ def _tm_sl2(length, shift=0):
     return h, g, a, b
 
 
+
+
+def test_prefix_matrix_invariants_for_all_binary_partial_quotients():
+    # Exhaustively checks the matrix inequalities used in the prefix-scale proof
+    # for every q-word of lengths 2..9, not just the Thue-Morse shifts.
+    for length in range(2, 10):
+        for qs in product((1, 2), repeat=length):
+            h, g, a, b = 1, 0, 0, 1
+            previous_sum = 2
+            for q in qs:
+                h, g, a, b = h * q + g, h, a * q + b, a
+                S = h + g + a + b
+                U, V = h + a, g + b
+                assert h >= a > 0 and g >= b > 0
+                assert h <= 3 * a and g <= 3 * b
+                assert U >= V > 0 and U <= 3 * V
+                assert 3 * previous_sum // 2 <= S <= 3 * previous_sum
+                previous_sum = S
 
 def test_uniform_even_prefix_scale_selection():
     # Mirrors Lemma 4.1: choose the first even t with total matrix-entry
@@ -135,10 +154,11 @@ def test_caseA_cross_coprimality_is_not_automatic():
 
 
 if __name__ == "__main__":
+    test_prefix_matrix_invariants_for_all_binary_partial_quotients()
     test_uniform_even_prefix_scale_selection()
     test_same_N_unit_gap_infinite_family()
     test_original_six_way_scale_is_inconsistent()
     test_homogeneous_gcd_reconstructs_forms_with_x_y_factors()
     test_pseudo_division_cases_have_exact_ring_identity()
     test_caseA_cross_coprimality_is_not_automatic()
-    print("PASS: prefix-scale selection, counterexamples, homogeneous GCD, pseudo-division identities, and Case-A gcd regression")
+    print("PASS: prefix matrix invariants, prefix-scale selection, counterexamples, homogeneous GCD, pseudo-division identities, and Case-A gcd regression")
