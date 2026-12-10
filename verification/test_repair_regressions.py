@@ -426,6 +426,10 @@ def test_aligned_shift_avoids_caseA_external_gcd():
                 break
         U, V = h + g, a + b
         X, Y = hs * U + gs * V, aa * U + bb * V
+        assert (1 << m) <= U <= 36 * (1 << m)
+        assert (1 << m) <= V <= 36 * (1 << m)
+        assert (hs + gs) * (1 << m) <= X <= 36 * (hs + gs) * (1 << m)
+        assert (aa + bb) * (1 << m) <= Y <= 36 * (aa + bb) * (1 << m)
         assert U == bb * X - gs * Y
         assert V == -aa * X + hs * Y
         assert gcd(X, Y) == 1
