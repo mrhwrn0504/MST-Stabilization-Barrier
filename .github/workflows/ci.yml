@@ -48,6 +48,8 @@ jobs:
           python-version: "3.12"
       - name: Install numpy
         run: pip install numpy
+      - name: Check LaTeX structure and references
+        run: python verification/check_latex_structure.py
       - name: Run all verification suites
         run: |
           python verification/verify_b05_s226_s229.py
