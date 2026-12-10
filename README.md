@@ -1,8 +1,8 @@
 <div align="center">
 
-# The MST (1991) Stabilization Barrier & Quadratic Integer Factorization Complexity
+# The MST (1991) Stabilization Barrier, Nested Floor Lower Bounds, and Quadratic Integer Factorization Complexity
 
-### *Breaking the 35-Year $\Omega(\sqrt{\log n})$ Wall in Floor-Augmented Arithmetic with a Zero-Dependency Lean 4 Formalization*
+### *Proof-Theoretic Barriers, Restricted $\Omega(\log n)$ Lower Bounds, and a Zero-Dependency Lean 4 Formalization*
 
 [![CI](https://github.com/mrhwrn0504/quadratic-floor-complexity/actions/workflows/ci.yml/badge.svg)](https://github.com/mrhwrn0504/quadratic-floor-complexity/actions/workflows/ci.yml)
 [![Lean 4.36.0](https://img.shields.io/badge/Lean-4.36.0-blue.svg)](https://leanprover-community.github.io/)
@@ -23,7 +23,7 @@
 This repository accompanies the paper ***The MST (1991) Stabilization Barrier, Nested Floor Lower Bounds, and Quadratic Integer Factorization Complexity*** by **Quanzhi Wang** (`mrhwrn120504@gmail.com`). It delivers four interlocking contributions:
 
 1. **Proof-Theoretic Diagnosis (`S234` — Lean 4 Verified):** We prove unconditionally that *every* congruence-stabilization proof since MST (1991) hits a hard $2^{\Omega(T^2)}$ modulus wall (via a $p$-adic Newton polygon window lemma and Pólya's theorem), explaining why classical methods are permanently capped at $\Omega(\sqrt{\log n})$—and showing that every fixed $1$-parameter unimodular family $S(K)$ collapses to $O(\sqrt{\log n})$ via generalized Fermat (`B-02` filter).
-2. **Breaking $\Omega(\sqrt{\log n})$ Without Stabilization (`S226, S230–S232`):** Constructing a two-sided **Thue–Morse sandwich hard core** that evades $9$ known algorithmic shortcuts, we introduce an $\mathcal{R}$-pseudo-division calculus and $3$D Heisenberg nilmanifold decoupling to prove **$\Omega(\log n)$** lower bounds for parallel, $2$-layer adaptive bilinear, affine-denominator, and unbounded-depth Euclidean nested floors.
+2. **Lower Bounds Beyond Stabilization on Nested Subclasses (`S226, S230–S232`):** Constructing a two-sided **Thue–Morse sandwich hard core** that evades $9$ known algorithmic shortcuts, we introduce an $\mathcal{R}$-pseudo-division calculus and $3$D Heisenberg nilmanifold decoupling to prove **$\Omega(\log n)$** lower bounds on restricted $\mathcal{M}_B$ subclasses (parallel, $2$-layer adaptive bilinear, affine-denominator, and unbounded-depth Euclidean nested floors).
 3. **Extension to $\mathrm{PARITY}_n$ & Pseudorandomness Obstruction (`S239–S242`):** On bit-parity, we establish non-stabilizing lower bounds of **$\Omega(n/\log n)$** (arbitrary-real linear floors) and **$\Omega(\log n)$** (small-divisor/quotient and multiplication-free $\mathcal{M}_B$), construct a zero-cheat **$O(\sqrt{n})$** $\mathcal{M}_B$ algorithm, and prove a **Razborov–Rudich-style obstruction** showing $2$–$3$ balanced floor layers already exceed $\mathrm{PARITY}_n$ in $L^\infty$ flatness, Gowers $U^2/U^3$, and matrix rank.
 4. **Zero-Dependency Machine Verification:** **36** `#print axioms`-audited theorems across **8** standalone Lean 4.36.0 modules (**0 `sorry`s**, no Mathlib) + **5** exact arbitrary-precision Python verification suites, continuously checked by GitHub Actions.
 
@@ -34,7 +34,7 @@ This repository accompanies the paper ***The MST (1991) Stabilization Barrier, N
 ```mermaid
 flowchart LR
     A["MST (1991) Congruence Stabilization<br/>Ω(√log n) — 35-Year Wall"] -->|"S234 Barrier: log₂L ≥ 2^Ω(T²)<br/>(Lean 4 Verified)"| B["Provably Capped at Ω(√log n)<br/>& S(K) Killed by B-02 Filter"]
-    A -->|"Bypass via Thue–Morse Sandwich<br/>+ R-Pseudo-Division + 3D Heisenberg"| C["Nested Rational Floors<br/>Ω(log n) Unconditional"]
+    A -->|"Bypass on Restricted Subclasses:<br/>Thue–Morse Sandwich + 3D Heisenberg"| C["Restricted Nested Floors:<br/>Ω(log n) Lower Bounds"]
     A -->|"Non-Stabilizing PARITYₙ Attack"| D["Real Linear: Ω(n / log n)<br/>Small-Div/Quot & Mul-Free: Ω(log n)"]
     C --> E["Unrestricted Gap Still Open<br/>Ω(√log n) ≤ T_B(n) ≤ O(√n)"]
     D -->|"S241 Pseudorandomness Wall<br/>(2-3 floors beat PARITYₙ)"| E
