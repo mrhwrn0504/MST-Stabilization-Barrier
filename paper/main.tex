@@ -195,11 +195,10 @@ Thus $M_1,M_2$ are positive unimodular matrices for $t_1,t_2\ge2$. Their determi
 X_1=h_1+g_1,\quad Y_1=a_1+b_1,\quad
 U_2=u_1+v_1,\quad V_2=u_2+v_2.
 \]
-For a scale $m\ge1$, suppose the even prefix lengths have been selected so that, for some fixed absolute constant $C\ge1$,
+For each scale $m\ge1$, choose even prefix lengths $t_1,t_2$ as guaranteed by Lemma~\ref{lem:prefix-scale}; that lemma gives the explicit absolute constant $C=36$ in
 \[
-2^m\le X_1,Y_1,U_2,V_2\le C\,2^m.
-\]
-This prefix-selection assertion is a separate existence lemma; it is not proved in this paper version. Varying an integer $K\in[2^m,2^{m+1}]$ defines
+2^m\le X_1,Y_1,U_2,V_2\le 36\,2^m.
+\] Varying an integer $K\in[2^m,2^{m+1}]$ defines
 \[
 M(K):=M_1S_1(K)M_2
 =\begin{pmatrix}h(K)&g(K)\\a(K)&b(K)\end{pmatrix}\in\SL_2(\Z_{>0}),
@@ -211,7 +210,49 @@ f_K(X)=N(K)X^2+(2E(K)-1)X+R(K)
 from~\eqref{eq:native-embed}, where $N=gh$, $E=hb$, and $R=ab$.
 \end{definition}
 
-Direct multiplication gives
+\begin{lemma}[Uniform even-prefix scale selection]\label{lem:prefix-scale}
+For every shift $s\ge0$ and every integer $m\ge1$, there is an even $t\ge2$ such that, if
+$C_t^{(s)}=\begin{pmatrix}h&g\\a&b\end{pmatrix}$ and
+$X_t=h+g$, $Y_t=a+b$, then
+\[
+2^m\le X_t,Y_t\le36\,2^m.
+\]
+Consequently the two even prefix lengths in Definition~\ref{def:sandwich} can be chosen so that
+$2^m\le X_1,Y_1,U_2,V_2\le36\,2^m$.
+
+\begin{proof}
+Write $q_j=\omega_{j+s}\in\{1,2\}$ and
+$A(q)=\begin{pmatrix}q&1\\1&0\end{pmatrix}$. Let
+$C_t=A(q_0)\cdots A(q_{t-1})$, and let $S_t$ be the sum of its four entries. For $t\ge1$, write its row sums as $X_t,Y_t$ and its column sums as $U_t,V_t$. At $t=1$, both pairs satisfy
+\[
+X_t\ge Y_t,\quad X_t\le3Y_t,\qquad
+U_t\ge V_t,\quad U_t\le3V_t.
+\]
+If $C_{t+1}=C_tA(q_t)$, then
+\[
+\binom{\text{row}_1(C_{t+1})}{\text{row}_2(C_{t+1})}
+=
+\binom{q_t\text{row}_1(C_t)+\text{row}_2(C_t)}
+      {\text{row}_1(C_t)}
+\]
+and
+\[
+U_{t+1}=q_tU_t+V_t,\qquad V_{t+1}=U_t.
+\]
+Since $1\le q_t\le2$, the four displayed comparison inequalities are preserved. In particular $U_t\ge V_t$, so $U_t\ge S_t/2$, and
+\[
+S_{t+1}=S_t+q_tU_t,\qquad
+\frac32S_t\le S_{t+1}\le3S_t.
+\]
+Thus $S_{2r}\to\infty$. Choose the least $r\ge1$ with $S_{2r}\ge4\cdot2^m$. By minimality and the two-step upper growth bound,
+\[
+4\cdot2^m\le S_{2r}<9\cdot4\cdot2^m=36\cdot2^m.
+\]
+The row-sum comparisons $X_{2r}\ge Y_{2r}$ and $X_{2r}\le3Y_{2r}$ imply
+$Y_{2r}\ge S_{2r}/4\ge2^m$; hence $X_{2r}\ge2^m$. Both row sums are at most $S_{2r}<36\cdot2^m$. This proves the assertion for every shift. Since $M_2=(C_{t_2}^{(1000)})^{\mathsf T}$, its column sums $U_2,V_2$ are exactly the row sums of $C_{t_2}^{(1000)}$.
+\end{proof}
+
+
 \[
 \begin{aligned}
 h(K)&=2X_1U_2K+g_1u_1-h_1v_1,\\
@@ -230,7 +271,7 @@ Y_1^2U_2V_2K^2&\le R(K)\le9Y_1^2U_2V_2K^2.
 \]
 Under the scale assumptions above and $K\in[2^m,2^{m+1}]$, all three coefficient bit-lengths are $6m+O_C(1)$. Thus the natural input-size parameter is $n=6m+O_C(1)$; the earlier requirement that all six factors be at least $2^{n/6}$ while also requiring $N<2^n$ is inconsistent and is withdrawn.
 
-The ratios $X_1/Y_1$ and $U_2/V_2$ are mediants of adjacent convergents of the two shifted Thue--Morse continued fractions. Since the partial quotients lie in $\{1,2\}$, these are $O(2^{-2m})=2^{-n/3+O(1)}$ approximations to their respective limits. The transpose in the definition of $M_2$ is important: without it, the column-sum ratio used in the matrix product need not converge to the continued-fraction limit.
+The ratios $X_1/Y_1$ and $U_2/V_2$ are mediants of adjacent convergents of the two shifted Thue--Morse continued fractions. For partial quotients in $\{1,2\}$, consecutive denominators satisfy $q_t\ge q_{t-1}$ and $q_t\le3q_{t-1}$; the adjacent-convergent interval has length $1/(q_tq_{t-1})\le16/(q_t+q_{t-1})^2$. Since the mediant denominator is the corresponding row sum, Lemma~\ref{lem:prefix-scale} gives an error at most $16\cdot2^{-2m}=2^{-n/3+O(1)}$ for each ratio. The transpose in the definition of $M_2$ is important: without it, the column-sum ratio used in the matrix product need not converge to the continued-fraction limit.
 
 For $W\in\Rring$, let $\Phi_W$ denote its homogeneous top form as in Definition~\ref{def:Rring}. If $W\ne0$ and its integer coefficients have magnitude below $\min(X_1,Y_1)$, the Rational Root Theorem and $\gcd(X_1,Y_1)=1$ show that $\Phi_W(X_1,Y_1)\ne0$. This is only a non-vanishing statement: it gives the lower bound $|\Phi_W(X_1,Y_1)|\ge1$, not a bound of the form $X_1^\delta$. Such a quantitative lower bound is needed for the proposed Case-A denominator estimate and is not established here. In particular, the parity-of-$K$-degree argument is conditional on a separate quantitative height estimate for all reachable $W$.
 
