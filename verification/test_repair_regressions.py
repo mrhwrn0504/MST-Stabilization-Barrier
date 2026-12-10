@@ -178,6 +178,63 @@ def test_pseudo_division_cases_have_exact_ring_identity():
         raise AssertionError("R_pseudo_divide accepted deg(P) <= deg(Q)")
 
 
+
+def test_caseA_exact_leading_denominator_identity():
+    from fractions import Fraction
+
+    N, E, R = B05.RElem.var_N(), B05.RElem.var_E(), B05.RElem.var_R()
+    cases = ((R**2, N), (E**3, N**2 + E))
+    for m in (9, 20, 40):
+        target = 4 * (1 << m)
+        mats = []
+        for shift in (0, 1000):
+            h, g, a, b = 1, 0, 0, 1
+            t = 0
+            while True:
+                q = 1 + (((t + shift).bit_count()) & 1)
+                h, g, a, b = h * q + g, h, a * q + b, a
+                t += 1
+                if t % 2 == 0 and h + g + a + b >= target:
+                    break
+            mats.append((h, g, a, b))
+        h1, g1, a1, b1 = mats[0]
+        h2, g2, a2, b2 = mats[1]
+        # Right matrix is transposed, as in the revised paper definition.
+        u1, u2, v1, v2 = h2, a2, g2, b2
+        X1, Y1 = h1 + g1, a1 + b1
+        U2, V2 = u1 + v1, u2 + v2
+
+        hK = [Fraction(g1*u1 - h1*v1), Fraction(2*X1*U2)]
+        gK = [Fraction(g1*u2 - h1*v2), Fraction(2*X1*V2)]
+        aK = [Fraction(b1*u1 - a1*v1), Fraction(2*Y1*U2)]
+        bK = [Fraction(b1*u2 - a1*v2), Fraction(2*Y1*V2)]
+        NK = B05.poly_K_mul(gK, hK)
+        EK = B05.poly_K_mul(hK, bK)
+        RK = B05.poly_K_mul(aK, bK)
+
+        for P, Q in cases:
+            info = B05.R_pseudo_divide(P, Q)
+            assert info["case"] == "CASE_A"
+            P_rem = info["P_rem"]
+            delta = P_rem.deg_R() - Q.deg_R()
+            G, p_tilde, q_tilde = B05.homog_gcd_Z(
+                P_rem.phi_univariate(), Q.phi_univariate()
+            )
+            gval = B05.poly_eval_homog(G, X1, Y1)
+            pval = B05.poly_eval_homog(p_tilde, X1, Y1)
+            qval = B05.poly_eval_homog(q_tilde, X1, Y1)
+            assert gval != 0 and pval != 0 and qval != 0
+
+            predicted = Fraction((4 * U2 * V2) ** delta * pval, qval)
+            PK = B05.eval_R_as_poly_K(P_rem, NK, EK, RK)
+            QK = B05.eval_R_as_poly_K(Q, NK, EK, RK)
+            quotient, _ = B05.poly_divmod_Q(PK, QK)
+            assert quotient[2 * delta] == predicted
+            exact_den = abs(qval) // gcd(
+                abs(qval), (4 * U2 * V2) ** delta * abs(pval)
+            )
+            assert predicted.denominator == exact_den
+
 def test_caseA_cross_coprimality_is_not_automatic():
     # Same 44-letter Thue--Morse prefixes as S238, with M2 transposed as in
     # the revised paper definition. For Q=N, Phi_Q^prim=x^2.
@@ -200,5 +257,6 @@ if __name__ == "__main__":
     test_original_six_way_scale_is_inconsistent()
     test_homogeneous_gcd_reconstructs_forms_with_x_y_factors()
     test_pseudo_division_cases_have_exact_ring_identity()
+    test_caseA_exact_leading_denominator_identity()
     test_caseA_cross_coprimality_is_not_automatic()
-    print("PASS: prefix matrix invariants, prefix-scale selection, negative-offset sandwich bounds, counterexamples, homogeneous GCD, pseudo-division identities, and Case-A gcd regression")
+    print("PASS: prefix matrix invariants, prefix-scale selection, negative-offset sandwich bounds, exact Case-A denominator identity, counterexamples, homogeneous GCD, pseudo-division identities, and Case-A gcd regression")
