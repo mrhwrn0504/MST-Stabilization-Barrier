@@ -259,7 +259,7 @@ In particular $S_{2r}\to\infty$. Choose the least $r\ge1$ with $S_{2r}\ge4\cdot2
 The lower growth bound also gives $t=O(m)$ for the selected prefix. Finally, $X_{2r}\le3Y_{2r}$ implies
 $Y_{2r}\ge S_{2r}/4\ge2^m$, and $X_{2r}\ge Y_{2r}$. Both row sums are at most $S_{2r}<36\cdot2^m$. This proves the assertion for every shift. Since $M_2=(C_{t_2}^{(1000)})^{\mathsf T}$, its column sums $U_2,V_2$ are exactly the row sums of $C_{t_2}^{(1000)}$.
 \end{proof}
-
+\end{lemma}
 
 \[
 \begin{aligned}
@@ -345,6 +345,7 @@ is $|B|/\gcd(|A|,|B|)$; applying this with
 $A=(4U_2V_2)^\delta\widetilde\Phi_P(X_1,Y_1)$ and
 $B=\widetilde\Phi_Q(X_1,Y_1)$ proves the formula.
 \end{proof}
+\end{lemma}
 
 \begin{lemma}[Eventual Case-B floor freezing on residue classes]\label{lem:caseB-freeze}
 Let $A,Q,R\in\mathbb Z[K]$ and $C\in\mathbb Z_{>0}$ satisfy
@@ -382,6 +383,7 @@ fixed side, with the identically equal case giving $\lambda$. In all cases
 the floor of the parenthesized term is eventually a constant $c_*$, proving
 the claim.
 \end{proof}
+\end{lemma}
 
 \begin{remark}[Algebraic pseudo-division procedure and its limits]
 The Python routine in \texttt{verification/verify\_b05\_s226\_s229.py} implements a proposed homogeneous-form cancellation procedure. Algebraically, it separates a residual-divisibility case (where the reduced homogeneous forms have nonzero resultant) from a degree-drop case. This is useful experimental infrastructure, but it does not by itself prove a uniform lower bound for the denominator of the quotient in $\Q[K]$.
@@ -691,6 +693,7 @@ O(\log n+b+n/b)=O(\sqrt n).
 
 For (2), writing $x(2^n-1)=(x-1)2^n+(2^n-x)$ with $0<2^n-x<2^n$ immediately gives $\lfloor x(2^n-1)/2^n\rfloor=x-1$.
 \end{proof}
+\end{lemma}
 
 \begin{remark}[Verification scope of the parity upper-bound construction]
 The current Python suite verifies the Thue--Morse table recurrence for $b\le12$, one exact-integer S35 coefficient-extraction instance with $J=4$ (using Python high-level arithmetic, not a Model~B operation trace), and floating-point checks of the proposed S35 parameter inequalities for $b=2,\ldots,20$. In the large-$n$ cost loop, however, the harness uses host-language $1\ll c$ values for S35 outputs and calls Python's \texttt{bit\_count} parity oracle when $b>12$; it charges the proposed Model~B operation budget rather than executing the complete Model~B lookup path. Thus CI checks components and a cost model, not an end-to-end literal execution of the $O(\sqrt n)$ algorithm. An all-$J$ proof of the S35 no-carry bounds, exact coefficient extraction, and the charged Model~B preprocessing/query operation count is not supplied here; that is the remaining obligation behind the conditional upper-bound statement.
