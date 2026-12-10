@@ -39,7 +39,7 @@
 \maketitle
 \begin{abstract}
 We study the worst-case deterministic arithmetic step complexity $T_B(n)$ of complete integer linear factorization of quadratic polynomials $aX^2+bX+c$ ($|a|,|b|,|c|<2^n$, $n$ unknown) and bit-parity $\mathrm{PARITY}_n(x)$ in the unit-cost integer computation-tree model $\MB$ over $\{+,-,\times,<,=,>,\lfloor u/v\rfloor,\mathrm{div}_{\mathrm{exact}}\}$ with free constants $\{0,1\}$. The unrestricted quadratic-factorization complexity remains open within $\Omega(\sqrt{\log n}) \le T_B(n) \le O(\sqrt{n})$. We establish: (1) an explicit $2^{\Omega(T^2)}$ modulus obstruction for the particular congruence-stabilization gadget studied here, paired with a square-root filter for two fixed one-parameter matrix families; (2) an algebraic $\Rring$-pseudo-division procedure and a candidate two-sided Thue--Morse sandwich construction for restricted nested-floor lower bounds. The proposed $\Omega(\log n)$ bounds are stated as a conjecture, not as proved results: the required uniform denominator estimates, quantitative equidistribution hypotheses, and branch-cell selection argument remain open; (3) twin identities, a Pell--6 example, parameterized algorithms, and a collection of parity investigations; and (4) eight Lean~4.36.0 modules that compile without \texttt{sorry}, with selected declarations axiom-audited by CI. The Lean development does not formalize the nested-floor conjecture or the claimed quantitative Thue--Morse estimates.
-\end{abstract}\end{abstract}
+\end{abstract}
 
 % ==============================================================================
 \section{Introduction}\label{sec:intro}
@@ -51,7 +51,7 @@ Given $a,b,c \in \Z$ with $a \neq 0$ and $|a|,|b|,|c|<2^n$, \emph{complete quadr
 Theorem~\ref{thm:barrier}(1) analyzes one explicit stabilization gadget and shows that polynomial stabilization of its floor outputs on an arithmetic progression forces a large modulus. This is a limitation of that particular stabilization route, not a theorem about every possible lower-bound proof. We also give a square-root filter for two fixed one-parameter matrix families. Section~\ref{sec:nested} develops an algebraic pseudo-division procedure and a candidate Thue--Morse construction; the resulting $\Omega(\log n)$ nested-floor statements are explicitly left as Conjecture~\ref{conj:nested}. Sections~\ref{sec:twins}--\ref{sec:parity} record further identities, algorithms, and parity investigations.
 
 % ==============================================================================
-\section{Preliminaries% ==============================================================================
+% ==============================================================================
 \section{Preliminaries and Native Primitive Embedding}\label{sec:prelim}
 % ==============================================================================
 
@@ -328,7 +328,28 @@ The displayed scaling action on $(g_1,g_2,u,v)$ shows that this particular param
 \end{remark}
 
 % ==============================================================================
-\section{Parameterized Upper Bounds% ==============================================================================
+\begin{remark}[Conditional circuit calibration and packed-lane observation]\label{thm:circuit}
+Suppose that the particular $\IDEM_n$ function encoded by the native primitive quadratic factorization problem has a uniform $\TC$ circuit lower bound
+\[
+\max(D_{\TC},\log S_{\TC})=\Omega(\sqrt n),
+\]
+and suppose a depth-$T(n)$ $\MB$ computation tree for this problem can be compiled into a uniform $\TC$ circuit with
+\[
+\max(D_{\TC},\log S_{\TC})=O(T(n)+\log n).
+\]
+Then these two hypotheses imply $T_B(n)=\Omega(\sqrt n)$. This is a conditional implication only: the GCD circuit results cited in the earlier draft do not, by themselves, establish the required lower bound for $\IDEM_n$. No unconditional $T_B(n)=\Theta(\sqrt n)$ conclusion is claimed here.
+
+A separate exact packing observation is that if $X=\sum_{i=0}^{k-1}d_iB^i$, where $B=2^w$ and $0\le d_i<B$, then
+\[
+\left\lfloor\frac X2\right\rfloor
+=\left\lfloor\frac{d_0}{2}\right\rfloor
++\sum_{i=1}^{k-1}\left\lfloor\frac{d_i}{2}\right\rfloor B^i
++\sum_{i=1}^{k-1}(d_i\bmod2)\frac B2\,B^{i-1}.
+\]
+Thus a single global division by $2$ introduces a carry into the preceding lane whenever $d_i$ is odd; it is not independent lane-wise truncation.
+\end{remark}
+
+% ==============================================================================
 \section{Parameterized Upper Bounds and the Thue--Morse Hard Core}\label{sec:upper}
 % ==============================================================================
 
