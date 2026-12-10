@@ -54,7 +54,7 @@ def test_prefix_matrix_invariants_for_all_binary_partial_quotients():
                 assert h >= a > 0 and g >= b > 0
                 assert h <= 3 * a and g <= 3 * b
                 assert U >= V > 0 and U <= 3 * V
-                assert 3 * previous_sum // 2 <= S <= 3 * previous_sum
+                assert 2 * S >= 3 * previous_sum and S <= 3 * previous_sum
                 previous_sum = S
 
 
