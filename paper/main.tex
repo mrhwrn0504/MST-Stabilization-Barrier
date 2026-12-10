@@ -614,6 +614,110 @@ The original fixed-shift-$1000$ family remains a separate,
 unmodified experimental family.
 \end{remark}
 
+\begin{lemma}[One-call height bound for $\mathcal R$-pseudo-division]\label{lem:R-pseudodiv-height}
+For $W=\sum c_{e,n,r}E^eN^nR^r$ in the canonical form of
+$\mathcal R$, define
+\[
+\|W\|_1=\sum_{e,n,r}|c_{e,n,r}|.
+\]
+Let $D\ge1$, let $P,Q\in\mathcal R$ satisfy
+$\deg_R(P)>\deg_R(Q)\ge0$ and
+$\deg_R(P),\deg_R(Q)\le D$, and put
+$h_P=\|P\|_1$, $h_Q=\|Q\|_1$. Define
+\[
+F_D=(2D+1)^2\,2^{2D}.
+\]
+If the pseudo-division routine returns Case A, then its internal
+multiplier $C$ and its reduced homogeneous forms satisfy
+\[
+C\le h_Q^D,\qquad
+H(\widetilde\Phi_P),H(\widetilde\Phi_Q)
+\le
+H_D:=F_Dh_P\bigl(h_Q(1+2F_D)\bigr)^D,
+\]
+where $H(F)$ denotes the maximum absolute coefficient of a
+homogeneous form $F$.
+If $P,Q$ are computed by binary arithmetic expression trees of
+depth at most $T$ over $\{+,-,\times\}$ with leaves in
+$\{0,1,N,E,R\}$, then with $D=2^T$,
+\[
+\log_2 H_D\le 3D^2+O(D\log(D+1)).
+\]
+Moreover, for the shift selected in Lemma~\ref{lem:caseA-shift-avoid},
+the resultant denominator factor obeys
+\[
+\log_2\!\left(4^\delta R_0R_1^\delta R_2^\delta\right)
+=O(D^3)=O(8^T).
+\]
+The constants in these $O$-terms are absolute.
+\end{lemma}
+\begin{proof}
+The relation $E^2=E+NR$ implies
+\[
+\|A+B\|_1\le\|A\|_1+\|B\|_1,\qquad
+\|AB\|_1\le2\|A\|_1\|B\|_1.
+\]
+The map from top-degree monomials of $W$ to the coefficients of
+$\Phi_W$ is injective, so $\|\Phi_W\|_1\le\|W\|_1$.
+
+We use the following factor-height estimate. If $F=GH$ in
+$\mathbb Z[z]$, with $\deg F\le2D$, then
+\[
+\|H\|_1\le(2D+1)^2\,2^{2D}H(F).
+\]
+Indeed, multiplicativity of Mahler measure and $M(G)\ge1$ give
+$M(H)\le M(F)$; the elementary coefficient bound
+$H(H)\le2^{\deg H}M(H)$ and
+$M(F)\le\|F\|_2\le\sqrt{2D+1}\,H(F)$ give the displayed
+(enlarged) bound. Dehomogenizing at $x=1$ applies this estimate
+to homogeneous factors as well.
+
+At each Case-B step, $\gamma_Q=\operatorname{cont}(\Phi_Q)\le h_Q$,
+and the quotient $\Phi_{P_t}/G$ lifted to $S_t\in\mathcal R$
+satisfies
+\[
+\|S_t\|_1\le F_D\|P_t\|_1.
+\]
+Since $P_{t+1}=\gamma_QP_t-S_tQ$,
+\[
+\|P_{t+1}\|_1
+\le h_Q(1+2F_D)\|P_t\|_1.
+\]
+There are at most $D$ such steps. Hence
+$\|P_{\rm rem}\|_1\le
+h_P(h_Q(1+2F_D))^D$ and
+$C=\gamma_Q^{\mathrm{steps}}\le h_Q^D$.
+Applying the factor-height estimate once more to the final
+homogeneous gcd quotients gives the bound $H_D$.
+
+For a depth-$T$ arithmetic expression tree, induction from leaf norm
+$1$ using the two norm inequalities gives
+$\|P\|_1,\|Q\|_1\le2^{2^T-1}$. Substituting $D=2^T$ into
+$H_D$ yields the stated logarithmic bound.
+
+Finally, $p,q\le2D$, $\delta\le D$, and the selected shift satisfies
+$s\le2(q+1)\le4D+2$. The entries of $C_s^{(0)}$ are at most
+$2\cdot3^s$, by the prefix-sum recurrence. The determinant formula
+therefore gives
+\[
+R_0\le(p+q)!\,H_D^{p+q},\qquad
+R_i\le(q+1)!\,H_D(3^{s+1})^q\quad(i=1,2).
+\]
+Taking logarithms and using $\log_2 H_D=O(D^2)$ proves
+$\log_2(4^\delta R_0R_1^\delta R_2^\delta)=O(D^3)$.
+\end{proof}
+
+\begin{remark}[What the one-call height bound does not cover]
+The lemma controls one pseudo-division call whose inputs are
+arithmetic expressions in the original ring variables. It does not
+yet control repeated Case-B specializations after earlier floor
+outputs have been frozen on residue classes. Also, the
+transcendental value $|\widetilde\Phi_Q(\alpha_{\rm TM},1)|$
+in Lemma~\ref{lem:caseA-shift-avoid} has not been bounded uniformly
+over all degree- and height-varying forms. These are separate
+obligations for a growing-depth lower bound.
+\end{remark}
+
 \begin{lemma}[Eventual Case-B floor freezing on residue classes]\label{lem:caseB-freeze}
 Let $A,Q,R\in\mathbb Z[K]$ and $C\in\mathbb Z_{>0}$ satisfy
 \[
