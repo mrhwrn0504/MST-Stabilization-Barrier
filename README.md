@@ -35,7 +35,7 @@ This repository accompanies the paper ***The MST (1991) Stabilization Barrier, N
 flowchart LR
     A["MST (1991) Congruence Stabilization<br/>Ω(√log n) — known lower-bound route"] -->|"S234: one explicit gadget<br/>(selected Lean lemmas)"| B["Specific modulus obstruction<br/>not a universal method barrier"]
     A -->|"Candidate construction:<br/>Thue–Morse + pseudo-division"| C["Restricted Nested Floors:<br/>Conjectural Ω(log n) bounds"]
-    A -->|"Non-Stabilizing PARITYₙ Attack"| D["Real Linear: Ω(n / log n)<br/>Small-Div/Quot & Mul-Free: Ω(log n)"]
+    A -->|"Non-Stabilizing PARITYₙ Attack"| D["Real Linear: Ω(n / log n)<br/>Bounded small-gate hybrid<br/>Mul-Free: restricted Ω(log n)"]
     C --> E["Unrestricted Gap Still Open<br/>Ω(√log n) ≤ T_B(n) ≤ O(√n)"]
     D -->|"S241: general Gowers identity<br/>+ finite n=12 experiments"| E
     E -->|"Additional IDEM circuit lower bound needed"| F["Conditional only:<br/>possible Ω(√n) implication"]
@@ -53,7 +53,7 @@ flowchart LR
 | **Twin identities** (`S233, S237`) | **Algebraic examples** | Exact twin identity and Pell-6 example; universal $N^{1/3}-1$ separation withdrawn due to an infinite counterexample family | Lean 4 + Python |
 | **Circuit calibration** | **Conditional** | An IDEM-specific TC lower bound would imply a computation-tree lower bound under the stated compilation hypothesis; not established here | Conditional derivation |
 | **Selected algorithmic identities** (`S227–238`) | **Restricted claims** | Consecutive-remainder and $p$-adic identities; the universal Thue–Morse hard-core lower-bound claim remains unproved | Lean + Python components |
-| **Theorem 7.1** (`S239–240`) | **Restricted subclasses** | Restricted analytic bounds; the branchwise adaptive hybrid bound is proved under the stated small-gate bounds; Lean covers only helper lemmas (pair cancellation and variable-divisor freezing) | Selected Lean lemmas + finite experiments |
+| **Theorem 7.1** (`S239–240`) | **Restricted subclasses** | Restricted analytic bounds; the branchwise adaptive hybrid bound is proved under the stated small-gate bounds without a common modulus; Lean covers only helper lemmas (pair cancellation and variable-divisor freezing) | Selected Lean lemmas + finite experiments |
 | **Theorem 7.2** (`S242`) | **Proved upper bound** | Uniform S35 lemma proves an $O(\sqrt n)$ Model B parity algorithm; Python checks the actual-parameter $J=4$ error bound and a reduced-parameter extraction example; the analytic proof is not Lean-formalized | Analytic proof + component tests |
 | **Theorem 7.3** (`S241`) | **General identity + finite data** | Gowers degeneracy bound; the base-digit IP packing identity and its $2^{m/2}$ sign-rank consequence are proved for a parameterized/nonuniform family (not a uniform constant-step Model B algorithm); the $n=12$ spectral comparisons are finite experiments only | Lean-independent proof + finite FFT/SVD |
 
