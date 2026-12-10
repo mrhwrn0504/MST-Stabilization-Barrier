@@ -55,3 +55,4 @@ jobs:
           python verification/verify_s237_s238_sandwich.py
           python verification/verify_step1_parity_master.py
           python verification/probe_step1_round2_rigidity.py
+          python verification/test_repair_regressions.py
