@@ -614,6 +614,210 @@ The original fixed-shift-$1000$ family remains a separate,
 unmodified experimental family.
 \end{remark}
 
+\begin{lemma}[Uniform root-avoiding bounded-quotient slope]\label{lem:root-avoiding-slope}
+Fix integers $D,H\ge1$. Put
+\[
+\beta=2^{1/(D+1)},\qquad
+B=H(D+1)2^D,\qquad
+\lambda=B^{-D},
+\]
+and
+\[
+\varepsilon=\min\left\{
+\frac{\beta-1}{2},\frac{2-\beta}{2},
+\frac{\lambda}{2HD2^D}
+\right\}.
+\]
+There is a finite continued-fraction word $w$ whose cylinder has
+closure contained in $I=(\beta-\varepsilon,\beta+\varepsilon)$.
+For each $m\ge1$, let $X_m/Y_m$ be the reduced rational number
+obtained by appending $m$ copies of the partial quotient $2$ to $w$.
+Then
+\[
+\gcd(X_m,Y_m)=1,\qquad
+X_m/Y_m\in I,\qquad
+\log Y_m=m\log(1+\sqrt2)+O_{D,H}(1),
+\]
+and every nonzero homogeneous form $F\in\mathbb Z[x,y]$ of degree
+$d\le D$ and coefficient height at most $H$ satisfies
+\[
+|F(X_m,Y_m)|\ge\frac{\lambda}{2}Y_m^d.
+\]
+The word $w$ can be chosen with length
+$O(D\log H+D^2)$.
+\end{lemma}
+\begin{proof}
+Let $P(z)=F(z,1)$. Since $F$ is nonzero and homogeneous, $P$ is
+nonzero. The number $\beta$ has degree $D+1$ over $\mathbb Q$ by
+Eisenstein's criterion applied to $z^{D+1}-2$. Thus $P(\beta)\ne0$.
+Moreover, $P(\beta)$ is an algebraic integer. Each of its other
+$D$ conjugates is $P(\beta\zeta)$ for a $(D+1)$st root of unity
+$\zeta\ne1$. Since $|\beta\zeta|=\beta<2$ and $d\le D$,
+\[
+|P(\beta\zeta)|
+\le H\sum_{j=0}^{d}2^j
+\le H(D+1)2^D=B.
+\]
+The algebraic norm of $P(\beta)$ is a nonzero integer. Therefore
+\[
+|P(\beta)|\ge B^{-D}=\lambda.
+\]
+For $x\in[1,2]$,
+\[
+|P'(x)|
+\le H\sum_{j=1}^{d}j2^{j-1}
+\le HD2^D.
+\]
+The definition of $\varepsilon$ and the mean-value theorem now give
+$|P(x)|\ge\lambda/2$ throughout $I$. Homogeneity yields
+$|F(X,Y)|=Y^d|P(X/Y)|\ge(\lambda/2)Y^d$ whenever $X/Y\in I$.
+
+It remains to choose the continued-fraction word. Choose a rational
+$r=p/q$ in the middle half of $I$ with $q=O(1/\varepsilon)$ and
+$\gcd(p,q)=1$. Such a rational exists by taking a sufficiently fine
+uniform rational grid. Its finite continued-fraction cylinder has
+length at most $q^{-2}$, so, after increasing the grid denominator
+by an absolute factor if necessary, the cylinder lies inside $I$.
+The denominator of the prefix is $q$, and its length is $O(\log q)$
+because continuant denominators grow at least as fast as Fibonacci
+numbers. This gives a word $w$ of length
+$O(\log(1/\varepsilon))=O(D\log H+D^2)$.
+Appending $m$ copies of $2$ keeps the rational in that cylinder.
+The denominator recurrence is $Y_{j+1}=2Y_j+Y_{j-1}$, whose
+dominant root is $1+\sqrt2$. The convergents are reduced, and their
+finite continued fractions have $m+O_{D,H}(1)$ Euclidean steps.
+This proves the lemma.
+\end{proof}
+
+\begin{lemma}[Prime-separated uniform Case-A denominator family]\label{lem:prime-separated-caseA}
+Fix $D,H\ge1$. For each sufficiently large $m$, take $(X,Y)=(X_m,Y_m)$
+from Lemma~\ref{lem:root-avoiding-slope}, and put
+\[
+A_m=\left\lceil B Y^D\right\rceil+1.
+\]
+By Bertrand's postulate choose distinct primes
+\[
+A_m<U<2A_m,\qquad 2A_m<V<4A_m.
+\]
+For coprime positive integers $x,y>1$, choose
+$u\in\{1,\ldots,x-1\}$ with $uy\equiv1\pmod x$, put
+$v=(uy-1)/x$, and define
+\[
+\mathsf M(x,y)=
+\begin{pmatrix}u&x-u\\v&y-v\end{pmatrix}.
+\]
+Then $\mathsf M(x,y)$ is positive, has determinant one, and has row
+sums $x,y$. Set
+\[
+M_1=\mathsf M(X,Y),\qquad
+M_2=\mathsf M(U,V)^{\mathsf T},\qquad
+M(K)=M_1
+\begin{pmatrix}2K&2K-1\\2K+1&2K\end{pmatrix}
+M_2.
+\]
+Write $M(K)=\begin{pmatrix}h(K)&g(K)\\a(K)&b(K)\end{pmatrix}$ and
+$N=gh$, $E=hb$, $R=ab$. Then $M(K)$ is positive unimodular for
+$K\ge1$, and its native quadratic is
+\[
+NX^2+(2E-1)X+R=(hX+a)(gX+b).
+\]
+
+Uniformly for every nonzero homogeneous form $F$ of degree at most
+$D$ and height at most $H$,
+\[
+\gcd(F(X,Y),UV)=1.
+\]
+Consequently, for any coprime homogeneous forms
+$\widetilde P,\widetilde Q$ of degrees $p,q\le D$, heights at most
+$H$, and $p-q=2\delta>0$, the exact Case-A leading-coefficient
+denominator satisfies
+\[
+D_m=
+\frac{|\widetilde Q(X,Y)|}
+{\gcd\!\left(
+|\widetilde Q(X,Y)|,\,
+4^\delta U^\delta V^\delta
+|\widetilde P(X,Y)|
+\right)}
+\ge
+\frac{\lambda Y^q}
+{2\cdot4^\delta(2D)!\,H^{2D}}.
+\]
+Thus the denominator grows as a positive constant times $Y^q$
+uniformly over the entire bounded-degree, bounded-height class.
+The corresponding input coefficients have bit length
+\[
+O\!\left(\log K+(D+1)\log Y+\log H+D\right).
+\]
+\end{lemma}
+\begin{proof}
+Lemma~\ref{lem:root-avoiding-slope} gives
+$|F(X,Y)|\le H(D+1)2^D Y^D=BY^D<A_m$
+for every form in the stated class. It also gives
+$|\widetilde Q(X,Y)|\ge\lambda Y^q/2>0$.
+Since $U,V>A_m$, neither prime divides any such value, proving
+$\gcd(F(X,Y),UV)=1$.
+
+The inverse of $y$ modulo $x$ exists because $\gcd(x,y)=1$.
+The chosen $u$ gives $uy-xv=1$, so
+$\det\mathsf M(x,y)=1$. Also $1\le u<x$ implies
+$1\le v<y$, and all four entries are positive. Transposition gives
+$M_2$ column sums $U,V$. The middle matrix has determinant one
+and positive entries for $K\ge1$, proving the matrix assertions.
+
+The leading coefficients of $N(K),E(K),R(K)$ are respectively
+$4X^2UV$, $4XYUV$, and $4Y^2UV$. The exact denominator identity
+of Lemma~\ref{lem:caseA-denominator} therefore applies. Because
+$\gcd(\widetilde Q(X,Y),UV)=1$, its denominator gcd reduces to
+\[
+\gcd\!\left(
+|\widetilde Q(X,Y)|,\,
+4^\delta|\widetilde P(X,Y)|
+\right).
+\]
+The Sylvester adjugate identity and $\gcd(X,Y)=1$ give
+\[
+\gcd(\widetilde Q(X,Y),\widetilde P(X,Y))
+\mid |\operatorname{Res}(\widetilde Q,\widetilde P)|.
+\]
+The resultant determinant has size at most $2D$ and entries bounded
+by $H$, hence
+$|\operatorname{Res}(\widetilde Q,\widetilde P)|
+\le(2D)!H^{2D}$. The claimed denominator bound follows.
+
+Finally, $U,V<4A_m=O(BY^D)$, while every entry of $M_1$ is at most
+$2Y$ and every entry of $M_2$ is at most $4A_m$. Since every entry
+of the middle matrix is at most $2K$, every entry of $M(K)$ is
+$O(KYA_m)$. Thus $N,E,R=O(K^2Y^2A_m^2)$, which gives the stated
+bit-length bound.
+\end{proof}
+
+\begin{remark}[Qualitative stabilization of nested floors on a one-parameter family]\label{rem:JMW-stabilization}
+For a fixed finite-depth computation tree restricted to a polynomial
+one-parameter input family $K\mapsto(N(K),E(K),R(K))$, every floor
+operation can be replaced, after refining to finitely many arithmetic
+progressions and discarding finitely many initial values, by a rational
+polynomial in $K$. Indeed, for rational polynomials $p,q$, polynomial
+division gives $p=sq+r$ with $\deg r<\deg q$; on a suitable residue
+class, the fractional part of $s(K)$ is constant, while $r(K)/q(K)$
+tends to zero. If $\deg p<\deg q$, the quotient is eventually constant.
+Iterating this argument through the finite tree and then using eventual
+sign stability of nonzero rational polynomials fixes every branch.
+This is the univariate stabilization lemma of Just, Meyer auf der
+Heide, and Wigderson~\cite{JMW89}. It shows that Weyl or nilmanifold
+equidistribution is not intrinsically needed merely to obtain
+qualitative branch stabilization on a one-parameter family.
+
+This observation does not yet give a useful lower bound: the cumulative
+progression modulus and the stabilization threshold may be very large.
+A quantitative bound for them, in terms of tree depth and coefficient
+height, is still needed to ensure that one branch-progresssion contains
+more than the relevant polynomial degree many inputs within the allowed
+input-size range. The cited paper itself notes the difficulty of lower
+bounds for computation trees with both multiplication and integer
+division.
+\end{remark}
+
 \begin{lemma}[One-call height bound for $\mathcal R$-pseudo-division]\label{lem:R-pseudodiv-height}
 For $W=\sum c_{e,n,r}E^eN^nR^r$ in the canonical form of
 $\mathcal R$, define
