@@ -670,6 +670,7 @@ therefore become exact remainder identities, proving the first displayed formula
 
 Finally, all exponents $L,H,4H,J-1$ have $O(\log J)$ binary digits. Repeated-squaring exponentiation constructs $W,Z,X$, $X^L$, $X^{LJ}$, $(ZX+W)^H$, and the two geometric sums using $O(\log J)$ arithmetic steps; each geometric sum is obtained by one legal exact division because $T^J-a^J$ is divisible by $T-a$. Each remainder is computed as $u-d\lfloor u/d\rfloor$ in three $\MB$ steps, and the two remainders for each $a$ plus the final rounding use a constant number of steps. All divisors are positive by the bounds above. This proves both complexity claims.
 \end{proof}
+\end{lemma}
 
 \begin{theorem}[Unconditional $O(\sqrt{n})$ Model~B Upper Bound and Exact Carry Cancellation]\label{thm:parity-ub}
 \leavevmode
@@ -693,10 +694,9 @@ O(\log n+b+n/b)=O(\sqrt n).
 
 For (2), writing $x(2^n-1)=(x-1)2^n+(2^n-x)$ with $0<2^n-x<2^n$ immediately gives $\lfloor x(2^n-1)/2^n\rfloor=x-1$.
 \end{proof}
-\end{lemma}
 
 \begin{remark}[Verification scope of the parity upper-bound construction]
-The current Python suite verifies the Thue--Morse table recurrence for $b\le12$, one exact-integer S35 coefficient-extraction instance with $J=4$ (using Python high-level arithmetic, not a Model~B operation trace), and floating-point checks of the proposed S35 parameter inequalities for $b=2,\ldots,20$. In the large-$n$ cost loop, however, the harness uses host-language $1\ll c$ values for S35 outputs and calls Python's \texttt{bit\_count} parity oracle when $b>12$; it charges the proposed Model~B operation budget rather than executing the complete Model~B lookup path. Thus CI checks components and a cost model, not an end-to-end literal execution of the $O(\sqrt n)$ algorithm. An all-$J$ proof of the S35 no-carry bounds, exact coefficient extraction, and the charged Model~B preprocessing/query operation count is not supplied here; that is the remaining obligation behind the conditional upper-bound statement.
+The current Python suite verifies the Thue--Morse table recurrence for $b\le12$, one exact-integer S35 coefficient-extraction instance with $J=4$ (using Python high-level arithmetic, not a Model~B operation trace), and floating-point checks of the proposed S35 parameter inequalities for $b=2,\ldots,20$. In the large-$n$ cost loop, however, the harness uses host-language $1\ll c$ values for S35 outputs and calls Python's \texttt{bit\_count} parity oracle when $b>12$; it charges the proposed Model~B operation budget rather than executing the complete Model~B lookup path. Thus CI checks components and a cost model, not an end-to-end literal execution of the $O(\sqrt n)$ algorithm. The all-$J$ S35 no-carry bounds, exact coefficient extraction, and $O(\log J)$ preprocessing/$O(1)$ query operation counts are proved analytically in Lemma~\ref{lem:s35}; this proof is not formalized in Lean and is not executed end-to-end by the Python harness.
 \end{remark}
 
 \begin{theorem}[Gowers degeneracy lower bound]\label{thm:pr-wall}
