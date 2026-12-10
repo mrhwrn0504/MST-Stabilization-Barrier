@@ -49,7 +49,7 @@ flowchart LR
 | :--- | :---: | :--- | :---: |
 | **Theorem 3.1(1)** (`S234`) | **Specific gadget** | Modulus obstruction for the stabilization gadget defined in the paper; not a universal limitation on all proof methods | Lean + Python components |
 | **Theorem 3.1(2)** (`B-02` Filter) | **Specific families** | Square-root filter for the two fixed one-parameter matrix families analyzed in the paper | Lean + Python components |
-| **Conjecture 4.2** (`S226, S230–232`) | **Restricted $\mathcal{M}_B$** | Candidate $\Omega(\log n)$ bounds; uniform denominator, equidistribution, and branch-cell steps remain open | Not formalized |
+| **Nested-floor conjecture** (`S226, S230–232`) | **Restricted $\mathcal{M}_B$** | Candidate $\Omega(\log n)$ bounds; uniform denominator, equidistribution, and branch-cell steps remain open | Not formalized |
 | **Twin identities** (`S233, S237`) | **Algebraic examples** | Exact twin identity and Pell-6 example; universal $N^{1/3}-1$ separation withdrawn due to an infinite counterexample family | Lean 4 + Python |
 | **Circuit calibration** | **Conditional** | An IDEM-specific TC lower bound would imply a computation-tree lower bound under the stated compilation hypothesis; not established here | Conditional derivation |
 | **Selected algorithmic identities** (`S227–238`) | **Restricted claims** | Consecutive-remainder and $p$-adic identities; the universal Thue–Morse hard-core lower-bound claim remains unproved | Lean + Python components |
@@ -106,15 +106,15 @@ python verification/test_repair_regressions.py
 ```text
 .
 ├── .github/workflows/ci.yml      # Lean 4 build, zero-sorryAx audit & Python CI
-├── B05Lean/                      # 8 zero-dependency Lean 4.36.0 modules (36 theorems)
+├── B05Lean/                      # 8 zero-dependency Lean 4.36.0 modules
 ├── B05Lean.lean                  # Root Lean library import
 ├── lakefile.toml                 # Lake 5.0.0 manifest
 ├── lean-toolchain                # Pinned to leanprover/lean4:v4.36.0
-├── paper/                        # Official NIPS 2017 LaTeX source & compiled PDF
-│   ├── main.tex / main.pdf       # 10-page paper (Quanzhi Wang)
+├── paper/                        # LaTeX source (PDF not regenerated on this repair branch)
+│   ├── main.tex                  # Current audited LaTeX source
 │   ├── nips_2017.sty             # Official NIPS 2017 style file
 │   └── references.bib            # Verified bibliography
-├── verification/                 # 5 exact arbitrary-precision Python test suites
+├── verification/                 # Exact-arithmetic experiments and regression scripts
 ├── CITATION.cff                  # GitHub native citation metadata
 ├── CONTRIBUTING.md               # Zero-sorry & Model B verification guidelines
 └── LICENSE                       # Apache License 2.0
