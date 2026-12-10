@@ -57,6 +57,44 @@ def test_prefix_matrix_invariants_for_all_binary_partial_quotients():
                 assert 3 * previous_sum // 2 <= S <= 3 * previous_sum
                 previous_sum = S
 
+
+def test_sandwich_linear_entry_bounds_with_negative_offsets():
+    # The affine offsets in M1*S1(K)*M2 can be negative. Verify the
+    # corrected half-leading-coefficient lower bounds directly.
+    saw_negative_offset = False
+    for m in range(1, 31):
+        target = 4 * (1 << m)
+        matrices = []
+        for shift in (0, 1000):
+            h, g, a, b = 1, 0, 0, 1
+            t = 0
+            while True:
+                q = 1 + (((t + shift).bit_count()) & 1)
+                h, g, a, b = h * q + g, h, a * q + b, a
+                t += 1
+                if t % 2 == 0 and h + g + a + b >= target:
+                    break
+            matrices.append((h, g, a, b))
+        h1, g1, a1, b1 = matrices[0]
+        h2, g2, a2, b2 = matrices[1]
+        # M2 is the transpose of the second continued-fraction matrix.
+        u1, u2, v1, v2 = h2, a2, g2, b2
+        X1, Y1 = h1 + g1, a1 + b1
+        U2, V2 = u1 + v1, u2 + v2
+        offsets = (
+            g1 * u1 - h1 * v1,
+            g1 * u2 - h1 * v2,
+            b1 * u1 - a1 * v1,
+            b1 * u2 - a1 * v2,
+        )
+        scales = (X1 * U2, X1 * V2, Y1 * U2, Y1 * V2)
+        saw_negative_offset |= any(c < 0 for c in offsets)
+        for K in (1 << m, 2 << m):
+            entries = tuple(2 * s * K + c for s, c in zip(scales, offsets))
+            for value, scale in zip(entries, scales):
+                assert scale * K <= value <= 3 * scale * K
+    assert saw_negative_offset, "test must exercise negative affine offsets"
+
 def test_uniform_even_prefix_scale_selection():
     # Mirrors Lemma 4.1: choose the first even t with total matrix-entry
     # sum S_t >= 4*2^m. The proof gives 2^m <= both row sums < 36*2^m.
@@ -156,9 +194,10 @@ def test_caseA_cross_coprimality_is_not_automatic():
 if __name__ == "__main__":
     test_prefix_matrix_invariants_for_all_binary_partial_quotients()
     test_uniform_even_prefix_scale_selection()
+    test_sandwich_linear_entry_bounds_with_negative_offsets()
     test_same_N_unit_gap_infinite_family()
     test_original_six_way_scale_is_inconsistent()
     test_homogeneous_gcd_reconstructs_forms_with_x_y_factors()
     test_pseudo_division_cases_have_exact_ring_identity()
     test_caseA_cross_coprimality_is_not_automatic()
-    print("PASS: prefix matrix invariants, prefix-scale selection, counterexamples, homogeneous GCD, pseudo-division identities, and Case-A gcd regression")
+    print("PASS: prefix matrix invariants, prefix-scale selection, negative-offset sandwich bounds, counterexamples, homogeneous GCD, pseudo-division identities, and Case-A gcd regression")
