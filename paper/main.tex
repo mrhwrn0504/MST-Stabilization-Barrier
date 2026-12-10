@@ -301,11 +301,53 @@ The ratios $X_1/Y_1$ and $U_2/V_2$ are mediants of adjacent convergents of the t
 
 For $W\in\Rring$, let $\Phi_W$ denote its homogeneous top form as in Definition~\ref{def:Rring}. If $W\ne0$ and its integer coefficients have magnitude below $\min(X_1,Y_1)$, the Rational Root Theorem and $\gcd(X_1,Y_1)=1$ show that $\Phi_W(X_1,Y_1)\ne0$. This is only a non-vanishing statement: it gives the lower bound $|\Phi_W(X_1,Y_1)|\ge1$, not a bound of the form $X_1^\delta$. Such a quantitative lower bound is needed for the proposed Case-A denominator estimate and is not established here. In particular, the parity-of-$K$-degree argument is conditional on a separate quantitative height estimate for all reachable $W$.
 
+\begin{lemma}[Exact leading-coefficient denominator identity]\label{lem:caseA-denominator}
+Let $P,Q\in\Rring$ have $\deg_R(P)=d_P>\deg_R(Q)=d_Q$, and put
+$\delta=d_P-d_Q$. For the sandwich family of Definition~\ref{def:sandwich}, write
+$P_K=P(N(K),E(K),R(K))$ and $Q_K=Q(N(K),E(K),R(K))$.
+Assume the top forms are nonzero at $(X_1,Y_1)$, and let
+\[
+\Phi_P=G\widetilde\Phi_P,\qquad
+\Phi_Q=G\widetilde\Phi_Q
+\]
+be their homogeneous gcd decomposition with $G$ primitive. If
+$G(X_1,Y_1)\ne0$, then the leading coefficient of the polynomial quotient
+of $P_K$ by $Q_K$ in $\mathbb Q[K]$ is
+\[
+(4U_2V_2)^\delta
+\frac{\widetilde\Phi_P(X_1,Y_1)}
+     {\widetilde\Phi_Q(X_1,Y_1)}.
+\]
+Provided the displayed numerator and denominator are nonzero, its reduced
+denominator is exactly
+\[
+\frac{|\widetilde\Phi_Q(X_1,Y_1)|}
+{\gcd\!\left(
+|\widetilde\Phi_Q(X_1,Y_1)|,\,
+(4U_2V_2)^\delta
+|\widetilde\Phi_P(X_1,Y_1)|
+\right)}.
+\]
+
+\begin{proof}
+The leading coefficients of $N(K),E(K),R(K)$ are respectively
+$4X_1^2U_2V_2$, $4X_1Y_1U_2V_2$, and $4Y_1^2U_2V_2$.
+By homogeneity, for every $W\in\Rring$ of $R$-degree $d$ the coefficient of
+$K^{2d}$ in $W(N(K),E(K),R(K))$ is
+$(4U_2V_2)^d\Phi_W(X_1,Y_1)$. The leading-coefficient ratio for $P_K/Q_K$
+is therefore $(4U_2V_2)^\delta\Phi_P(X_1,Y_1)/\Phi_Q(X_1,Y_1)$.
+The common factor $G(X_1,Y_1)$ cancels, giving the stated rational number.
+For integers $A$ and nonzero $B$, the denominator of $A/B$ in lowest terms
+is $|B|/\gcd(|A|,|B|)$; applying this with
+$A=(4U_2V_2)^\delta\widetilde\Phi_P(X_1,Y_1)$ and
+$B=\widetilde\Phi_Q(X_1,Y_1)$ proves the formula.
+\end{proof}
+
 \begin{remark}[Algebraic pseudo-division procedure and its limits]
 The Python routine in \texttt{verification/verify\_b05\_s226\_s229.py} implements a proposed homogeneous-form cancellation procedure. Algebraically, it separates a residual-divisibility case (where the reduced homogeneous forms have nonzero resultant) from a degree-drop case. This is useful experimental infrastructure, but it does not by itself prove a uniform lower bound for the denominator of the quotient in $\Q[K]$.
 
 There are two concrete gaps in the previous denominator claim. First, the claimed Case-A estimate assumes
-$\gcd(U_2V_2,\widetilde\Phi_Q(X_1,Y_1))=1$, but this condition is not part of the construction and is not automatic. For the concrete Thue--Morse prefix pair used by the verification script, taking $P=R^2$ and $Q=N$ gives $\Phi_Q(x,y)=x^2$ and $\gcd(U_2V_2,X_1^2)>1$. Second, the Rational Root Theorem proves only that $\Phi_Q(X_1,Y_1)$ is nonzero under a coefficient-height hypothesis; it does not prove that its magnitude is a positive power of $X_1$. Therefore the former universal Case-A denominator lower bound is withdrawn. The finite Python stress tests do not establish either missing uniform statement.
+$\gcd(U_2V_2,\widetilde\Phi_Q(X_1,Y_1))=1$, but this condition is not part of the construction and is not automatic. For the revised transpose convention (covered by `test_caseA_cross_coprimality_is_not_automatic`), taking $P=R^2$ and $Q=N$ gives $\Phi_Q(x,y)=x^2$ and $\gcd(U_2V_2,X_1^2)=117>1$ for the checked 44-letter prefixes. Second, the Rational Root Theorem proves only that $\Phi_Q(X_1,Y_1)$ is nonzero under a coefficient-height hypothesis; it does not prove that its magnitude is a positive power of $X_1$. Lemma~\ref{lem:caseA-denominator} isolates the exact gcd that must be controlled. Therefore the former universal Case-A denominator lower bound is withdrawn. The finite Python stress tests do not establish either missing uniform statement.
 \end{remark}
 
 \begin{conjecture}[$\Omega(\log n)$ Lower Bounds for Restricted Nested Rational Floors]\label{conj:nested}
