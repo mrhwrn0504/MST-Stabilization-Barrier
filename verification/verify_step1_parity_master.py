@@ -99,48 +99,57 @@ for j in range(J):
     assert (2 * P2 + P1) // (2 * P1) == (1 << j)
     max_p2_jj = max(max_p2_jj, P2)
 
-# Choose tight powers of two W, Z, X strictly satisfying S35's 3 no-carry inequalities:
-W = 1 << (max_p2_jj.bit_length() + 4)  # W > P2(j, J-j) + J
-# Bound P2(j, W) <= 2^J * (J + W)^H
+# Choose powers of two W, Z, X satisfying the finite example's no-carry bounds:
+W = 1 << (max_p2_jj.bit_length() + 4)  # W > max_j P2(j,J-j) + J
 max_p2_jw_bits = J + H * ((J + W).bit_length()) + 4
 Z = 1 << max_p2_jw_bits
-# Bound digit coeff <= 2^J * (Z + W)^H
-# Note: in (ZX+W)^H * S_a, the X-base digit at L*(J-1) is P_a(Z, W) < 2^J * (Z+W)^H < X
-# For literal Python speed, we can compute ((ZX+W)^H * S_a) mod X^(L*(J-1)+1) // X^(L*(J-1))
-# Wait: let's check bit-length of X: H * Z.bit_length() ~ 48 * 5300 ~ 254,400 bits.
-# And X^(L*(J-1)+1) = X^37 ~ 9.4M bits — Python handles 10M-bit int mul in ~0.2s! Let's run it literally!
 max_X_bits = J + H * ((Z + W).bit_length()) + 4
 X = 1 << max_X_bits
-x_var = X ** L  # X^12
+x_var = X ** L
 x_var_J = x_var ** J
 div_shift = x_var_J // x_var
 base_pow = (Z * X + W) ** H
+base_coeff = [math.comb(H, r) * (Z ** r) * (W ** (H - r)) for r in range(H + 1)]
+
 # Exact-integer formula evaluation (not a Model B operation trace):
 P_table = {}
 for a in (1, 2):
-    # S_a = (x^J - a^J) / (x - a) — exact division!
+    # S_a = (x^J - a^J) / (x - a), with exact divisibility.
     num = x_var_J - a ** J
     den = x_var - a
     assert num % den == 0
     S_a = num // den
     prod = base_pow * S_a
-    # Extract X-base digit L*(J-1) using ONLY floor division and remainder:
     q_high = prod // div_shift
     P_a_ZW = q_high - X * (q_high // X)
+
+    # Independently expand all coefficients and verify the no-carry bound.
+    coeffs = [0] * (H + L * (J - 1) + 1)
+    for k in range(J):
+        shift = L * (J - 1 - k)
+        weight = a ** k
+        for r, c in enumerate(base_coeff):
+            coeffs[r + shift] += weight * c
+    assert max(coeffs) < X, f"X-base carry bound failed for a={a}"
+    assert coeffs[L * (J - 1)] == P_a_ZW
     P_table[a] = P_a_ZW
 
-# Verify online O(1) Model B lookup for ALL j in {0, 1, 2, 3}:
+# Verify both exact modular reductions and the rounded lookup for every j.
 for j in range(J):
     v = {}
     for a in (1, 2):
-        # First mod (Z - j), then mod (W - (J - j)) using ONLY floor & arithmetic:
         t1 = P_table[a] - (Z - j) * (P_table[a] // (Z - j))
+        expected1 = sum(math.comb(H, L * k) * (j ** (L * k)) * (W ** (H - L * k)) * (a ** k) for k in range(J))
+        assert t1 == expected1, f"First modular reduction failed for a={a}, j={j}"
         t2 = t1 - (W - (J - j)) * (t1 // (W - (J - j)))
+        expected2 = sum(math.comb(H, L * k) * (j ** (L * k)) * ((J - j) ** (H - L * k)) * (a ** k) for k in range(J))
+        assert t2 == expected2, f"Second modular reduction failed for a={a}, j={j}"
         v[a] = t2
+    assert 4 * abs(v[2] - (1 << j) * v[1]) < v[1], f"Exact ratio error bound failed at j={j}"
     ans = (2 * v[2] + v[1]) // (2 * v[1])
-    assert ans == (1 << j), f"Literal S35 Model B lookup failed at j={j}: got {ans}"
-print(f"  [PASS] Exact-integer S35 extraction example (J={J}, L={L}, H={H}, X has {X.bit_length():,} bits)")
-print(f"         the formula recovers 2^j exactly for j in {{0,1,2,3}}; operation count is not audited here.")
+    assert ans == (1 << j), f"Exact-integer S35 lookup formula failed at j={j}: got {ans}"
+print(f"  [PASS] Exact-integer S35 coefficient extraction and both modular reductions (J={J}, L={L}, H={H})")
+print(f"         every coefficient is < X; all j in {{0,1,2,3}} recover 2^j; no Model B trace is claimed.")
 
 print("\n" + "=" * 78)
 print("TEST 1c: LITERAL SMALL P_b TABLES & LARGE-n PARITY COST-MODEL SMOKE TEST")
