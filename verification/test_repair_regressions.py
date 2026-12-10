@@ -47,14 +47,15 @@ def test_prefix_matrix_invariants_for_all_binary_partial_quotients():
         for qs in product((1, 2), repeat=length):
             h, g, a, b = 1, 0, 0, 1
             previous_sum = 2
-            for q in qs:
+            for index, q in enumerate(qs):
                 h, g, a, b = h * q + g, h, a * q + b, a
                 S = h + g + a + b
                 U, V = h + a, g + b
-                assert h >= a > 0 and g >= b > 0
-                assert h <= 3 * a and g <= 3 * b
                 assert U >= V > 0 and U <= 3 * V
                 assert 2 * S >= 3 * previous_sum and S <= 3 * previous_sum
+                if index >= 1:
+                    assert h >= a > 0 and g >= b > 0
+                    assert h <= 3 * a and g <= 3 * b
                 previous_sum = S
 
 
