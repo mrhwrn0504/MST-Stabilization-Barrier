@@ -163,6 +163,7 @@ def test_pseudo_division_cases_have_exact_ring_identity():
     ]:
         info = B05.R_pseudo_divide(P, Q)
         assert info["case"] == expected
+        assert info["steps"] <= P.deg_R() - Q.deg_R()
         lhs = P.scale(info["C"])
         rhs = info["A_alg"] * Q + info["P_rem"]
         assert (lhs - rhs).is_zero()
@@ -248,6 +249,7 @@ def test_caseA_exact_leading_denominator_identity():
 
         for P, Q in cases:
             info = B05.R_pseudo_divide(P, Q)
+            assert info["steps"] <= P.deg_R() - Q.deg_R()
             assert info["case"] == "CASE_A"
             P_rem = info["P_rem"]
             delta = P_rem.deg_R() - Q.deg_R()
