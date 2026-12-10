@@ -1,5 +1,5 @@
 """
-Exact-arithmetic verification of S237 & S238:
+Legacy exact-arithmetic experiments for S237 & S238 (the S238 right matrix is untransposed and does not test the revised Definition 4.1):
   1. S237 (IDEM_n Twin Distance-Separation & S224-Vulnerability Dichotomy):
      Verify that ANY two IDEM_n inputs at distance Delta = max(|dN|, |dE|, |dR|)
      satisfy the exact algebraic identity:
@@ -77,7 +77,7 @@ def test_S237_twin_dichotomy():
 
 
 def test_S238_sandwich_family():
-    print("\n=== [2] Testing S238 (B-02-Immune Sandwich Family M_TM1 * S_1(K) * M_TM2) ===")
+    print("\n=== [2] Legacy S238 experiment (untransposed right matrix; not the revised sandwich definition) ===")
     # Build two independent Thue-Morse SL_2(Z_{>0}) matrices M_1 (shift=0) and M_2 (shift=1000)
     M1 = build_thue_morse_sl2(44, shift=0)
     M2 = build_thue_morse_sl2(44, shift=1000)
