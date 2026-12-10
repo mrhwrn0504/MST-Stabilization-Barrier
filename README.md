@@ -25,7 +25,7 @@ This repository accompanies the paper ***The MST (1991) Stabilization Barrier, N
 1. **Proof-Theoretic Diagnosis (`S234` — Lean 4 Verified):** We prove unconditionally that *every* congruence-stabilization proof since MST (1991) hits a hard $2^{\Omega(T^2)}$ modulus wall (via a $p$-adic Newton polygon window lemma and Pólya's theorem), explaining why classical methods are permanently capped at $\Omega(\sqrt{\log n})$—and showing that every fixed $1$-parameter unimodular family $S(K)$ collapses to $O(\sqrt{\log n})$ via generalized Fermat (`B-02` filter).
 2. **Lower Bounds Beyond Stabilization on Nested Subclasses (`S226, S230–S232`):** Constructing a two-sided **Thue–Morse sandwich hard core** that evades $9$ known algorithmic shortcuts, we introduce an $\mathcal{R}$-pseudo-division calculus and $3$D Heisenberg nilmanifold decoupling to prove **$\Omega(\log n)$** lower bounds on restricted $\mathcal{M}_B$ subclasses (parallel, $2$-layer adaptive bilinear, affine-denominator, and unbounded-depth Euclidean nested floors).
 3. **Extension to $\mathrm{PARITY}_n$ & Pseudorandomness Obstruction (`S239–S242`):** On bit-parity, we establish non-stabilizing lower bounds of **$\Omega(n/\log n)$** (arbitrary-real linear floors) and **$\Omega(\log n)$** (small-divisor/quotient and multiplication-free $\mathcal{M}_B$), construct a zero-cheat **$O(\sqrt{n})$** $\mathcal{M}_B$ algorithm, and prove a **Razborov–Rudich-style obstruction** showing $2$–$3$ balanced floor layers already exceed $\mathrm{PARITY}_n$ in $L^\infty$ flatness, Gowers $U^2/U^3$, and matrix rank.
-4. **Zero-Dependency Machine Verification:** **36** `#print axioms`-audited theorems across **8** standalone Lean 4.36.0 modules (**0 `sorry`s**, no Mathlib) + **5** exact arbitrary-precision Python verification suites, continuously checked by GitHub Actions.
+4. **Machine-checked algebraic components:** **8** standalone Lean 4.36.0 modules (zero external dependencies, no `sorry`) and exact-arithmetic Python experiments. CI audits a selected list of declarations; it does not formalize the nested-floor lower-bound conjecture.
 
 ---
 
@@ -49,8 +49,8 @@ flowchart LR
 | :--- | :---: | :--- | :---: |
 | **Theorem 3.1(1)** (`S234`) | **Unconditional Barrier** | Explicit $(7t+O(1))$-step gadget forces $\log_2 L \ge 2^{\Omega(T^2)}$ on *every* arithmetic progression | Lean 4 + Python |
 | **Theorem 3.1(2)** (`B-02` Filter) | **Unconditional** | $T_B(X^2-N)=\Theta(\sqrt{\log n})$ and every fixed 1-parameter family $S(K)$ solves in $O(\sqrt{\log n})$ | Lean 4 + Python |
-| **Theorem 4.2** (`S226, S230–232`) | **Restricted $\mathcal{M}_B$** | $\Omega(\log n)$ on Thue–Morse sandwich for parallel, 2-layer bilinear/affine, & Euclidean chains | Lean 4 (ring) + Python |
-| **Theorem 5.1** (`S233, S237`) | **Unconditional** | Sharp $N^{1/3}-1$ same-$N$ bound, $2^n$-factor Pell-6 split, $O(1)$-twin dichotomy, UFD no-go | Lean 4 + Python |
+| **Conjecture 4.2** (`S226, S230–232`) | **Restricted $\mathcal{M}_B$** | Candidate $\Omega(\log n)$ lower bounds; quantitative denominator and equidistribution steps remain open | Not formalized |
+| **Twin identities** (`S233, S237`) | **Algebraic examples** | Exact twin identity and Pell-6 example; universal $N^{1/3}-1$ separation withdrawn due to an infinite counterexample family | Lean 4 + Python |
 | **Theorem 5.2** (`CG-AK-Wall`) | **Circuit Calibration** | Calibrates TC barrier to $\max(D_{\mathrm{TC}},\log S_{\mathrm{TC}})=\Omega(\sqrt{n})$ (AK88+HAB02 break $D\log S=\Omega(n)$) | Analytic |
 | **Theorem 6.1** (`S227–238`) | **Upper Bounds** | Consecutive-remainder GCD, $p$-adic stripping, Shamir window, Thue–Morse hard core | Lean 4 + Python |
 | **Theorem 7.1** (`S239–240`) | **Restricted $\mathcal{M}_B$** | `PARITY_n`: $\Omega(n/\log n)$ real-linear, $\Omega(\log n)$–$\Omega(n)$ hybrid, $\ge \log_2 n - O(1)$ mul-free | Lean 4 + Python |
@@ -64,7 +64,7 @@ flowchart LR
 
 ## Lean 4 Formalization
 
-All **8 Lean 4.36.0 modules** sit at the repository root and compile with **zero external dependencies** (no Mathlib required) in ~5 seconds via `lake build`. Every theorem is audited with `#print axioms` to depend solely on standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with **0 `sorry`s**.
+All **8 Lean 4.36.0 modules** sit at the repository root and compile with **zero external dependencies** (no Mathlib required). CI checks the build output for `sorry` and runs `#print axioms` on a selected list of 11 declarations; it does not audit every theorem. The Lean files prove specific algebraic identities and helper lemmas, not the paper's nested-floor lower-bound argument.
 
 <details>
 <summary><b>Click to expand: Paper-to-Lean-4 Traceability Matrix (8 modules, 36 theorems)</b></summary>
