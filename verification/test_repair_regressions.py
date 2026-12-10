@@ -179,6 +179,40 @@ def test_pseudo_division_cases_have_exact_ring_identity():
 
 
 
+
+def test_caseB_residue_freezing_including_integer_limit_edges():
+    # P=(A*Q+R)/C is integral by construction. Check both noninteger limits
+    # and the delicate integer-limit cases approached from above and below.
+    C = 5
+    A = [1, 2, 1]  # K^2 + 2K + 1
+    Q0 = [1, 0, 1]  # K^2 + 1
+    R0 = [1, 1]  # K + 1
+    for k0 in range(C):
+        r0 = sum(A[i] * (k0 ** i) for i in range(len(A))) % C
+        for u in range(100, 120):
+            K = k0 + C * u
+            Aval = sum(A[i] * (K ** i) for i in range(len(A)))
+            Qval = C * (K * K + 1)
+            Rval = C * (K + 1)
+            Pval = (Aval * Qval + Rval) // C
+            assert (Aval * Qval + Rval) % C == 0
+            frozen = (Aval - r0) // C
+            assert Pval // Qval == frozen
+
+    # If the limiting fractional term is an integer, approach from either side.
+    C = 4
+    for sign, expected_constant in ((1, 1), (-1, 0)):
+        for u in range(100, 120):
+            K = 4 * u  # A(K)=K(K-1) is 0 mod 4 on this residue class.
+            Aval = K * (K - 1)
+            Qval = C * (K * K + 1)
+            Rval = C * Qval + sign * C
+            Pnum = Aval * Qval + Rval
+            assert Pnum % C == 0
+            Pval = Pnum // C
+            # A/C is integral; R/(C Q) tends to 1 from the chosen side.
+            assert Pval // Qval == (Aval // C) + expected_constant
+
 def test_caseA_exact_leading_denominator_identity():
     from fractions import Fraction
 
@@ -257,6 +291,7 @@ if __name__ == "__main__":
     test_original_six_way_scale_is_inconsistent()
     test_homogeneous_gcd_reconstructs_forms_with_x_y_factors()
     test_pseudo_division_cases_have_exact_ring_identity()
+    test_caseB_residue_freezing_including_integer_limit_edges()
     test_caseA_exact_leading_denominator_identity()
     test_caseA_cross_coprimality_is_not_automatic()
-    print("PASS: prefix matrix invariants, prefix-scale selection, negative-offset sandwich bounds, exact Case-A denominator identity, counterexamples, homogeneous GCD, pseudo-division identities, and Case-A gcd regression")
+    print("PASS: prefix matrix invariants, prefix-scale selection, negative-offset sandwich bounds, Case-B residue freezing, exact Case-A denominator identity, counterexamples, homogeneous GCD, pseudo-division identities, and Case-A gcd regression")
