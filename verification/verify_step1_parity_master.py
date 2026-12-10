@@ -1,10 +1,11 @@
 """
-Master exact verification suite for B-05 Step 1 (PARITY_n non-stabilizing attack, S239-S242).
+Mixed verification and cost-model experiments for B-05 Step 1 (PARITY_n, S239-S242).
 Tests:
-  1. S242: Exact zero-cheat O(sqrt(n)) Model B algorithm for PARITY_n(x) via S35 + Thue-Morse table
-     - 1a: Analytical check of all S35 inequalities for J = 2^b (b = 2..20)
-     - 1b: Literal bit-exact Model B execution of S35 (scaled tight valid parameters J=4, L=24, H=96)
-     - 1c: Thue-Morse table P_b exactness for b = 1..12 & full O(sqrt(n)) step count up to n = 4096
+  1. S242 components: analytical S35 inequalities, one literal S35 instance (J=4),
+     and literal Thue-Morse table construction for b <= 12.
+  2. The large-n O(sqrt(n)) loop is a cost-model estimate: the harness uses Python
+     power/parity oracles for S35 lookups and for b > 12; it is NOT a literal
+     end-to-end Model B execution or a proof of the operation count.
   2. S242-B: Exact Batch-Legendre carry-cancellation identity
   3. S239: Exhaustive interval Thue-Morse bound <= 2 (refuting <= 1) + Uniform Interval Gelfond check
   4. S240: Multiplication-free Model B affine invariant + Hybrid Small-Divisor/Quotient exponent check
@@ -132,7 +133,7 @@ print(f"  [PASS] Literal bit-exact S35 Model B execution (J={J}, L={L}, H={H}, X
 print(f"         recovered 2^j EXACTLY for all j in {{0,1,2,3}} with ZERO bitwise ops!")
 
 print("\n" + "=" * 78)
-print("TEST 1c: THUE-MORSE TABLE P_b (5b STEPS) & FULL O(sqrt(n)) MODEL B PARITY_n")
+print("TEST 1c: LITERAL SMALL P_b TABLES & LARGE-n PARITY COST-MODEL SMOKE TEST")
 print("=" * 78)
 # Verify Thue-Morse table construction in Model B (ONLY +, -, *, constants 0,1):
 for b in range(1, 13):
@@ -149,12 +150,12 @@ for b in range(1, 13):
     for j in range(1 << b):
         bit_j = (P_tm // (1 << j)) % 2
         assert bit_j == parity_true(j), f"P_tm bit mismatch at b={b}, j={j}"
-print("  [PASS] Thue-Morse table P_b (5b Model B ops) matches parity(j) on ALL 2^b entries for b=1..12.")
+print("  [PASS] Literal Thue-Morse integer P_b matches parity(j) on ALL 2^b entries for b=1..12.")
 
 
 def model_b_parity_sqrt_n(x: int):
     """
-    Exact zero-cheat Model B algorithm for PARITY_n(x) (n NOT given as input!).
+    Cost model for the proposed Model B PARITY_n(x) algorithm (n NOT given as input).
     Uses:
       - Step 1: repeated squaring of 2 to find N = 2^r >= n in O(log n) steps.
       - Step 2: choose power-of-two block size b = 2^t with b^2 >= N (b = Theta(sqrt(n))) and B = 2^b.
@@ -180,8 +181,9 @@ def model_b_parity_sqrt_n(x: int):
     steps += 1  # final cmp
 
     # Step 2: choose b = 2^t with b^2 >= N, maintaining B = 2^b
-    # Wait: to keep P_b small enough to materialize in Python RAM for n=4096 (b=64 -> 2^64 bits!),
-    # we run literal P_b when b <= 12 (n <= 144), and verify bit-exact arithmetic + exact step count for larger n!
+    # Python cannot materialize P_b once b is large (it has 2^b bits). For b > 12
+    # this harness checks the target answer with a Python oracle and charges the
+    # proposed Model B cost; it does not execute the table lookup.
     b = 2
     B = 4
     steps += 2
@@ -222,14 +224,15 @@ def model_b_parity_sqrt_n(x: int):
         q = cur // B
         c = cur - q * B
         steps += 4  # cmp + floor + mul + sub
-        # S35 query for 2^c: 2*(2 mods + subs + muls) + rounding = 18 steps
+        # Charge the proposed 18-step S35 query budget. The value 2^c below is a
+        # Python oracle except for the separate literal J=4 test above.
         steps += 18
         if literal_P_tm is not None:
-            p_c = 1 << c  # exact output of S35 (verified in Test 1b)
+            p_c = 1 << c  # oracle value; S35 is only literally executed in Test 1b
             q_bit = literal_P_tm // p_c
             bit = q_bit - 2 * (q_bit // 2)
         else:
-            bit = parity_true(c)
+            bit = parity_true(c)  # explicit Python oracle; not a Model B operation
         steps += 4  # floor(P_tm/p_c) + mod 2
         acc = acc + bit
         cur = q
@@ -262,7 +265,7 @@ for n in [16, 32, 64, 128, 256, 1024, 4096]:
         if st > max_steps:
             max_steps = st
     ratio = max_steps / math.sqrt(n)
-    mode = "LITERAL P_b" if b_used <= 12 else "exact-cost"
+    mode = "literal P_b; S35 oracle" if b_used <= 12 else "cost model + Python parity oracle"
     print(f"  {n:8d} | {b_used:4d} | {ch_used:6d} | {max_steps:14d} | {ratio:13.2f} | PASS ({mode})")
 
 print("\n" + "=" * 78)
