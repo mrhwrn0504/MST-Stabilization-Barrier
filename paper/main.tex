@@ -305,6 +305,58 @@ For $W\in\Rring$, let $\Phi_W$ denote its homogeneous top form as in Definition~
 \]
 satisfies $\Phi(64,45)=1$ and all three coefficients have magnitude below $\min(64,45)$. This illustrates that the coefficient-height/Rational-Root-Theorem argument alone supplies no power-size estimate; any asymptotic lower bound must exploit additional restrictions on reachable denominators. In fact, with $Q=N-19E+25R$ and $P=R^2$, the pair is Case~A for the pseudo-division routine, and the leading-coefficient denominator in Lemma~\ref{lem:caseA-denominator} is exactly $1$ at this prefix. Such a quantitative lower bound is needed for the proposed Case-A denominator estimate and is not established here. In particular, the parity-of-$K$-degree argument is conditional on a separate quantitative height estimate for all reachable $W$.
 
+\begin{lemma}[Exact $\Rring$-pseudo-division dichotomy and termination]\label{lem:R-pseudodiv}
+Let $P,Q\in\Rring$ with $d_P:=\deg_R(P)>d_Q:=\deg_R(Q)\ge0$.
+At a stage with current remainder $P_t$ of degree $d>d_Q$, let
+\[
+\Phi_{P_t}=G\Psi_P,\qquad \Phi_Q=G\Psi_Q
+\]
+be the homogeneous gcd decomposition, with $G$ primitive and the two
+quotients integral. Then exactly one of the following occurs:
+\begin{enumerate}
+\item If $\deg\Psi_Q\ge1$, the forms $\Psi_P,\Psi_Q$ are coprime, so their
+homogeneous resultant is nonzero. This is the Case-A stopping condition.
+\item If $\deg\Psi_Q=0$, write $\Psi_Q=c\in\mathbb Z\setminus\{0\}$.
+Then $|c|=\operatorname{cont}(\Phi_Q)$. There is a unique
+$S_t\in\Rring$ whose top form is
+$\Phi_{S_t}=\operatorname{sgn}(c)\Psi_P$, and
+\[
+P_{t+1}:=|c|P_t-S_tQ
+\]
+satisfies $\deg_R(P_{t+1})<d$.
+\end{enumerate}
+Starting with $C_0=1$, $A_0=0$, and $P_0=P$, update
+\[
+C_{t+1}=|c|C_t,\qquad
+A_{t+1}=|c|A_t+S_t,\qquad
+P_{t+1}=|c|P_t-S_tQ
+\]
+at each Case-B step. The exact identity
+$C_tP=A_tQ+P_t$ is preserved. Hence after at most $d_P-d_Q$
+Case-B steps, the procedure either stops in Case A or reaches
+$\deg_R(P_t)\le d_Q$.
+
+\begin{proof}
+The top-form map is multiplicative on leading terms: the associated graded
+relation of $\Rring$ is $E^2=NR$, so
+$\Phi_{UV}=\Phi_U\Phi_V$ whenever the top degrees add. If
+$\deg\Psi_Q=0$, then $\Phi_Q=cG$ with $G$ primitive, hence
+$|c|=\operatorname{cont}(\Phi_Q)$. By surjectivity of the top-form
+identification in each even degree, $\operatorname{sgn}(c)\Psi_P$ is the
+top form of a unique $S_t\in\Rring$. Consequently
+\[
+\Phi_{S_tQ}
+=\operatorname{sgn}(c)\Psi_P\cdot Gc
+=|c|\Phi_{P_t},
+\]
+so the top form of $P_{t+1}$ vanishes and its $R$-degree strictly drops.
+The displayed update preserves $C_tP=A_tQ+P_t$ by direct substitution.
+Since the degree is a nonnegative integer above $d_Q$ at every Case-B
+iteration and drops by at least one, there are at most $d_P-d_Q$ such
+iterations. If $\deg\Psi_Q\ge1$, maximality of $G$ makes the residual
+forms coprime, which is equivalent to nonvanishing of their resultant.
+\end{proof}
+
 \begin{lemma}[Exact leading-coefficient denominator identity]\label{lem:caseA-denominator}
 Let $P,Q\in\Rring$ have $\deg_R(P)=d_P>\deg_R(Q)=d_Q$, and put
 $\delta=d_P-d_Q$. For the sandwich family of Definition~\ref{def:sandwich}, write
