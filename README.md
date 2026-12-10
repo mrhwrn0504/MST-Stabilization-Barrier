@@ -51,8 +51,8 @@ flowchart LR
 | **Theorem 3.1(2)** (`B-02` Filter) | **Unconditional** | $T_B(X^2-N)=\Theta(\sqrt{\log n})$ and every fixed 1-parameter family $S(K)$ solves in $O(\sqrt{\log n})$ | Lean 4 + Python |
 | **Conjecture 4.2** (`S226, S230–232`) | **Restricted $\mathcal{M}_B$** | Candidate $\Omega(\log n)$ lower bounds; quantitative denominator and equidistribution steps remain open | Not formalized |
 | **Twin identities** (`S233, S237`) | **Algebraic examples** | Exact twin identity and Pell-6 example; universal $N^{1/3}-1$ separation withdrawn due to an infinite counterexample family | Lean 4 + Python |
-| **Theorem 5.2** (`CG-AK-Wall`) | **Circuit Calibration** | Calibrates TC barrier to $\max(D_{\mathrm{TC}},\log S_{\mathrm{TC}})=\Omega(\sqrt{n})$ (AK88+HAB02 break $D\log S=\Omega(n)$) | Analytic |
-| **Theorem 6.1** (`S227–238`) | **Upper Bounds** | Consecutive-remainder GCD, $p$-adic stripping, Shamir window, Thue–Morse hard core | Lean 4 + Python |
+| **Conditional circuit remark** (`CG-AK-Wall`) | **Circuit Calibration** | Calibrates TC barrier to $\max(D_{\mathrm{TC}},\log S_{\mathrm{TC}})=\Omega(\sqrt{n})$ (AK88+HAB02 break $D\log S=\Omega(n)$) | Analytic |
+| **Theorem 6.1** (`S227–238`) | **Selected algorithms** | Consecutive-remainder and $p$-adic identities; the universal Thue–Morse hard-core lower-bound claim remains unproved | Lean + Python components |
 | **Theorem 7.1** (`S239–240`) | **Restricted $\mathcal{M}_B$** | `PARITY_n`: $\Omega(n/\log n)$ real-linear, $\Omega(\log n)$–$\Omega(n)$ hybrid, $\ge \log_2 n - O(1)$ mul-free | Lean 4 + Python |
 | **Theorem 7.2** (`S242`) | **Upper Bound** | Zero-cheat $O(\sqrt{n})$ `PARITY_n` algorithm + Batch-Legendre exact carry cancellation | Lean 4 + Python |
 | **Theorem 7.3** (`S241`) | **Obstruction Map** | 2–3 balanced floor layers beat `PARITY_n` in $L^\infty$, $U^2/U^3$, & rank; $U^{D+1}$ & cell walls | Python (FFT/SVD) |
@@ -67,7 +67,7 @@ flowchart LR
 All **8 Lean 4.36.0 modules** sit at the repository root and compile with **zero external dependencies** (no Mathlib required). CI checks the build output for `sorry` and runs `#print axioms` on a selected list of 11 declarations; it does not audit every theorem. The Lean files prove specific algebraic identities and helper lemmas, not the paper's nested-floor lower-bound argument.
 
 <details>
-<summary><b>Click to expand: Selected Paper-to-Lean-4 Traceability Matrix (8 modules)</b></summary>
+<summary><b>Click to expand: Selected Paper-to-Lean-4 Traceability Matrix (8 modules; not a complete theorem audit)</b></summary>
 
 | Paper Reference | Lean 4 Module | Key Audited Theorems |
 | :--- | :--- | :--- |
@@ -77,7 +77,7 @@ All **8 Lean 4.36.0 modules** sit at the repository root and compile with **zero
 | Lemma 3.2, Thm. 3.1(1) | [`B05Lean/PadicNewtonWindow.lean`](B05Lean/PadicNewtonWindow.lean) | `vpRat_normalize`, `vpRat_mul`, `vpRat_add_ge`, `newton_window_lemma`, `s234_ultrametric_Ck_dominance` |
 | Lemmas 3.3–3.4 | [`B05Lean/PolyaAndS234Barrier.lean`](B05Lean/PolyaAndS234Barrier.lean) | `fwdDiff_evalPoly_eq`, `polya_factorial_mul_lead_int`, `polya_progression_p_val`, `s234_superexp_tower` |
 | Selected twin identities | [`B05Lean/TwinDichotomy.lean`](B05Lean/TwinDichotomy.lean) | `s237_twin_identity`, `v3_pell6_exact`; no universal same-$N$ separation theorem |
-| Theorem 6.1 | [`B05Lean/S227_BarrierInvariants.lean`](B05Lean/S227_BarrierInvariants.lean) | `s225_line1009_counterexample`, `s227_consecutive_gcd`, `s234_primitivity_invariant`, `s202_exact_freeze` |
+| Selected algorithmic invariants | [`B05Lean/S227_BarrierInvariants.lean`](B05Lean/S227_BarrierInvariants.lean) | `s225_line1009_counterexample`, `s227_consecutive_gcd`, `s234_primitivity_invariant`, `s202_exact_freeze` |
 | Theorems 7.1–7.2 | [`B05Lean/Step1ParityAndCarry.lean`](B05Lean/Step1ParityAndCarry.lean) | `batch_legendre_carry_cancellation`, `tmTable_bit`, `mul_free_affine_tail_freeze`, `tmSign_three_consec_bound` |
 
 </details>
