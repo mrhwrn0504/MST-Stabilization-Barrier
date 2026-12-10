@@ -421,22 +421,21 @@ In particular, pure small-quotient programs ($k_D=0$) obey $T \ge (n - O(\log n)
 The current Python suite verifies the Thue--Morse table recurrence for $b\le12$, one literal S35 lookup instance with $J=4$, and logarithmic inequalities for the proposed S35 parameters over a finite range. In the large-$n$ cost loop, however, the harness uses host-language $1\ll c$ values for S35 outputs and calls Python's \texttt{bit\_count} parity oracle when $b>12$; it charges the proposed Model~B operation budget rather than executing the complete Model~B lookup path. Thus CI checks components and a cost model, not an end-to-end literal execution of the $O(\sqrt n)$ algorithm.
 \end{remark}
 
-\begin{theorem}[Two-input inner-product embedding and Gowers degeneracy bound]\label{thm:pr-wall}
-\begin{enumerate}
-\item A two-input, constant-step $\MB$ computation using $\lfloor X/Y\rfloor\bmod2$ can encode the inner-product function $\mathrm{IP}_m$ for $m=\Omega(n/\log n)$ under the separated-prime packing used in the construction. The standard bounds are then discrepancy $2^{-m/2}=2^{-\Omega(n/\log n)}$ and sign-rank at least $\Omega(2^{m/2})=2^{\Omega(n/\log n)}$.
-\item For every function $f:\mathbb Z/2^n\mathbb Z\to\mathbb C$ with $|f(x)|=1$ and every integer $s\ge1$, the normalized Gowers norm satisfies
+\begin{theorem}[Gowers degeneracy lower bound]\label{thm:pr-wall}
+For every function $f:\mathbb Z/2^n\mathbb Z\to\mathbb C$ with $|f(x)|=1$ and every integer $s\ge1$, the normalized Gowers norm satisfies
 \[
 \|f\|_{U^s}\ge 2^{-n/2^s}.
 \]
 In particular, when $s=2^T+1$ and $T=\lceil\log_2\log_2 n\rceil$, this degeneracy lower bound is bounded away from zero.
-\end{enumerate}
 \end{theorem}
 
 \begin{proof}
-\emph{(1)} Packing the input bits $x_i,y_i$ into separated powers of a prime base $p$ makes the parity of the quotient $\lfloor X/Y\rfloor$ encode their inner product. The standard discrepancy and sign-rank lower bounds for $\mathrm{IP}_m$ then apply to the resulting communication matrix.
-
-\emph{(2)} In the defining average for $\|f\|_{U^s}^{2^s}$, restrict to the slice $h_1=0$ while allowing $x,h_2,\ldots,h_s$ to vary freely. For each such tuple, the vertices indexed by $\omega_1=0$ and $\omega_1=1$ coincide in pairs; since $|f|=1$, each pair contributes $f(z)\overline{f(z)}=1$. Thus the cube product is exactly $1$ throughout this slice, whose measure is $2^{-n}$. Hence $\|f\|_{U^s}^{2^s}\ge2^{-n}$, proving the bound.
+In the defining average for $\|f\|_{U^s}^{2^s}$, restrict to the slice $h_1=0$ while allowing $x,h_2,\ldots,h_s$ to vary freely. For each such tuple, the vertices indexed by $\omega_1=0$ and $\omega_1=1$ coincide in pairs; since $|f|=1$, each pair contributes $f(z)\overline{f(z)}=1$. Thus the cube product is exactly $1$ throughout this slice, whose measure is $2^{-n}$. Hence $\|f\|_{U^s}^{2^s}\ge2^{-n}$, proving the bound.
 \end{proof}
+
+\begin{remark}[Proposed two-input inner-product packing]
+An earlier draft claimed that a constant-step two-input $\MB$ computation using $\lfloor X/Y\rfloor\bmod2$ can encode $\mathrm{IP}_m$ for $m=\Omega(n/\log n)$ by separated-prime packing, which would yield discrepancy $2^{-m/2}$ and sign-rank at least $\Omega(2^{m/2})$. The current paper does not include the explicit no-carry encoding, a complete proof that the quotient parity equals the inner product on every input pair, or a fully itemized Model~B operation count. This is therefore a proposed construction, not a theorem in the present version.
+\end{remark}
 
 \begin{remark}[Finite spectral experiments and heuristic obstructions]
 For $n=12$, direct FFT, SVD, and Gowers-norm calculations in \texttt{verification/verify\_step1\_parity\_master.py} report that the selected two-layer remainder and three-layer stabilization examples have smaller Fourier $L^\infty$ and $U^2$ values, and higher matrix rank, than $\mathrm{PARITY}_n$. These are finite-size measurements, not an asymptotic theorem that all two- or three-layer floor outputs are more pseudorandom than parity.
