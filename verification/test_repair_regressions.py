@@ -1,21 +1,47 @@
-"""Regression tests for mathematical counterexamples identified in repair/theorem-4-2.
+"""Regression tests for mathematical counterexamples and exact pseudo-division invariants.
 
-These tests do not prove a lower bound. They prevent reintroducing two false claims:
-(1) a universal N^(1/3)-1 separation for same-N IDEM pairs;
-(2) the original six-factor scale assignment with each factor >= 2^(n/6)
-    while also requiring N < 2^n.
+These tests are finite executable checks, not proofs of the asymptotic lower bounds.
 """
+from importlib.util import module_from_spec, spec_from_file_location
 from math import gcd
+from pathlib import Path
+
+
+ROOT = Path(__file__).resolve().parents[1]
+SPEC = spec_from_file_location(
+    "verify_b05_s226_s229",
+    ROOT / "verification" / "verify_b05_s226_s229.py",
+)
+B05 = module_from_spec(SPEC)
+assert SPEC.loader is not None
+SPEC.loader.exec_module(B05)
+
+
+def _mul_coeffs(a, b):
+    out = [0] * (len(a) + len(b) - 1)
+    for i, x in enumerate(a):
+        for j, y in enumerate(b):
+            out[i + j] += x * y
+    return out
+
+
+def _tm_sl2(length, shift=0):
+    """Same exact continued-fraction matrix recurrence as the S238 verifier."""
+    if length % 2:
+        length += 1
+    h, g, a, b = 1, 0, 0, 1
+    for k in range(length):
+        q = 1 + ((k + shift).bit_count() & 1)
+        h, g, a, b = h * q + g, h, a * q + b, a
+    assert h * b - g * a == 1
+    return h, g, a, b
 
 
 def test_same_N_unit_gap_infinite_family():
-    # Every odd m >= 3 gives two positive SL_2(Z) matrices with the same N=2m
-    # and E-values differing by exactly one.
+    # Every odd m >= 5 gives positive SL_2(Z) matrices with N=2m and |dE|=1.
     for m in range(5, 1000, 2):
-        M1 = (m, 2, (m - 1) // 2, 1)
-        M2 = (2, m, 1, (m + 1) // 2)
-        h1, g1, a1, b1 = M1
-        h2, g2, a2, b2 = M2
+        h1, g1, a1, b1 = m, 2, (m - 1) // 2, 1
+        h2, g2, a2, b2 = 2, m, 1, (m + 1) // 2
         assert h1 * b1 - g1 * a1 == 1
         assert h2 * b2 - g2 * a2 == 1
         assert min(h1, g1, a1, b1, h2, g2, a2, b2) > 0
@@ -23,19 +49,73 @@ def test_same_N_unit_gap_infinite_family():
         N2, E2 = h2 * g2, h2 * b2
         assert N1 == N2 == 2 * m
         assert abs(E1 - E2) == 1
-        assert 1 < N1 ** (1 / 3) - 1  # The claimed lower bound exceeds 1 for N1 > 8
+        assert 1 < N1 ** (1 / 3) - 1
 
 
 def test_original_six_way_scale_is_inconsistent():
-    # For positive M1,M2 and K>=1, N=gh >= X1^2 U2 V2 K^2.
-    # If X1,U2,V2,K >= 2^(n/6), then N >= 2^n, contradicting N < 2^n.
+    # If X1,U2,V2,K >= 2^(n/6), then
+    # N=gh >= X1^2 U2 V2 K^2 >= 2^n, contradicting N < 2^n.
     for n in range(6, 180, 6):
         x1 = u2 = v2 = k = 1 << (n // 6)
-        lower_bound_N = x1 * x1 * u2 * v2 * k * k
-        assert lower_bound_N == 1 << n
+        assert x1 * x1 * u2 * v2 * k * k == 1 << n
+
+
+def test_homogeneous_gcd_reconstructs_forms_with_x_y_factors():
+    # P=x^2(x+y)(x+2y), Q=y(x+y)(2x+y); gcd is x+y.
+    P = [1, 3, 2, 0, 0]
+    Q = [0, 2, 3, 1]
+    G, P_tilde, Q_tilde = B05.homog_gcd_Z(P, Q)
+    assert G == [1, 1]
+    assert _mul_coeffs(G, P_tilde) == P
+    assert _mul_coeffs(G, Q_tilde) == Q
+    assert B05.sylvester_resultant_homog(P_tilde, Q_tilde) != 0
+
+
+def test_pseudo_division_cases_have_exact_ring_identity():
+    N = B05.RElem.var_N()
+    E = B05.RElem.var_E()
+    one = B05.RElem.const(1)
+
+    # Case B: E^3/N has an exact top-form cancellation chain.
+    for P, Q, expected in [
+        (E**3, N, "CASE_B"),
+        (E**3, N**2 + E, "CASE_A"),
+    ]:
+        info = B05.R_pseudo_divide(P, Q)
+        assert info["case"] == expected
+        lhs = P.scale(info["C"])
+        rhs = info["A_alg"] * Q + info["P_rem"]
+        assert (lhs - rhs).is_zero()
+        if expected == "CASE_A":
+            assert info["resultant"] != 0
+
+    # The documented degree-order precondition is enforced, not silently ignored.
+    try:
+        B05.R_pseudo_divide(E, N + one)
+    except AssertionError:
+        pass
+    else:
+        raise AssertionError("R_pseudo_divide accepted deg(P) <= deg(Q)")
+
+
+def test_caseA_cross_coprimality_is_not_automatic():
+    # Same 44-letter Thue--Morse prefixes as S238, with M2 transposed as in
+    # the revised paper definition. For Q=N, Phi_Q^prim=x^2.
+    h1, g1, a1, b1 = _tm_sl2(44, 0)
+    h2, g2, a2, b2 = _tm_sl2(44, 1000)
+    M2T = (h2, a2, g2, b2)
+    u1, u2, v1, v2 = M2T
+    X1 = h1 + g1
+    U2, V2 = u1 + v1, u2 + v2
+    assert gcd(X1, a1 + b1) == 1
+    assert gcd(U2, V2) == 1
+    assert gcd(U2 * V2, X1 * X1) == 117
 
 
 if __name__ == "__main__":
     test_same_N_unit_gap_infinite_family()
     test_original_six_way_scale_is_inconsistent()
-    print("PASS: same-N unit-gap counterexample and scale contradiction regressions")
+    test_homogeneous_gcd_reconstructs_forms_with_x_y_factors()
+    test_pseudo_division_cases_have_exact_ring_identity()
+    test_caseA_cross_coprimality_is_not_automatic()
+    print("PASS: counterexamples, homogeneous GCD, pseudo-division identities, and Case-A gcd regression")
