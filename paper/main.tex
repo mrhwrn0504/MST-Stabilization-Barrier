@@ -597,7 +597,7 @@ Under this explicit modulus hypothesis,
 \[
 \eta\, n \;\le\; 2T + k_Q(B_Q+2) + k_D(2B_D+1) + \frac{1}{2}\min\bigl(B_D 2^T,\, k_D B_D 2^{m_{\mathrm{depth}}}\bigr) + O(\log T).
 \]
-Consequently, the pure small-quotient case ($k_D=0$) obeys $T \ge (n - O(\log n))/(B_Q+4)$, and the stated $T=\Omega(\log n)$ hybrid consequence holds whenever the modulus hypothesis holds uniformly for the family of trees.
+Consequently, the pure small-quotient case ($k_D=0$) obeys $T \ge (\eta n - O(\log n))/(B_Q+4)$, and the stated $T=\Omega(\log n)$ hybrid consequence holds whenever the modulus hypothesis holds uniformly for the family of trees.
 \item \emph{(Multiplication-free $\MB$ with arbitrary variable divisors; Lean~\texttt{mul\_free\_affine\_tail\_freeze} formalizes the variable-divisor freezing sublemma only, not the full lower bound.)} Over $\{+,-,<,\lfloor u/v\rfloor,\mathrm{div}_{\mathrm{exact}}\}$ without $\times$ (allowing arbitrary $x$-dependent divisors), every register stabilizes on residue classes to an affine function $(A_j x + B_j)/Q_t$ with $\log_2 Q_t \le 2^T + O(1)$ (variable divisors $(A_u x+B_u)/(A_v x+B_v)$ freeze to a constant on the tail), yielding $T(\mathrm{PARITY}_n) \ge \log_2 n - O(1)$.
 \end{enumerate}
 \end{theorem}
