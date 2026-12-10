@@ -419,7 +419,7 @@ In particular, pure small-quotient programs ($k_D=0$) obey $T \ge (n - O(\log n)
 
 \begin{theorem}[Two-input inner-product embedding and Gowers degeneracy bound]\label{thm:pr-wall}
 \begin{enumerate}
-\item A two-input, three-step $\MB$ computation using $\lfloor X/Y\rfloor\bmod2$ can encode the inner-product function $\mathrm{IP}_m$ for $m=\Omega(n/\log n)$ under the separated-prime packing described below. Consequently its communication matrix has discrepancy $O(2^{-n/2})$ and sign-rank $\Omega(2^{n/2})$.
+\item A two-input, constant-step $\MB$ computation using $\lfloor X/Y\rfloor\bmod2$ can encode the inner-product function $\mathrm{IP}_m$ for $m=\Omega(n/\log n)$ under the separated-prime packing used in the construction. The standard bounds are then discrepancy $2^{-m/2}=2^{-\Omega(n/\log n)}$ and sign-rank at least $\Omega(2^{m/2})=2^{\Omega(n/\log n)}$.
 \item For every function $f:\mathbb Z/2^n\mathbb Z\to\mathbb C$ with $|f(x)|=1$ and every integer $s\ge1$, the normalized Gowers norm satisfies
 \[
 \|f\|_{U^s}\ge 2^{-n/2^s}.
