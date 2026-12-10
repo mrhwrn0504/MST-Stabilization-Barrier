@@ -583,7 +583,7 @@ The repository includes experiments with lacunary bounded-quotient words and the
 \section{Parity Bounds, Algorithms, and Pseudorandomness Experiments}\label{sec:parity}
 % ==============================================================================
 
-To test whether the $\Omega(\sqrt{\log n})$ barrier is an artifact of quadratic factorization or a universal feature of $\MB$, we isolate the bit-parity function $\mathrm{PARITY}_n(x) := s_2(x) \bmod 2$ for $0 \le x < 2^n$ (with $n$ unknown to the algorithm). While unrestricted $\MB$ still leaves $\Omega(\sqrt{\log n}) \le T_B(\mathrm{PARITY}_n) \le O(\sqrt{n})$ open, we give subclass-specific lower-bound arguments, an $O(\sqrt{n})$ upper-bound construction, and finite-scale experiments illustrating limitations of several pseudorandomness heuristics.
+We also study the bit-parity function $\mathrm{PARITY}_n(x) := s_2(x)\bmod2$ for $0\le x<2^n$ (with $n$ unknown to the algorithm). The uniform S35 construction proves an unrestricted $\MB$ upper bound $T_B(\mathrm{PARITY}_n)=O(\sqrt n)$. This paper does not establish a nontrivial lower bound for unrestricted $\MB$ parity; in particular, the $\Omega(\sqrt{\log n})$ lower bound for quadratic factorization is not transferred to parity. We give lower bounds only for the explicitly stated subclasses (with the adaptive hybrid item conditional on its modulus hypothesis), together with finite-scale experiments illustrating limitations of several pseudorandomness heuristics.
 
 \begin{theorem}[Non-Stabilizing Lower Bounds for $\mathrm{PARITY}_n$]\label{thm:parity-lb}
 Let $\eta := \frac{1}{4}\log_2(27/16) \approx 0.188722$. On $[0,2^n)$:
