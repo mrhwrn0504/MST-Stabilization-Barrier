@@ -473,6 +473,139 @@ $B=\widetilde\Phi_Q(X_1,Y_1)$ proves the formula.
 \end{proof}
 \end{lemma}
 
+\begin{lemma}[Shift-avoiding Case-A denominator growth for a fixed pair]\label{lem:caseA-shift-avoid}
+Let $\widetilde P,\widetilde Q\in\mathbb Z[x,y]$ be coprime homogeneous
+forms of degrees $p$ and $q\ge1$, and let $\delta\ge1$. Write
+\[
+C_s^{(0)}=
+\begin{pmatrix}h_s&g_s\\a_s&b_s\end{pmatrix}
+\qquad(s\ge2\text{ even})
+\]
+for the Thue--Morse prefix matrices from
+Definition~\ref{def:sandwich}, and put
+\[
+L_{1,s}(x,y)=b_sx-g_sy,\qquad
+L_{2,s}(x,y)=-a_sx+h_sy.
+\]
+There exists an even shift
+$s\in\{2,4,\ldots,2(q+1)\}$ for which
+\[
+\operatorname{Res}(\widetilde Q,L_{1,s})\,
+\operatorname{Res}(\widetilde Q,L_{2,s})\ne0.
+\]
+Fix such an $s$. For each $m$, choose an even $t=t(m)$ by
+Lemma~\ref{lem:prefix-scale} for the shifted sequence starting at $s$,
+and write
+\[
+C_t^{(s)}=\begin{pmatrix}h&g\\a&b\end{pmatrix},\qquad
+U=h+g,\quad V=a+b.
+\]
+Set $C_{s+t}^{(0)}=C_s^{(0)}C_t^{(s)}$ and let $X,Y$ be its row sums.
+Then
+\[
+U=L_{1,s}(X,Y),\qquad V=L_{2,s}(X,Y),\qquad
+\gcd(X,Y)=1,\qquad Y\longrightarrow\infty.
+\]
+For the exact Case-A denominator
+\[
+D_m=
+\frac{|\widetilde Q(X,Y)|}
+{\gcd\!\left(
+|\widetilde Q(X,Y)|,\,
+4^\delta U^\delta V^\delta
+|\widetilde P(X,Y)|
+\right)},
+\]
+put
+\[
+R_0=|\operatorname{Res}(\widetilde Q,\widetilde P)|,\quad
+R_1=|\operatorname{Res}(\widetilde Q,L_{1,s})|,\quad
+R_2=|\operatorname{Res}(\widetilde Q,L_{2,s})|.
+\]
+Then
+\[
+D_m\ge
+\frac{|\widetilde Q(X,Y)|}{4^\delta R_0R_1^\delta R_2^\delta}
+\gg_{\widetilde P,\widetilde Q,s,\delta}Y^q.
+\]
+The shift $s$ is fixed as $m$ varies, but may depend on the
+fixed Case-A pair $(\widetilde P,\widetilde Q)$.
+\end{lemma}
+\begin{proof}
+For even $s$, the two roots of $L_{1,s}$ and $L_{2,s}$ in
+$\mathbb P^1(\mathbb Q)$ are respectively $g_s/b_s$ and $h_s/a_s$.
+The continuant formula identifies these with the consecutive finite
+convergents
+\[
+[q_0;q_1,\ldots,q_{s-2}]
+\quad\text{and}\quad
+[q_0;q_1,\ldots,q_{s-1}],
+\qquad q_j=\omega_j.
+\]
+As $s$ ranges over $2,4,\ldots,2(q+1)$, these are $2q+2$
+distinct convergents. A nonzero homogeneous form of degree $q$
+has at most $q$ projective roots, counted with multiplicity.
+Consequently at least one of the $q+1$ pairs has neither root
+among the roots of $\widetilde Q$. For this $s$, both displayed
+resultants with the linear forms are nonzero.
+
+The matrix product identity
+$C_{s+t}^{(0)}=C_s^{(0)}C_t^{(s)}$ gives
+\[
+\binom XY=
+\begin{pmatrix}h_s&g_s\\a_s&b_s\end{pmatrix}
+\binom UV.
+\]
+Since $\det C_s^{(0)}=1$, inversion gives the two asserted
+linear identities. Also $\gcd(X,Y)=1$, because any common divisor
+divides $h_{s+t}Y-a_{s+t}X
+=h_{s+t}b_{s+t}-g_{s+t}a_{s+t}=1$.
+
+For coprime homogeneous forms $F,G$ and coprime integers $X,Y$,
+the Sylvester adjugate identities imply
+\[
+\gcd(F(X,Y),G(X,Y))\mid |\operatorname{Res}(F,G)|.
+\]
+Apply this to $(\widetilde Q,\widetilde P)$,
+$(\widetilde Q,L_{1,s})$, and $(\widetilde Q,L_{2,s})$.
+The elementary inequality
+$\gcd(A,BCD)\le\gcd(A,B)\gcd(A,C)\gcd(A,D)$,
+applied with the indicated powers, yields
+\[
+\gcd\!\left(\widetilde Q(X,Y),
+4^\delta U^\delta V^\delta\widetilde P(X,Y)\right)
+\le4^\delta R_0R_1^\delta R_2^\delta.
+\]
+
+Finally, the row-sum ratio $X/Y$ is the finite continued fraction
+$[q_0;q_1,\ldots,q_{s+t-2},q_{s+t-1}+1]$ and therefore tends,
+as $t\to\infty$, to
+\[
+\alpha_{\rm TM}=[q_0;q_1,q_2,\ldots].
+\]
+Queff\'elec proved that this Thue--Morse continued fraction is
+transcendental~\cite{Que98}. Hence
+$\widetilde Q(\alpha_{\rm TM},1)\ne0$, and
+\[
+\frac{|\widetilde Q(X,Y)|}{Y^q}
+=\left|\widetilde Q(X/Y,1)\right|
+\longrightarrow
+|\widetilde Q(\alpha_{\rm TM},1)|>0.
+\]
+The claimed lower bound follows.
+\end{proof}
+
+\begin{remark}[Scope of the shift-avoidance lemma]
+This result removes the external common-factor obstruction for each
+fixed Case-A pair by choosing an aligned shift after that pair is
+fixed. It is not yet a uniform bound over all computation trees:
+the selected shift and the three resultants depend on the pair.
+In particular, it does not establish the required
+$\Omega(\log n)$ lower bound when the computation depth grows.
+The original fixed-shift-$1000$ family remains a separate,
+unmodified experimental family.
+\end{remark}
+
 \begin{lemma}[Eventual Case-B floor freezing on residue classes]\label{lem:caseB-freeze}
 Let $A,Q,R\in\mathbb Z[K]$ and $C\in\mathbb Z_{>0}$ satisfy
 \[
