@@ -2,7 +2,7 @@
 
 # The MST (1991) Stabilization Barrier & Quadratic Factorization
 
-### *Proof-Theoretic Barriers, Restricted $\Omega(\log n)$ Bounds, and Lean 4 Formalization*
+### *Proof-Theoretic Barriers, Conjectural Nested-Floor Bounds, and Lean 4 Formalization*
 
 [![CI](https://github.com/mrhwrn0504/quadratic-floor-complexity/actions/workflows/ci.yml/badge.svg)](https://github.com/mrhwrn0504/quadratic-floor-complexity/actions/workflows/ci.yml)
 [![Lean 4.36.0](https://img.shields.io/badge/Lean-4.36.0-blue.svg)](https://leanprover-community.github.io/)
@@ -18,14 +18,14 @@
 
 > **The 35-Year MST (1991) Open Problem:** Given a quadratic polynomial $aX^2 + bX + c$ with $n$-bit integer coefficients ($n$ unknown), how many basic arithmetic and floor operations ($\{+, -, \times, <, =, >, \lfloor u/v \rfloor, \mathrm{div}_{\mathrm{exact}}\}$, free constants $\{0,1\}$, model $\mathcal{M}_B$) are needed to factor it completely over $\mathbb{Z}[X]$? Since **Mansour–Schieber–Tiwari (MST, *JACM*/*SICOMP* 1991)**, the unrestricted complexity has been trapped in the exponential gap $\Omega(\sqrt{\log n}) \le T_B(n) \le O(\sqrt{n})$ for 35 years.
 
-**Why did 35 years of lower bounds stall at $\Omega(\sqrt{\log n})$, and how do we move past it?**
+**What do the current stabilization and nested-floor arguments actually establish?**
 
-This repository accompanies the paper ***The MST (1991) Stabilization Barrier, Nested Floor Lower Bounds, and Quadratic Integer Factorization Complexity*** by **Quanzhi Wang** (`mrhwrn120504@gmail.com`). It delivers four interlocking contributions:
+This repository accompanies the paper ***The MST (1991) Stabilization Barrier, Nested Floor Lower Bounds, and Quadratic Integer Factorization Complexity*** by **Quanzhi Wang**. Its current contents should be read with the following scope distinctions:
 
-1. **Proof-Theoretic Diagnosis (`S234` — Lean 4 Verified):** We prove unconditionally that *every* congruence-stabilization proof since MST (1991) hits a hard $2^{\Omega(T^2)}$ modulus wall (via a $p$-adic Newton polygon window lemma and Pólya's theorem), explaining why classical methods are permanently capped at $\Omega(\sqrt{\log n})$—and showing that every fixed $1$-parameter unimodular family $S(K)$ collapses to $O(\sqrt{\log n})$ via generalized Fermat (`B-02` filter).
-2. **Lower Bounds Beyond Stabilization on Nested Subclasses (`S226, S230–S232`):** Constructing a two-sided **Thue–Morse sandwich hard core** that evades $9$ known algorithmic shortcuts, we introduce an $\mathcal{R}$-pseudo-division calculus and $3$D Heisenberg nilmanifold decoupling to prove **$\Omega(\log n)$** lower bounds on restricted $\mathcal{M}_B$ subclasses (parallel, $2$-layer adaptive bilinear, affine-denominator, and unbounded-depth Euclidean nested floors).
-3. **Extension to $\mathrm{PARITY}_n$ & Pseudorandomness Obstruction (`S239–S242`):** On bit-parity, we establish non-stabilizing lower bounds of **$\Omega(n/\log n)$** (arbitrary-real linear floors) and **$\Omega(\log n)$** (small-divisor/quotient and multiplication-free $\mathcal{M}_B$), construct a zero-cheat **$O(\sqrt{n})$** $\mathcal{M}_B$ algorithm, and prove a **Razborov–Rudich-style obstruction** showing $2$–$3$ balanced floor layers already exceed $\mathrm{PARITY}_n$ in $L^\infty$ flatness, Gowers $U^2/U^3$, and matrix rank.
-4. **Machine-checked algebraic components:** **8** standalone Lean 4.36.0 modules (zero external dependencies, no `sorry`) and exact-arithmetic Python experiments. CI audits a selected list of declarations; it does not formalize the nested-floor lower-bound conjecture.
+1. **A specific stabilization-gadget analysis (`S234`):** The paper studies one explicit congruence-stabilization construction and a square-root filter for two fixed one-parameter matrix families. This does **not** prove that every possible lower-bound method is capped at $\Omega(\sqrt{\log n})$.
+2. **Candidate nested-floor lower bounds (`S226, S230–S232`):** The two-sided Thue–Morse construction and the $\mathcal R$-pseudo-division code are research candidates. The proposed $\Omega(\log n)$ lower bounds for parallel, adaptive bilinear, affine-denominator, and Euclidean nested floors are **conjectural**, because the uniform denominator, equidistribution, nilmanifold, and branch-cell arguments remain incomplete.
+3. **Parity and pseudorandomness investigations (`S239–S242`):** The repository contains lower-bound arguments, algorithms, and computational experiments for restricted parity models. Their scope is the precise subclass and hypotheses stated in the paper; they should not be read as an unrestricted $\MB$ lower bound.
+4. **Machine-checked algebraic components:** The repository has **8** standalone Lean 4.36.0 modules with no external dependencies and no `sorry`. CI builds the modules and axiom-audits a selected list of declarations. It does not formalize the nested-floor conjecture, the Thue–Morse prefix-selection estimate, or every theorem stated in the paper.
 
 ---
 
@@ -33,12 +33,12 @@ This repository accompanies the paper ***The MST (1991) Stabilization Barrier, N
 
 ```mermaid
 flowchart LR
-    A["MST (1991) Congruence Stabilization<br/>Ω(√log n) — 35-Year Wall"] -->|"S234 Barrier: log₂L ≥ 2^Ω(T²)<br/>(Lean 4 Verified)"| B["Provably Capped at Ω(√log n)<br/>& S(K) Killed by B-02 Filter"]
-    A -->|"Bypass on Restricted Subclasses:<br/>Thue–Morse Sandwich + 3D Heisenberg"| C["Restricted Nested Floors:<br/>Ω(log n) Lower Bounds"]
+    A["MST (1991) Congruence Stabilization<br/>Ω(√log n) — known lower-bound route"] -->|"S234: one explicit gadget<br/>(selected Lean lemmas)"| B["Specific modulus obstruction<br/>not a universal method barrier"]
+    A -->|"Candidate construction:<br/>Thue–Morse + pseudo-division"| C["Restricted Nested Floors:<br/>Conjectural Ω(log n) bounds"]
     A -->|"Non-Stabilizing PARITYₙ Attack"| D["Real Linear: Ω(n / log n)<br/>Small-Div/Quot & Mul-Free: Ω(log n)"]
     C --> E["Unrestricted Gap Still Open<br/>Ω(√log n) ≤ T_B(n) ≤ O(√n)"]
     D -->|"S241 Pseudorandomness Wall<br/>(2-3 floors beat PARITYₙ)"| E
-    E -->|"CG-AK-Wall (TC Circuit Barrier)"| F["Conditional Closure:<br/>T_B(n) = Θ(√n)"]
+    E -->|"Additional IDEM circuit lower bound needed"| F["Conditional only:<br/>possible Ω(√n) implication"]
 ```
 
 ---
@@ -67,7 +67,7 @@ flowchart LR
 All **8 Lean 4.36.0 modules** sit at the repository root and compile with **zero external dependencies** (no Mathlib required). CI checks the build output for `sorry` and runs `#print axioms` on a selected list of 11 declarations; it does not audit every theorem. The Lean files prove specific algebraic identities and helper lemmas, not the paper's nested-floor lower-bound argument.
 
 <details>
-<summary><b>Click to expand: Paper-to-Lean-4 Traceability Matrix (8 modules, 36 theorems)</b></summary>
+<summary><b>Click to expand: Selected Paper-to-Lean-4 Traceability Matrix (8 modules)</b></summary>
 
 | Paper Reference | Lean 4 Module | Key Audited Theorems |
 | :--- | :--- | :--- |
@@ -76,7 +76,7 @@ All **8 Lean 4.36.0 modules** sit at the repository root and compile with **zero
 | Thm. 3.1(2), Def. 4.1 | [`B05Lean/SandwichAndB02Filter.lean`](B05Lean/SandwichAndB02Filter.lean) | `sandwich_det_one`, `sandwich_a11_decomp`, `b02_filter_S1`, `b02_filter_S2` |
 | Lemma 3.2, Thm. 3.1(1) | [`B05Lean/PadicNewtonWindow.lean`](B05Lean/PadicNewtonWindow.lean) | `vpRat_normalize`, `vpRat_mul`, `vpRat_add_ge`, `newton_window_lemma`, `s234_ultrametric_Ck_dominance` |
 | Lemmas 3.3–3.4 | [`B05Lean/PolyaAndS234Barrier.lean`](B05Lean/PolyaAndS234Barrier.lean) | `fwdDiff_evalPoly_eq`, `polya_factorial_mul_lead_int`, `polya_progression_p_val`, `s234_superexp_tower` |
-| Theorem 5.1 | [`B05Lean/TwinDichotomy.lean`](B05Lean/TwinDichotomy.lean) | `s237_twin_identity`, `v3_pell6_exact`, `v3_sameN_cube_bound` |
+| Selected twin identities | [`B05Lean/TwinDichotomy.lean`](B05Lean/TwinDichotomy.lean) | `s237_twin_identity`, `v3_pell6_exact`; no universal same-$N$ separation theorem |
 | Theorem 6.1 | [`B05Lean/S227_BarrierInvariants.lean`](B05Lean/S227_BarrierInvariants.lean) | `s225_line1009_counterexample`, `s227_consecutive_gcd`, `s234_primitivity_invariant`, `s202_exact_freeze` |
 | Theorems 7.1–7.2 | [`B05Lean/Step1ParityAndCarry.lean`](B05Lean/Step1ParityAndCarry.lean) | `batch_legendre_carry_cancellation`, `tmTable_bit`, `mul_free_affine_tail_freeze`, `tmSign_three_consec_bound` |
 
@@ -87,12 +87,17 @@ All **8 Lean 4.36.0 modules** sit at the repository root and compile with **zero
 ## Quick Start
 
 ```bash
-# 1. Build & verify all 8 Lean 4.36.0 modules (zero dependencies, ~5s)
+# Build the Lean library
 lake build
 
-# 2. Run all 5 exact Python verification suites
+# Run the exact-arithmetic and regression checks used by CI
 pip install numpy
-for f in verification/*.py; do python "$f"; done
+python verification/verify_b05_s226_s229.py
+python verification/verify_round3_tomography.py
+python verification/verify_s237_s238_sandwich.py
+python verification/verify_step1_parity_master.py
+python verification/probe_step1_round2_rigidity.py
+python verification/test_repair_regressions.py
 ```
 
 <details>
