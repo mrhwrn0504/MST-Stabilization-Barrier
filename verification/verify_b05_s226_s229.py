@@ -241,12 +241,28 @@ def homog_gcd_Z(P, Q):
     pt_core_q, rem1 = poly_divmod_Q(pc, g_core)
     qt_core_q, rem2 = poly_divmod_Q(qc, g_core)
     assert all(r == 0 for r in rem1) and all(r == 0 for r in rem2)
-    pt_core = [int(c) for c in pt_core_q]
-    qt_core = [int(c) for c in qt_core_q]
+    # Gauss's lemma implies these quotients are integral because g_core is
+    # primitive and divides pc, qc over Q[t]. Never silently truncate Fractions.
+    assert all(c.denominator == 1 for c in pt_core_q), "P/G is not integral in Z[x,y]"
+    assert all(c.denominator == 1 for c in qt_core_q), "Q/G is not integral in Z[x,y]"
+    pt_core = [c.numerator for c in pt_core_q]
+    qt_core = [c.numerator for c in qt_core_q]
 
     G = [0] * gy + g_core + [0] * gx
     P_tilde = [0] * (py - gy) + pt_core + [0] * (px - gx)
     Q_tilde = [0] * (qy - gy) + qt_core + [0] * (qx - gx)
+
+    # Exact reconstruction guards against mistakes in x/y homogenization,
+    # including common factors at 0 and infinity.
+    def mul_coeffs(A, B):
+        out = [0] * (len(A) + len(B) - 1)
+        for i, a in enumerate(A):
+            for j, b in enumerate(B):
+                out[i + j] += a * b
+        return out
+
+    assert mul_coeffs(G, P_tilde) == list(P), "homogeneous GCD does not reconstruct P"
+    assert mul_coeffs(G, Q_tilde) == list(Q), "homogeneous GCD does not reconstruct Q"
     return G, P_tilde, Q_tilde
 
 def sylvester_resultant_homog(A, B):
@@ -330,9 +346,10 @@ def R_pseudo_divide(P: RElem, Q: RElem):
     """
     dQ = Q.deg_R()
     assert dQ >= 0
+    assert P.deg_R() > dQ, "R_pseudo_divide requires deg_R(P) > deg_R(Q)"
     Phi_Q = Q.phi_univariate()
     gamma_Q = poly_content(Phi_Q)
-    Phi_Q_prim = [c // gamma_Q for c in Phi_Q]
+    assert gamma_Q > 0
 
     C = 1
     A_alg = RElem()
@@ -366,12 +383,9 @@ def R_pseudo_divide(P: RElem, Q: RElem):
         # Handle powers of x,y via homog_gcd_Z:
         # Since deg(Qt_tilde)==0, G is +/- Phi_Q_prim!
         # Verify:
-        sign = 1 if (Phi_Q[0] if Phi_Q[0] != 0 else next(c for c in Phi_Q if c != 0)) * \
-                    (G[0] if G[0] != 0 else next(c for c in G if c != 0)) > 0 else -1
-        # Wait: Qt_tilde[0] * G == Phi_Q exactly!
+        # Since G is primitive, content(Phi_Q) = |Qt_tilde[0]| exactly.
         c_step = abs(Qt_tilde[0])
-        # Check exactness: c_step divides gamma_Q
-        assert gamma_Q % c_step == 0
+        assert c_step == gamma_Q
         sgn = 1 if Qt_tilde[0] > 0 else -1
         psi = [sgn * c for c in Pt_tilde]
         S_step = lift_homog_to_R(psi)
