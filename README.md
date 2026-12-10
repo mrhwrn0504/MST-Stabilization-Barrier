@@ -1,8 +1,8 @@
 <div align="center">
 
-# Quadratic Floor Complexity
+# Quadratic Integer Factorization Complexity
 
-### *Stabilization Barriers, Nested-Floor Lower Bounds, and a Zero-Dependency Lean 4 Formalization*
+### *On the 35-Year MST (1991) $\Omega(\sqrt{\log n})$ vs. $O(\sqrt{n})$ Gap in Floor-Augmented Arithmetic & Lean 4 Formalization*
 
 [![CI](https://github.com/mrhwrn0504/quadratic-floor-complexity/actions/workflows/ci.yml/badge.svg)](https://github.com/mrhwrn0504/quadratic-floor-complexity/actions/workflows/ci.yml)
 [![Lean 4.36.0](https://img.shields.io/badge/Lean-4.36.0-blue.svg)](https://leanprover-community.github.io/)
