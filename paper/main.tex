@@ -432,8 +432,22 @@ forms coprime, which is equivalent to nonvanishing of their resultant.
 \end{lemma}
 
 \begin{lemma}[Exact leading-coefficient denominator identity]\label{lem:caseA-denominator}
+Let
+\[
+M_1=\begin{pmatrix}h_1&g_1\\a_1&b_1\end{pmatrix},\qquad
+M_2=\begin{pmatrix}u_1&u_2\\v_1&v_2\end{pmatrix}
+\]
+be positive matrices in $\mathrm{SL}_2(\mathbb Z)$, and set
+\[
+X_1=h_1+g_1,\quad Y_1=a_1+b_1,\quad
+U_2=u_1+v_1,\quad V_2=u_2+v_2.
+\]
+For $M(K)=M_1S_1(K)M_2$ with
+$S_1(K)=\begin{pmatrix}2K&2K-1\\2K+1&2K\end{pmatrix}$,
+write $M(K)=\begin{pmatrix}h(K)&g(K)\\a(K)&b(K)\end{pmatrix}$ and
+$N(K)=g(K)h(K)$, $E(K)=h(K)b(K)$, $R(K)=a(K)b(K)$.
 Let $P,Q\in\Rring$ have $\deg_R(P)=d_P>\deg_R(Q)=d_Q$, and put
-$\delta=d_P-d_Q$. For the sandwich family of Definition~\ref{def:sandwich}, write
+$\delta=d_P-d_Q$. Write
 $P_K=P(N(K),E(K),R(K))$ and $Q_K=Q(N(K),E(K),R(K))$.
 Assume $\Phi_P(X_1,Y_1)\Phi_Q(X_1,Y_1)\ne0$, and let
 \[
