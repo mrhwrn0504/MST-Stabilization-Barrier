@@ -269,7 +269,25 @@ a(K)&=2Y_1U_2K+b_1u_1-a_1v_1,\\
 b(K)&=2Y_1V_2K+b_1u_2-a_1v_2.
 \end{aligned}
 \]
-Since all matrix entries are positive, for $K\ge1$ each of these entries is bounded below by its leading coefficient times $K$ and above by three times that quantity. Consequently
+The constant terms satisfy
+\[
+\begin{aligned}
+|g_1u_1-h_1v_1|&\le(g_1+h_1)(u_1+v_1)=X_1U_2,\\
+|g_1u_2-h_1v_2|&\le X_1V_2,\\
+|b_1u_1-a_1v_1|&\le Y_1U_2,\\
+|b_1u_2-a_1v_2|&\le Y_1V_2.
+\end{aligned}
+\]
+Thus, for $K\ge1$, the four entries obey
+\[
+\begin{aligned}
+X_1U_2K&\le h(K)\le3X_1U_2K,\\
+X_1V_2K&\le g(K)\le3X_1V_2K,\\
+Y_1U_2K&\le a(K)\le3Y_1U_2K,\\
+Y_1V_2K&\le b(K)\le3Y_1V_2K.
+\end{aligned}
+\]
+In particular, these bounds remain valid even when one or more constant terms are negative. Consequently
 \[
 \begin{aligned}
 X_1^2U_2V_2K^2&\le N(K)\le9X_1^2U_2V_2K^2,\\
