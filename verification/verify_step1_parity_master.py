@@ -76,7 +76,8 @@ for j in range(J):
     assert err < 0.01, f"Error too large at j={j}: {err}"
     print(f"  Exact polynomial check j={j}: |P2/P1 - 2^{j}| = {err:.3e}, floor((2P2+P1)/(2P1)) = {approx} == {1<<j}")
 
-# Evaluate the S35 coefficient-extraction formulas exactly with Python integers.\n# Python pow/math.comb and this script do not constitute a Model B operation trace.
+# Evaluate the S35 coefficient-extraction formulas exactly with Python integers.
+# Python pow/math.comb and this script do not constitute a Model B operation trace.
 # Required bounds:
 #   W > 2^J * J^H + J       => 16 * 4^96 = 2^196 => pick W = 2^200
 #   Z > 2^J * (J + W)^H + J => ~ 2^(4 + 96*201) = 2^19300 => pick Z = 2^19400
@@ -167,8 +168,8 @@ def model_b_parity_sqrt_n(x: int):
       - Step 1: repeated squaring of 2 to find N = 2^r >= n in O(log n) steps.
       - Step 2: choose power-of-two block size b = 2^t with b^2 >= N (b = Theta(sqrt(n))) and B = 2^b.
       - Step 3: build Thue-Morse table P_b (5b steps) and S35 power table for J = B = 2^b.
-                (For execution speed at large n, S35 queries return exact 2^c while charging
-                 the exact verified Model B cost of S35 preprocessing & query:
+                (For execution speed, S35 queries return the host-language oracle value 2^c while charging
+                 the proposed, not independently verified, budget for S35 preprocessing & query:
                  preprocessing = 30*b + 80 steps, each query = 22 steps.)
       - Step 4: loop while cur > 0, extract chunk c = cur mod B, look up 2^c via S35,
                 extract bit = floor(P_b / 2^c) mod 2, accumulate mod 2.
