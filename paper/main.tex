@@ -223,34 +223,41 @@ $2^m\le X_1,Y_1,U_2,V_2\le36\,2^m$.
 \begin{proof}
 Write $q_j=\omega_{j+s}\in\{1,2\}$ and
 $A(q)=\begin{pmatrix}q&1\\1&0\end{pmatrix}$. Let
-$C_t=A(q_0)\cdots A(q_{t-1})$, and let $S_t$ be the sum of its four entries. For $t\ge1$, write its row sums as $X_t,Y_t$ and its column sums as $U_t,V_t$. At $t=1$, both pairs satisfy
+$C_t=A(q_0)\cdots A(q_{t-1})
+=\begin{pmatrix}h_t&g_t\\a_t&b_t\end{pmatrix}$, and let $S_t$ be the sum of its four entries. For $t\ge1$, write its row sums as $X_t,Y_t$ and its column sums as $U_t,V_t$.
+
+Since
 \[
-X_t\ge Y_t,\quad X_t\le3Y_t,\qquad
-U_t\ge V_t,\quad U_t\le3V_t.
+C_{t+1}=C_tA(q_t),\qquad
+(h',g',a',b')=(q_th+g,\ h,\ q_ta+b,\ a),
 \]
-If $C_{t+1}=C_tA(q_t)$, then
-\[
-\binom{\text{row}_1(C_{t+1})}{\text{row}_2(C_{t+1})}
-=
-\binom{q_t\text{row}_1(C_t)+\text{row}_2(C_t)}
-      {\text{row}_1(C_t)}
-\]
-and
+the column sums obey
 \[
 U_{t+1}=q_tU_t+V_t,\qquad V_{t+1}=U_t.
 \]
-Since $1\le q_t\le2$, the four displayed comparison inequalities are preserved. In particular $U_t\ge V_t$, so $U_t\ge S_t/2$, and
+At $t=1$, $U_1=q_0+1$ and $V_1=1$, so $U_1\ge V_1$ and $U_1\le3V_1$. The recurrence and $1\le q_t\le2$ preserve both inequalities: $U_{t+1}\ge V_{t+1}$ and
+$U_{t+1}\le3U_t=3V_{t+1}$.
+
+For the row sums, at $t=2$ we have
+\[
+(h_2,g_2,a_2,b_2)=(q_0q_1+1,\ q_0,\ q_1,\ 1).
+\]
+Thus $h_2\ge a_2$, $g_2\ge b_2$, $h_2\le3a_2$, and $g_2\le3b_2$. These four entrywise inequalities are preserved by the displayed entry recurrence: the new first-column inequalities follow by adding $q_t$ times the old first-column entries to the old second-column entries, and the new second-column inequalities are exactly the old first-column inequalities. Consequently, for every $t\ge2$,
+\[
+X_t\ge Y_t,\qquad X_t\le3Y_t.
+\]
+
+Because $S_t=U_t+V_t$ and $U_t\ge V_t$, we have $U_t\ge S_t/2$. Also $U_t\le S_t$. Therefore
 \[
 S_{t+1}=S_t+q_tU_t,\qquad
 \frac32S_t\le S_{t+1}\le3S_t.
 \]
-Thus $S_{2r}\to\infty$. Choose the least $r\ge1$ with $S_{2r}\ge4\cdot2^m$. By minimality and the two-step upper growth bound,
+In particular $S_{2r}\to\infty$. Choose the least $r\ge1$ with $S_{2r}\ge4\cdot2^m$. By minimality and the two-step upper growth bound,
 \[
 4\cdot2^m\le S_{2r}<9\cdot4\cdot2^m=36\cdot2^m.
 \]
-The lower growth bound $S_{t+1}\ge(3/2)S_t$ also shows that the selected prefix length is $t=O(m)$.
-The row-sum comparisons $X_{2r}\ge Y_{2r}$ and $X_{2r}\le3Y_{2r}$ imply
-$Y_{2r}\ge S_{2r}/4\ge2^m$; hence $X_{2r}\ge2^m$. Both row sums are at most $S_{2r}<36\cdot2^m$. This proves the assertion for every shift. Since $M_2=(C_{t_2}^{(1000)})^{\mathsf T}$, its column sums $U_2,V_2$ are exactly the row sums of $C_{t_2}^{(1000)}$.
+The lower growth bound also gives $t=O(m)$ for the selected prefix. Finally, $X_{2r}\le3Y_{2r}$ implies
+$Y_{2r}\ge S_{2r}/4\ge2^m$, and $X_{2r}\ge Y_{2r}$. Both row sums are at most $S_{2r}<36\cdot2^m$. This proves the assertion for every shift. Since $M_2=(C_{t_2}^{(1000)})^{\mathsf T}$, its column sums $U_2,V_2$ are exactly the row sums of $C_{t_2}^{(1000)}$.
 \end{proof}
 
 
