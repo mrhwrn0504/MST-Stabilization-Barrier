@@ -668,14 +668,14 @@ $P_a(Z,W)\equiv P_a(j,W)\pmod{Z-j}$ and
 $P_a(j,W)\equiv P_a(j,J-j)\pmod{W-(J-j)}$
 therefore become exact remainder identities, proving the first displayed formula.
 
-Finally, all exponents $L,H,4H,J-1$ have $O(\log J)$ binary digits. Repeated-squaring exponentiation constructs $W,Z,X$, $X^L$, $X^{LJ}$, $(ZX+W)^H$, and the two geometric sums using $O(\log J)$ arithmetic steps; each geometric sum is obtained by one legal exact division because $T^J-a^J$ is divisible by $T-a$. Each remainder is computed as $u-d\lfloor u/d\rfloor$ in three $\MB$ steps, and the two remainders for each $a$ plus the final rounding use a constant number of steps. All divisors are positive by the bounds above. This proves both complexity claims.
+Finally, all exponents $L,H,4H,J-1$ have $O(\log J)$ binary digits. Repeated-squaring exponentiation constructs $W,Z,X$, $X^L$, $X^{LJ}$, $(ZX+W)^H$, and the two geometric sums using $O(\log J)$ arithmetic steps. One exact division forms $D=X^{L(J-1)}=X^{LJ}/X^L$, and each geometric sum is obtained by one legal exact division because $T^J-a^J$ is divisible by $T-a$. Each remainder is computed as $u-d\lfloor u/d\rfloor$ in three $\MB$ steps, and the two remainders for each $a$ plus the final rounding use a constant number of steps. All divisors are positive by the bounds above. This proves both complexity claims.
 \end{proof}
 \end{lemma}
 
 \begin{theorem}[Unconditional $O(\sqrt{n})$ Model~B Upper Bound and Exact Carry Cancellation]\label{thm:parity-ub}
 \leavevmode
 \begin{enumerate}
-\item For every integer $x\ge0$, $\MB$ computes $\mathrm{PARITY}_n(x)=s_2(x)\bmod2$ in $O(\sqrt{n+1})$ steps, where $n$ is the binary length of $x$ and is not supplied to the algorithm. For $x\in\{0,1\}$ the output is immediate. For $x>0$, repeated squaring finds a power of two $N$ with $n\le N<2n$ and $2^{N/2}\le x<2^N$. Choose the least power of two $b\ge2$ with $b^2\ge N$ and put $B=2^b$. Build the $2^b$-bit Thue--Morse integer
+\item For every integer $x\ge0$, $\MB$ computes $\mathrm{PARITY}_n(x)=s_2(x)\bmod2$ in $O(\sqrt{n+1})$ steps, where $n$ is the binary length of $x$ and is not supplied to the algorithm. For $x\in\{0,1\}$ the output is immediate. For $x>0$, repeated squaring finds a power of two $N$ with $n\le N<2n$ and $2^{N/2}\le x<2^N$. Choose the least power of two $b\ge2$ with $b^2\ge N$ and put $B=2^b$. Build the Thue--Morse lookup integer with $2^b$ indexed bit positions
 \[
 P_b=\sum_{j=0}^{2^b-1}(s_2(j)\bmod2)\,2^j
 \]
