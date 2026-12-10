@@ -94,7 +94,7 @@ Because $P_{0,\mathrm{top}}(x^2,y^2)$ is supported solely on even-exponent monom
 \end{definition}
 
 % ==============================================================================
-\section{Unconditional $2^{\Omega(T^2)}$ Stabilization Barrier and Square-Root Filter}\label{sec:barrier}
+\section{A $2^{\Omega(T^2)}$ Stabilization-Gadget Obstruction and Square-Root Filter}\label{sec:barrier}
 % ==============================================================================
 
 We analyze one explicit congruence-stabilization gadget related to~\cite{MST91gcd,MST91floor,vdDM09} and prove a modulus obstruction on progressions where that gadget's outputs stabilize. We also prove square-root filters for the two specific one-parameter matrix families $S_1(K)$ and $S_2(K)$. These results do not establish a universal barrier for every stabilization method or every one-parameter family.
@@ -356,21 +356,21 @@ Thus a single global division by $2$ introduces a carry into the preceding lane 
 \begin{theorem}[Adaptive Consecutive-Remainder and $p$-Adic Stripping Invariants; Lean~\texttt{S227\_BarrierInvariants.lean}]\label{thm:upper}
 For any reducible quadratic $f(X)=aX^2+bX+c$ ($c\neq 0$, cross-terms $m,k=(b\pm\sqrt{\Delta})/2$) with rank-$1$ matrix $M=h\binom{l}{r}(u,v)$, let $(H,J,B)=(2G_0 L^2, 2G_0 R^2, G_0 LR)$ ($G_0=h^2|uv|$, $L=\max(|l|,|r|)$, $R=\min(|l|,|r|)$) and define the hidden-multiple Euclidean chain $T_{-1}=2B$, $T_0=H-2\lfloor\sqrt{\lfloor H/J\rfloor}\rfloor B$, $T_{i+1}=T_{i-1}-\lfloor T_{i-1}/T_i\rfloor T_i = 2G_0 L R_{i+1}$.
 \begin{enumerate}
-\item \emph{(Exact consecutive invariant.)} For all $i\ge 0$ with $T_i>0$, $\gcd(R_i,R_{i-1})=1$ yields $G_* := \gcd(T_i,T_{i-1}) = 2G_0 L$ identically, recovering $L=H/G_*$ and $G_0=G_*/(2L)$ with exact divisions and no parity branching. Budget-doubling interleaving achieves
-\[
-O\!\left(1 + \sqrt{\log(n+2)} + \min\Bigl\{\min_{j\ge 0}\bigl(j+\sqrt{\log(1+R_j)}\bigr),\;\min_{j\ge 0}\bigl(j+\sqrt{\log(1+R'_j)}\bigr)\Bigr\}\right)
-\]
-$\MB$ steps (worst-case $O(\sqrt{n})$).
+\item \emph{(Exact consecutive invariant.)} For all $i\ge 0$ with $T_i>0$, $\gcd(R_i,R_{i-1})=1$ yields $G_* := \gcd(T_i,T_{i-1}) = 2G_0 L$ identically, recovering $L=H/G_*$ and $G_0=G_*/(2L)$ with exact divisions and no parity branching. The gcd identity gives an exact common-factor recovery whenever the consecutive normalized remainders are coprime.
 \item \emph{($p$-adic valuation stripping.)} For any fixed finite prime set $\mathcal{P}$, repeated-squaring binary search computes $v_p(R_i)=\max(0,v_p(T_i)-v_p(T_{i-1}))$ in $O_{\mathcal{P}}(\log n)$ $\MB$ steps, reducing the normalized GCD input to the $\mathcal{P}$-free core $R_i^{(\mathcal{P}\text{-free})}$ and solving smooth-remainder families with $\Theta(n)$-long Euclidean chains in $O_{\mathcal{P}}(\log n)$ steps.
 \end{enumerate}
 \end{theorem}
 
 \begin{proof}
-\emph{(1)} Since $T_i = 2G_0 L R_i$ and $T_{i-1} = 2G_0 L R_{i-1}$ with $\gcd(R_i,R_{i-1})=1$, we have $\gcd(T_i,T_{i-1}) = 2G_0 L$ identically (Lean~\texttt{s227\_consecutive\_gcd}); thus $H/G_* = 2G_0 L^2 / (2G_0 L) = L$ and $G_*/(2L) = G_0$ are exact divisions without parity casework (fixing the $\gcd(R_2,R)>1$ counterexample of earlier single-step invariants, Lean~\texttt{s225\_line1009\_counterexample}). Interleaving budget-doubling phases $j=1,2,4,\dots$ running batched Farey GCD on $(T_j, T_{j-1})$ (and symmetrically on the dual chain $(T'_j, T'_{j-1})$) halts at the optimal balance $j \approx \sqrt{\log(1+R_j)}$.
+\emph{(1)} Since $T_i = 2G_0 L R_i$ and $T_{i-1} = 2G_0 L R_{i-1}$ with $\gcd(R_i,R_{i-1})=1$, we have $\gcd(T_i,T_{i-1}) = 2G_0 L$ identically (Lean~\texttt{s227\_consecutive\_gcd}); thus $H/G_* = 2G_0 L^2 / (2G_0 L) = L$ and $G_*/(2L) = G_0$ are exact divisions without parity casework (fixing the $\gcd(R_2,R)>1$ counterexample of earlier single-step invariants, Lean~\texttt{s225\_line1009\_counterexample}). 
 
 \emph{(2)} For each $p\in\mathcal{P}$, repeated squaring forms $p^{2^k}$ up to $T_i$ in $O(\log n)$ steps, and binary search over $2^k$ determines $v_p(T_i)$ and $v_p(T_{i-1})$ via exact divisibility tests in $O(\log n)$ steps. Dividing $T_i/T_{i-1}$'s core by $\prod_{p\in\mathcal{P}} p^{v_p(R_i)}$ leaves $R_i^{(\mathcal{P}\text{-free})} = O(1)$ on smooth-remainder families.
 
 \end{proof}
+
+\begin{remark}[Adaptive budget-doubling strategy is not yet proved]
+The repository explores interleaving batched Farey-GCD calls at budgets $j=1,2,4,\ldots$ on the primal and dual remainder chains. The proposed cost expression involving $\min_j\{j+\sqrt{\log(1+R_j)}\}$ is not derived by the exact gcd identity above and is not formalized in Lean. Until a complete worst-case stopping-time and cost proof is supplied, this adaptive complexity bound should be treated as a proposed algorithmic analysis rather than a theorem.
+\end{remark}
 
 \begin{remark}[Continued-fraction hard-core claims remain exploratory]
 The repository includes experiments with lacunary bounded-quotient words and the Thue--Morse continued fraction. The bounded-partial-quotient and non-periodicity properties of the Thue--Morse word do not, by themselves, prove that all nine listed algorithmic shortcuts are defeated, nor do they imply an $\Omega(\sqrt n)$ lower bound on every computation-tree branch. Those stronger claims are withdrawn pending a separate proof.
