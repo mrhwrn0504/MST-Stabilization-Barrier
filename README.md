@@ -20,7 +20,7 @@
 
 **Why did 35 years of lower bounds stall at $\Omega(\sqrt{\log n})$, and how do we move past it?**
 
-This repository accompanies the paper ***Stabilization Barriers, Nested Floor Lower Bounds, and the Arithmetic Complexity of Quadratic Integer Factorization and Parity*** by **Quanzhi Wang** (`mrhwrn120504@gmail.com`). It delivers four interlocking contributions:
+This repository accompanies the paper ***The MST (1991) Stabilization Barrier, Nested Floor Lower Bounds, and Quadratic Integer Factorization Complexity*** by **Quanzhi Wang** (`mrhwrn120504@gmail.com`). It delivers four interlocking contributions:
 
 1. **Proof-Theoretic Diagnosis (`S234` — Lean 4 Verified):** We prove unconditionally that *every* congruence-stabilization proof since MST (1991) hits a hard $2^{\Omega(T^2)}$ modulus wall (via a $p$-adic Newton polygon window lemma and Pólya's theorem), explaining why classical methods are permanently capped at $\Omega(\sqrt{\log n})$—and showing that every fixed $1$-parameter unimodular family $S(K)$ collapses to $O(\sqrt{\log n})$ via generalized Fermat (`B-02` filter).
 2. **Breaking $\Omega(\sqrt{\log n})$ Without Stabilization (`S226, S230–S232`):** Constructing a two-sided **Thue–Morse sandwich hard core** that evades $9$ known algorithmic shortcuts, we introduce an $\mathcal{R}$-pseudo-division calculus and $3$D Heisenberg nilmanifold decoupling to prove **$\Omega(\log n)$** lower bounds for parallel, $2$-layer adaptive bilinear, affine-denominator, and unbounded-depth Euclidean nested floors.
@@ -131,7 +131,7 @@ If you find this paper, Lean 4 formalization, or verification suite useful, plea
 ```bibtex
 @misc{wang2026stabilization,
   author = {Wang, Quanzhi},
-  title  = {Stabilization Barriers, Nested Floor Lower Bounds, and the Arithmetic Complexity of Quadratic Integer Factorization and Parity},
+  title  = {The MST (1991) Stabilization Barrier, Nested Floor Lower Bounds, and Quadratic Integer Factorization Complexity},
   year   = {2026},
   url    = {https://github.com/mrhwrn0504/quadratic-floor-complexity}
 }
