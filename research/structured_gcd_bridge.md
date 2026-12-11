@@ -78,70 +78,56 @@ The same recurrence preserves gcd:
 \]
 Thus a base generator pair satisfying \(v\mid u(u-1)\) yields a top pair \((a,b)\) satisfying \(b\mid a(a-1)\), while preserving the gcd. This is exactly the condition needed for the IDEM embedding above.
 
-## 3. Many-point branch-occupancy construction
+## 3. Two witnesses inside the actual GCD base set
 
-The base set in the two-variable GCD path lemma is more restrictive than merely requiring a large ratio. Its conditions are
+The base set in the two-variable GCD path lemma is
 \[
 u>v^{\alpha_1},\qquad v>\alpha_2,\qquad
 u\equiv v\equiv1\pmod{\alpha_3}.
 \]
-The construction below respects all three conditions.
+A direct two-witness construction is enough once the factorization output is postprocessed to the Boolean question \(\gcd(a,b)=1\); the more elaborate many-divisor root-count construction is unnecessary.
 
-Let \(p=1+\alpha_3\), and let \(e=\varphi(\alpha_3)\), with \(e=1\) when \(\alpha_3=1\). Choose distinct primes \(r_1,\ldots,r_k\) larger than \(\max\{\alpha_2,p,\alpha_3\}\), and put
+Let \(q=1+\alpha_3\), choose the least \(e\ge1\) with \(q^e>\alpha_2\), and set \(b=q^e\). Then \(b>\alpha_2\) and \(b\equiv1\pmod{\alpha_3}\). Define
 \[
-q_i=r_i^e,\qquad Q=\prod_{i=1}^k q_i.
+a_{\rm cop}=1+\alpha_3 b^{\alpha_1},
+\qquad
+a_{\rm non}=b^{\alpha_1+1}.
 \]
-Euler's theorem gives \(q_i\equiv1\pmod{\alpha_3}\). The \(q_i\) are pairwise coprime and coprime to \(p\). By CRT choose \(U\) such that
+Both satisfy
 \[
-U\equiv0\pmod p,\qquad
-U\equiv1\pmod{\alpha_3Q},
-\qquad U>(pQ)^{\alpha_1}.
+a>b^{\alpha_1},\qquad
+a\equiv b\equiv1\pmod{\alpha_3}.
 \]
-For every nonempty subset product \(d\mid Q\), we have
+For the first,
 \[
-d\equiv pd\equiv U\equiv1\pmod{\alpha_3},
-\qquad d>\alpha_2,\quad pd>\alpha_2,
+a_{\rm cop}\equiv1\pmod b,\qquad
+\gcd(a_{\rm cop},b)=1.
 \]
-and
+For the second, \(b\mid a_{\rm non}\), so
 \[
-U>(pQ)^{\alpha_1}\ge (pd)^{\alpha_1}\ge d^{\alpha_1}.
+\gcd(a_{\rm non},b)=b>1.
 \]
-Thus both pairs \((U,d)\) and \((U,pd)\) lie in the actual base set \(S(0,\alpha_1,\alpha_2,\alpha_3)\).
+In both cases \(b\mid a(a-1)\), so both are valid inputs to the exact IDEM embedding in Section 1.
 
-Moreover, \(d\mid U-1\), \(p\mid U\), and \(\gcd(p,d)=1\). Hence both pairs satisfy the divisibility condition \(v\mid U(U-1)\), but
-\[
-\gcd(U,d)=1,\qquad \gcd(U,pd)=p.
-\]
-Because the \(q_i\) are pairwise coprime, there are \(2^k-1\) distinct pairs of each type.
+The generator recurrence preserves both the divisibility condition and the gcd. Therefore the two base witnesses generate two valid IDEM inputs that lie in the same path subset supplied by the two-variable GCD path lemma, but have different coprimality answers. Append to the factorization tree the constant-size computation of \(H^2\) and the comparison \(H^2=1\). The path lemma's common-path property then forces the two inputs to receive the same Boolean answer, a contradiction.
 
-Now apply the two-variable path lemma to the composed tree consisting of the factorization algorithm and the constant-size (H^2) postprocessing. Suppose its fixed path gives a rational expression \(F(u,v)=P(u,v)/Q_0(u,v)\) for the postprocessed output \(H^2\), with numerator and denominator degree at most \(D\), and with \(Q_0\ne0\) on the selected generator set. Choose \(k\) so that \(2^k-1>D\). Fixing \(u=U\), the polynomial
+The witness size is controlled. Since \(e\) is minimal,
 \[
-P(U,v)-Q_0(U,v)
+b=q^e\le q\alpha_2.
 \]
-has more than \(D\) distinct roots \(v=d\), so it vanishes identically. It follows that \(F(U,pd)=1\) whenever the denominator is nonzero, contradicting the required value \(p^2\).
+Consequently
+\[
+\log a_{\rm cop},\ \log a_{\rm non}
+=O\!\left(\alpha_1(\log\alpha_2+\log\alpha_3)+\log\alpha_3\right).
+\]
+Under the path lemma's bounds \(\alpha_i\le2^{2^{O(h)}}\), this is \(2^{2^{O(h)}}\) bits. For \(h<c\log\log n\) with sufficiently small \(c\), the witnesses fit the generator-size allowance in the original GCD lower-bound proof. Thus this route can transfer its \(\Omega(\log\log n)\) obstruction to the IDEM subfamily.
 
-This is a many-point version of the GCD witness argument. It can eliminate a separate final branch-occupancy step once the relevant path lemma has supplied a common rational expression in generator coordinates.
-
-For size, let \(M=\max\{2,\alpha_1,\alpha_2,\alpha_3\}\). Bertrand's postulate lets us choose the \(r_i\) with \(\log r_i=O(\log M+i)\), so
-\[
-\log Q=O\!\left(\alpha_3 k(\log M+k)\right).
-\]
-Choosing the least CRT representative above \((pQ)^{\alpha_1}\) gives
-\[
-\log U=O\!\left(\alpha_1\alpha_3 k(\log M+k)+\log M\right)
-=O\!\left(M^2 k(\log M+k)\right).
-\]
-If the path lemma gives \(D,M\le2^{2^{4h}}\), then \(k=O(2^{4h})\) and
-\[
-\log U\le 2^{\,2\cdot2^{4h}+O(h)}.
-\]
-For \(h<c\log\log n\) with sufficiently small absolute \(c\), this is \(n^{o(1)}\), so the many-point generator set still fits within the original theorem's generator-size allowance. This repairs the size issue without changing the limiting depth scale.
 
 ## 4. What this does and does not establish
 
 The exact IDEM embedding and the divisibility-preservation identity are independent algebraic facts. The many-point root-count argument is a candidate strengthening of the final witness step in the two-variable GCD path method.
 
-It does **not** currently improve the repository's \(\Omega(\sqrt{\log n})\) lower bound. The known two-variable path construction controls the size of the top inputs by repeatedly lifting generators with powers \(\delta_i\). The growth of those lift exponents, rather than the final two-witness occupancy argument, remains the limiting quantitative step. The many-point argument replaces the last occupancy lemma but does not by itself reduce the cumulative lift growth.
+It does **not** currently improve the repository's \(\Omega(\sqrt{\log n})\) lower bound. The known two-variable path construction controls the size of the top inputs by repeatedly lifting generators with powers \(\delta_i\). The growth of those lift exponents, rather than the final two-witness occupancy argument, remains the limiting quantitative step. The two-witness construction handles occupancy directly, but does not reduce the cumulative lift growth.
 
 The separate Just--Meyer auf der Heide--Wigderson geometry-of-numbers route should not be treated as a ready-made solution: their 1989 paper's lower-bound result is for the restricted constant-division model \(\{+,-,\mathrm{DIV}_c\}\), not the full multiplication plus variable-division model used here. It remains a possible source of ideas, not a theorem that can be directly imported.
 
@@ -150,7 +136,7 @@ https://bitsavers.trailing-edge.com/pdf/mit/lcs/tr/MIT-LCS-TR-0481.pdf
 
 ## 5. Next decisive experiment
 
-Try to strengthen the generator-lift induction under the additional invariant
+The next useful experiment is to strengthen the generator-lift induction under the additional invariant
 \[
 u_{i+1}\mid u_i(u_i-1).
 \]
