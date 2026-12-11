@@ -1199,6 +1199,22 @@ def test_fixed_shift_tm_sandwich_is_logarithmically_recoverable():
         assert got_C2 == C2
 
 
+def test_mul_free_height_modulus_and_cell_count_recurrence():
+    # Worst-case constant-divisor refinement: M' = 2 M^2 and L' = L M.
+    # Verify the closed bounds used in the multiplication-free parity proof.
+    for depth in range(13):
+        M = 1
+        L = 1
+        for _ in range(depth):
+            L *= M
+            M = 2 * M * M
+        assert M <= 2 ** (2**depth)
+        assert L <= 2 ** (2**depth)
+        cells = 3**depth * L * (depth + 1) * M**3
+        assert cells <= 2 ** (5 * 2**depth)
+
+
+
 def test_padic_newton_remainder_and_translated_polya_coefficients():
     def vp_int(n, p):
         assert n != 0
@@ -1435,6 +1451,7 @@ if __name__ == "__main__":
     test_one_call_pseudodivision_height_bound()
     test_prime_separated_uniform_caseA_family()
     test_nested_floor_stabilized_height_blowup()
+    test_mul_free_height_modulus_and_cell_count_recurrence()
     test_padic_newton_remainder_and_translated_polya_coefficients()
     test_mul_free_variable_divisor_tail_and_exact_exception_bounds()
     test_exact_division_progression_stabilization_examples()
