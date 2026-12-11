@@ -38,7 +38,7 @@
 \begin{document}
 \maketitle
 \begin{abstract}
-We study the worst-case deterministic arithmetic step complexity $T_B(n)$ of complete integer linear factorization of quadratic polynomials $aX^2+bX+c$ ($|a|,|b|,|c|<2^n$, $n$ unknown) and bit-parity $\mathrm{PARITY}_n(x)$ in the unit-cost integer computation-tree model $\MB$ over $\{+,-,\times,<,=,>,\lfloor u/v\rfloor,\mathrm{div}_{\mathrm{exact}}\}$ with free constants $\{0,1\}$. The unrestricted quadratic-factorization complexity remains open within $\Omega(\sqrt{\log n}) \le T_B(n) \le O(\sqrt{n})$. We establish: (1) an explicit $2^{\Omega(T^2)}$ modulus obstruction for one congruence-stabilization gadget, paired with square-root filters for two fixed matrix families; (2) an algebraic $\Rring$-pseudo-division procedure, a uniform prime-separated Case-A denominator construction for bounded-degree/bounded-height forms, and qualitative arithmetic-progression stabilization for finite nested floors. We also give an explicit depth-$O(T)$ nested-floor gadget whose stabilized constant has bitlength $2^{\Omega(T^2)}$, showing that a generic $\log H_{\rm stab}\le2^{O(T)}$ bound is false for arbitrary nested floors. Both actual input ratios $N/E=g/b$ and $E/R=h/a$ in the prime-separated family are proved to inherit the long continued-fraction quotient prefix, so both elementary gcd routes are long; a non-Euclidean shortcut has not been ruled out. The proposed restricted $\Omega(\log n)$ bounds remain conjectural: Case-B-specific repeated-specialization bounds, quantitative branch occupancy, and shortcut resistance remain open; (3) twin identities, a Pell--6 example, parameterized algorithms, a proved $O(\sqrt n)$ parity upper bound via a uniform S35 power-lookup lemma, and restricted parity lower-bound investigations; and (4) eight Lean~4.36.0 modules that compile without \texttt{sorry}, with selected declarations axiom-audited by CI. The Lean development does not formalize the new analytic lemmas.
+We study the worst-case deterministic arithmetic step complexity $T_B(n)$ of complete integer linear factorization of quadratic polynomials $aX^2+bX+c$ ($|a|,|b|,|c|<2^n$, $n$ unknown) and bit-parity $\mathrm{PARITY}_n(x)$ in the unit-cost integer computation-tree model $\MB$ over $\{+,-,\times,<,=,>,\lfloor u/v\rfloor,\mathrm{div}_{\mathrm{exact}}\}$ with free constants $\{0,1\}$. The unrestricted quadratic-factorization complexity remains open within $\Omega(\sqrt{\log n}) \le T_B(n) \le O(\sqrt{n})$. We establish: (1) an explicit $2^{\Omega(T^2)}$ modulus obstruction for one congruence-stabilization gadget, paired with square-root filters for two fixed matrix families; (2) an algebraic $\Rring$-pseudo-division procedure, a uniform prime-separated Case-A denominator construction for bounded-degree/bounded-height forms, and qualitative arithmetic-progression stabilization for finite nested floors. We also give an explicit depth-$O(T)$ nested-floor gadget whose stabilized constant has bitlength $2^{\Omega(T^2)}$, showing that a generic $\log H_{\rm stab}\le2^{O(T)}$ bound is false for arbitrary nested floors. Both actual input ratios $N/E=g/b$ and $E/R=h/a$ in the prime-separated family inherit the long continued-fraction quotient prefix; all four direct gcd extractions from the two rational roots reduce to these ratios. Repeated-quotient blocks can be matrix-powered in logarithmically many steps, so Euclidean length alone is not a lower bound. The proposed restricted $\Omega(\log n)$ bounds remain conjectural: Case-B-specific repeated-specialization bounds, quantitative branch occupancy, and shortcut resistance remain open; (3) twin identities, a Pell--6 example, parameterized algorithms, a proved $O(\sqrt n)$ parity upper bound via a uniform S35 power-lookup lemma, and restricted parity lower-bound investigations; and (4) eight Lean~4.36.0 modules that compile without \texttt{sorry}, with selected declarations axiom-audited by CI. The Lean development does not formalize the new analytic lemmas.
 \end{abstract}
 
 % ==============================================================================
@@ -879,12 +879,61 @@ has exactly the same quotients as the corresponding coprime
 factor pairs.
 \end{proof}
 
+\begin{lemma}[All four primitive gcd extractions inherit the long tail]\label{lem:four-gcd-routes}
+For the matrix family above,
+\[
+\gcd(N,E)=h,\qquad \gcd(N,E-1)=g,\qquad
+\gcd(E,R)=b,\qquad \gcd(E-1,R)=a.
+\]
+Moreover,
+\[
+\frac NE=\frac gb,\quad
+\frac N{E-1}=\frac ha,\quad
+\frac ER=\frac ha,\quad
+\frac{E-1}{R}=\frac gb.
+\]
+Thus all four direct gcd extractions from the two rational roots of
+the native quadratic reduce to one of the two fractions already
+proved to lie in the same long continued-fraction cylinder.
+\end{lemma}
+\begin{proof}
+The determinant identity $hb-ga=1$ gives
+$\gcd(h,a)=\gcd(g,b)=1$. Since $E=hb$ and $E-1=ag$, we obtain
+\[
+\begin{aligned}
+\gcd(N,E)&=\gcd(hg,hb)=h,\\
+\gcd(N,E-1)&=\gcd(hg,ag)=g,\\
+\gcd(E,R)&=\gcd(hb,ab)=b,\\
+\gcd(E-1,R)&=\gcd(ag,ab)=a.
+\end{aligned}
+\]
+The four ratio identities follow by cancelling the same factors.
+\end{proof}
+
 \begin{remark}[What the prime-separated family does and does not rule out]\label{rem:prime-family-shortcut}
-The construction now proves that the \emph{actual} factor pair has a
-long Euclidean quotient prefix; this is stronger than merely proving
-that the hidden slope $X/Y$ has a long continued fraction. It still
-does not prove that every Model-B factorization algorithm must follow
-the Euclidean algorithm. In fact the matrix identities give
+The construction proves that both actual factor ratios have a
+long Euclidean quotient prefix; Lemma~\ref{lem:four-gcd-routes}
+shows that all four direct gcd extractions from the two rational
+roots reduce to these same two ratios. This is stronger than merely
+proving that the hidden slope $X/Y$ has a long continued fraction.
+It still does not prove that every Model-B factorization algorithm
+must follow the Euclidean algorithm. A recognized block of repeated
+quotient $2$ can already be compressed: on a remainder column
+$(r_{j-1},r_j)^{\mathsf T}$, one such step is
+\[
+\begin{pmatrix}r_j\\r_{j+1}\end{pmatrix}
+=
+\begin{pmatrix}0&1\\1&-2\end{pmatrix}
+\begin{pmatrix}r_{j-1}\\r_j\end{pmatrix}.
+\]
+Thus $m$ consecutive steps are one multiplication by the $m$-th
+power of this fixed matrix, computable by repeated squaring using
+$O(\log(m+1))$ arithmetic operations in the unit-cost model. This
+does not finish factorization: the block length must be located and
+the residual pair still has to be handled. It does show that a long
+Euclidean trace is not itself a step lower bound.
+
+The matrix identities also give
 \[
 Vh-Ug=X,\quad Va-Ub=Y,\quad Xb-Yg=V,\quad Xa-Yh=U,
 \]
@@ -893,12 +942,56 @@ and therefore
 (Vh+Ug)^2=X^2+4UVN.
 \]
 If the construction parameters $X,U,V$ were available, a square-root
-calculation would recover $h$ from
-$Vh^2-Xh-UN=0$. They are not input coordinates, and no short method
-to recover them from $(N,E,R)$ is currently known; equally, no proof
-rules such a method out. The family is therefore a stronger test
-instance, not yet a shortcut-resistant lower-bound family.
+calculation would recover $h$ from $Vh^2-Xh-UN=0$. They are not input
+coordinates, and no short method to recover them from $(N,E,R)$ is
+currently known; equally, no proof rules such a method out. The
+family is therefore a stronger test instance, not yet a
+shortcut-resistant lower-bound family.
 \end{remark}
+
+\begin{lemma}[Exact-division stabilization on arithmetic progressions]\label{lem:exact-div-stabilization}
+Let $A,B\in\mathbb Z[t]$ with $B\not\equiv0$, and define
+\[
+\mathcal D=\{t\in\mathbb Z_{\ge0}:B(t)\ne0,\ B(t)\mid A(t)\}.
+\]
+Up to finitely many exceptional values, $\mathcal D$ is a finite
+union of arithmetic progressions. On each such progression, the
+exact quotient $A(t)/B(t)$ is a polynomial with integer
+coefficients in the progression parameter. The same conclusion
+holds for rational-polynomial registers that are integer-valued on
+the current progression, after clearing a common coefficient
+denominator.
+\end{lemma}
+\begin{proof}
+First suppose $\deg B\ge1$. Divide in $\mathbb Q[t]$:
+\[
+A=QB+R,\qquad \deg R<\deg B.
+\]
+For all sufficiently large $t$, $B(t)\ne0$ and
+$|R(t)|<|B(t)|$. If $B(t)\mid A(t)$, then $B(t)\mid R(t)$, hence
+$R(t)=0$. If $R$ is nonzero this occurs for only finitely many
+integers, so $\mathcal D$ is finite up to a finite set. Otherwise
+$A=QB$. Let $\beta$ clear all coefficient denominators of $Q$.
+For each $i\in\{0,\ldots,\beta-1\}$, expansion gives
+\[
+Q(\beta u+i)=Q(i)+Q_i(u),\qquad Q_i\in\mathbb Z[u],
+\quad Q_i(0)=0.
+\]
+Consequently $Q(\beta u+i)$ is integer for every integer $u$
+exactly when $Q(i)$ is an integer. Thus the domain is a union of
+residue classes modulo $\beta$, and on each accepted class the
+quotient is an integer polynomial in $u$.
+
+If $\deg B=0$, write $B=b\in\mathbb Z\setminus\{0\}$. The
+condition $b\mid A(t)$ is periodic modulo $|b|$. For a residue
+$i$ with $b\mid A(i)$, the polynomial
+$A(i+|b|u)/b$ belongs to $\mathbb Z[u]$, proving the claim.
+Finally, if the operands are rational polynomials but take integer
+values on the current progression, multiply both by a common
+positive denominator $L$. This preserves their quotient and
+preserves exact divisibility because $B\mid A$ if and only if
+$LB\mid LA$.
+\end{proof}
 
 \begin{remark}[Qualitative stabilization of nested floors on a one-parameter family]\label{rem:JMW-stabilization}
 For a fixed finite-depth computation tree restricted to a polynomial
@@ -915,13 +1008,19 @@ fixed and its magnitude is eventually smaller than the distance to
 the next integer; if the fractional part is zero, the eventual sign
 determines whether the floor is $s(K)$ or $s(K)-1$. Thus the floor is
 eventually a rational polynomial on that class. If $\deg p<\deg q$,
-the quotient is eventually constant. Iterating this argument through
-the finite tree, and then using eventual sign stability of nonzero
-rational polynomials for branch tests, fixes every branch. This is
+the quotient is eventually constant. At an exact-division node, Lemma~\ref{lem:exact-div-stabilization}
+shows that the valid inputs on a current progression either form
+only a finite set or refine into finitely many progressions on
+which the quotient is again polynomial. Iterating both floor and
+exact-division refinements through the finite tree, and then using
+eventual sign stability of nonzero rational polynomials for branch
+tests, fixes every branch. This is
 the univariate stabilization lemma of Just, Meyer auf der
-Heide, and Wigderson~\cite{JMW89}. It shows that Weyl or nilmanifold
-equidistribution is not intrinsically needed merely to obtain
-qualitative branch stabilization on a one-parameter family.
+Heide, and Wigderson~\cite{JMW89}; the exact-division lemma above
+supplies the additional step needed for the full operation set
+$\MB$. It shows that Weyl or nilmanifold equidistribution is not
+intrinsically needed merely to obtain qualitative branch
+stabilization on a one-parameter family.
 
 This observation does not yet give a useful lower bound: the cumulative
 progression modulus and the stabilization threshold may be very large.
