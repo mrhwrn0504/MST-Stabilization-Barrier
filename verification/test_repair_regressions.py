@@ -115,6 +115,13 @@ def _matmul2(A, B):
     )
 
 
+def _content(coefficients):
+    result = 0
+    for coefficient in coefficients:
+        result = gcd(result, abs(coefficient))
+    return result
+
+
 def _matpow2(A, exponent):
     result = ((1, 0), (0, 1))
     base = A
@@ -720,6 +727,11 @@ def test_exact_division_progression_stabilization_examples():
 
     # Nonconstant divisor with rational quotient (3t+1)/2:
     # exactness holds precisely on the odd progression t=2u+1.
+    A_coeffs, B_coeffs = [1, 4, 3], [2, 2]
+    modulus = _content(B_coeffs) // gcd(
+        _content(A_coeffs), _content(B_coeffs)
+    )
+    assert modulus == 2 <= max(abs(c) for c in B_coeffs)
     for u in range(100):
         t = 2 * u + 1
         numerator = (t + 1) * (3 * t + 1)
@@ -739,7 +751,13 @@ def test_exact_division_progression_stabilization_examples():
             valid.append(t)
     assert valid == [0, 1]
 
-    # Polynomial divisibility gives a polynomial quotient on a tail.
+    # Polynomial divisibility gives a polynomial quotient on a tail;
+    # its content formula gives modulus one.
+    A_coeffs, B_coeffs = [0, -1, 1], [0, 1]
+    modulus = _content(B_coeffs) // gcd(
+        _content(A_coeffs), _content(B_coeffs)
+    )
+    assert modulus == 1
     for t in range(1, 200):
         assert (t * t - t) % t == 0
         assert (t * t - t) // t == t - 1
