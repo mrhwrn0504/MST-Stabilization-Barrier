@@ -1001,36 +1001,7 @@ positive denominator $L$. This preserves their quotient and
 preserves exact divisibility because $B\mid A$ if and only if
 $LB\mid LA$.
 \end{proof}
-\begin{proof}
-First suppose $\deg B\ge1$. Divide in $\mathbb Q[t]$:
-\[
-A=QB+R,\qquad \deg R<\deg B.
-\]
-For all sufficiently large $t$, $B(t)\ne0$ and
-$|R(t)|<|B(t)|$. If $B(t)\mid A(t)$, then $B(t)\mid R(t)$, hence
-$R(t)=0$. If $R$ is nonzero this occurs for only finitely many
-integers, so $\mathcal D$ is finite up to a finite set. Otherwise
-$A=QB$. Let $\beta$ clear all coefficient denominators of $Q$.
-For each $i\in\{0,\ldots,\beta-1\}$, expansion gives
-\[
-Q(\beta u+i)=Q(i)+Q_i(u),\qquad Q_i\in\mathbb Z[u],
-\quad Q_i(0)=0.
-\]
-Consequently $Q(\beta u+i)$ is integer for every integer $u$
-exactly when $Q(i)$ is an integer. Thus the domain is a union of
-residue classes modulo $\beta$, and on each accepted class the
-quotient is an integer polynomial in $u$.
 
-If $\deg B=0$, write $B=b\in\mathbb Z\setminus\{0\}$. The
-condition $b\mid A(t)$ is periodic modulo $|b|$. For a residue
-$i$ with $b\mid A(i)$, the polynomial
-$A(i+|b|u)/b$ belongs to $\mathbb Z[u]$, proving the claim.
-Finally, if the operands are rational polynomials but take integer
-values on the current progression, multiply both by a common
-positive denominator $L$. This preserves their quotient and
-preserves exact divisibility because $B\mid A$ if and only if
-$LB\mid LA$.
-\end{proof}
 
 \begin{remark}[Qualitative stabilization of floors and exact division on a one-parameter family]\label{rem:JMW-stabilization}
 For a fixed finite-depth computation tree restricted to a polynomial
