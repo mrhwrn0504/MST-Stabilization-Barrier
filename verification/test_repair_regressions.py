@@ -1509,13 +1509,6 @@ def test_structured_gcd_idem_embedding_and_many_divisor_occupancy():
     p = next_prime(alpha3 + 1)
     primes = []
     candidate = max(alpha2, p, alpha3) + 1
-    for _ in range(k):
-        candidate = next_prime(candidate)
-        primes.append(candidate + 1)
-        candidate += 1
-    # Re-check the adjusted candidates are distinct primes.
-    primes = []
-    candidate = max(alpha2, p, alpha3) + 1
     while len(primes) < k:
         candidate = next_prime(candidate)
         primes.append(candidate)
