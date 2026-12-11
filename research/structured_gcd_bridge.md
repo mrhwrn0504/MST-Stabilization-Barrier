@@ -59,7 +59,7 @@ The two-variable GCD path construction in the Mansour--Schieber--Tiwari thesis u
 \[
 u_i=\lambda_i u_{i+1}^{\delta_i}+u_{i+2},
 \qquad \delta_i\ge1,\quad \lambda_i\equiv0\pmod{\alpha_3}.
-]
+\]
 Consequently
 \[
 u_i\equiv u_{i+2}\pmod{u_{i+1}}.
