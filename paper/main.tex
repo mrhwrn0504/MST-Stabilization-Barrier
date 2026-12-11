@@ -1102,10 +1102,14 @@ This result removes the external common-factor obstruction for each
 fixed Case-A pair by choosing an aligned shift after that pair is
 fixed. It is not yet a uniform bound over all computation trees:
 the selected shift and the three resultants depend on the pair.
-In particular, it does not establish the required
-$\Omega(\log n)$ lower bound when the computation depth grows.
-The original fixed-shift-$1000$ family remains a separate,
-unmodified experimental family.
+Moreover, the associated coupled sandwich
+$C_{s+t}^{(0)}S_1(K)(C_t^{(s)})^{\mathsf T}$ is factorable in
+$O(\log n)$ by Theorem~\ref{thm:tm-unknown-shift-recovery};
+the adversarial shift can be recovered from the residual row-sum
+product. Thus this construction does not provide shortcut
+resistance or establish the required $\Omega(\log n)$ lower bound
+when the computation depth grows. The original fixed-shift-$1000$
+family remains a separate experimental family.
 \end{remark}
 
 \begin{lemma}[Uniform root-avoiding bounded-quotient slope]\label{lem:root-avoiding-slope}
