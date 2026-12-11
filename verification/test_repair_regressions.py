@@ -1435,6 +1435,126 @@ def test_repeated_two_quotient_block_is_matrix_powerable():
         p, q = 2 * p + q, p
 
 
+def test_structured_gcd_idem_embedding_and_many_divisor_occupancy():
+    def next_prime(n):
+        candidate = max(2, n)
+        while True:
+            if all(candidate % d for d in range(2, int(candidate**0.5) + 1)):
+                return candidate
+            candidate += 1
+
+    def check_embedding(a, b):
+        assert a > b > 0
+        assert a * (a - 1) % b == 0
+        h = gcd(a, b)
+        g = b // h
+        A = (a - 1) // g
+        B = a // h
+        assert h * B - g * A == 1
+        N, E, R = b, a, a * (a - 1) // b
+        assert E * E - E == N * R
+        assert (h * B) == E
+        assert g * h == N and A * B == R
+        assert h * B + g * A == 2 * E - 1
+        assert gcd(h, A) == gcd(g, B) == 1
+
+        canonical = (h, A, g, B)
+        p, q, r, t = canonical
+        for out in (
+            canonical,
+            (r, t, p, q),
+            (-p, -q, -r, -t),
+            (-r, -t, -p, -q),
+        ):
+            p1, q1, r1, t1 = out
+            epsilon = p1 * t1 - q1 * r1
+            assert epsilon in (-1, 1)
+            numerator = p1 + r1 + epsilon * (p1 - r1)
+            assert numerator % 2 == 0
+            recovered = numerator // 2
+            assert recovered * recovered == h * h
+
+        return h
+
+    for alpha1, alpha2, alpha3 in (
+        (1, 1, 1), (3, 5, 2), (7, 20, 3), (20, 100, 1), (1, 100, 10)
+    ):
+        q0 = 1 + alpha3
+        e = 1
+        while q0**e <= alpha2:
+            e += 1
+        b = q0**e
+        scale = 1 + alpha3 * (alpha1 + 1)
+        a_non_coprime = scale * q0**(e + 1)
+        a_coprime = 1 + alpha3 * (alpha1 + 1) * b
+        for a in (a_non_coprime, a_coprime):
+            assert a % alpha3 == 1 % alpha3
+            assert a // b > alpha1
+            assert b > alpha2
+        assert check_embedding(a_non_coprime, b) == b
+        assert check_embedding(a_coprime, b) == 1
+
+        # The GCD-preserving generator lift keeps v | u(u-1).
+        for lam in (alpha3, 2 * alpha3, 5 * alpha3):
+            for delta in (1, max(1, alpha1), max(1, alpha1) + 1):
+                for a in (a_non_coprime, a_coprime):
+                    upper, lower = lam * a**delta + b, a
+                    assert lower | upper * (upper - 1)
+                    assert gcd(upper, lower) == gcd(a, b)
+                    assert upper % alpha3 == 1 % alpha3
+
+    # A fixed first generator coordinate U supports many gcd-1 and gcd-p
+    # second coordinates, all satisfying v | U(U-1).
+    alpha1, alpha2, alpha3, k, degree_bound = 7, 20, 3, 5, 15
+    p = next_prime(alpha3 + 1)
+    primes = []
+    candidate = max(alpha2, p, alpha3) + 1
+    for _ in range(k):
+        candidate = next_prime(candidate)
+        primes.append(candidate + 1)
+        candidate += 1
+    # Re-check the adjusted candidates are distinct primes.
+    primes = []
+    candidate = max(alpha2, p, alpha3) + 1
+    while len(primes) < k:
+        candidate = next_prime(candidate)
+        primes.append(candidate)
+        candidate += 1
+    Q = 1
+    for prime in primes:
+        Q *= prime
+    modulus = alpha3 * Q
+    crt_multiplier = (-pow(modulus, -1, p)) % p
+    U = 1 + modulus * crt_multiplier
+    period = p * modulus
+    while U <= alpha1 * p * Q:
+        U += period
+
+    assert U % p == 0
+    assert (U - 1) % (alpha3 * Q) == 0
+    gcd_one = []
+    gcd_p = []
+    for mask in range(1, 1 << k):
+        d = 1
+        for i, prime in enumerate(primes):
+            if mask & (1 << i):
+                d *= prime
+        assert d > alpha2
+        assert U > alpha1 * p * d
+        assert U % d == 1
+        assert (U * (U - 1)) % d == 0
+        assert (U * (U - 1)) % (p * d) == 0
+        assert gcd(U, d) == 1
+        assert gcd(U, p * d) == p
+        gcd_one.append(d)
+        gcd_p.append(p * d)
+
+    assert len(gcd_one) == len(gcd_p) == 2**k - 1
+    assert len(gcd_one) > degree_bound
+    assert len(set(gcd_one)) == len(gcd_one)
+    assert len(set(gcd_p)) == len(gcd_p)
+
+
 if __name__ == "__main__":
     test_prefix_matrix_invariants_for_all_binary_partial_quotients()
     test_uniform_even_prefix_scale_selection()
@@ -1458,6 +1578,7 @@ if __name__ == "__main__":
     test_mul_free_variable_divisor_tail_and_exact_exception_bounds()
     test_exact_division_progression_stabilization_examples()
     test_repeated_two_quotient_block_is_matrix_powerable()
+    test_structured_gcd_idem_embedding_and_many_divisor_occupancy()
     test_thue_morse_cf_blocks_are_logarithmically_matrix_compressible()
     test_coupled_unknown_shift_tm_sandwich_is_logarithmically_recoverable()
     test_two_sided_prefix_transfer_for_arbitrary_positive_right_matrix()
