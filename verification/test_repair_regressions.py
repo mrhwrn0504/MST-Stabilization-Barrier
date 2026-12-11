@@ -634,6 +634,14 @@ def test_prime_separated_uniform_caseA_family():
     assert Fraction(N, E) == Fraction(g, b)
     assert gcd(N, E) == h
 
+    # Symmetric first-column transfer: E/R=h/a shares the same cylinder.
+    assert X * a - Y * h == U
+    assert a > U * (Y + Yprev)
+    assert Fraction(U, Y * a) < Fraction(1, Y * (Y + Yprev))
+    assert _cf_digits_of_fraction(Fraction(h, a))[:len(word)] == word
+    assert Fraction(E, R) == Fraction(h, a)
+    assert gcd(E, R) == b
+
     # Use coprime forms of the stated degree envelope: P=x^3+y^3, Q=x+3y.
     P, Q = [1, 0, 0, 1], [1, 3]
     pval = B05.poly_eval_homog(P, X, Y)
