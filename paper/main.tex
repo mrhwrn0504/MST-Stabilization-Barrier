@@ -945,6 +945,37 @@ support a claim that its long Euclidean trajectories alone force
 superlogarithmic factorization complexity.
 \end{remark}
 
+\begin{remark}[Prefix ambiguity for an unknown Thue--Morse shift]\label{rem:tm-unknown-shift-prefix-ambiguity}
+Let $p(m)$ be the number of distinct length-$m$ factors in the
+Thue--Morse word $t_j=s_2(j)\bmod2$. Put
+$k=\lceil\log_2m\rceil$. Every factor beginning at $s$ is determined
+by the triple
+\[
+\left(s\bmod 2^k,\ 
+t_{\lfloor s/2^k\rfloor},\
+t_{\lfloor s/2^k\rfloor+1}\right).
+\]
+Indeed, an interval of length $m\le2^k$ crosses at most one
+multiple of $2^k$, and on either side of that boundary the
+low-order binary digits determine the Thue--Morse symbols.
+Consequently
+\[
+p(m)\le4\cdot2^k\le8m.
+\]
+In particular, among the $q+1$ candidate even shifts
+$s\in\{2,4,\ldots,2(q+1)\}$ from
+Lemma~\ref{lem:caseA-shift-avoid}, if $q+1>8m$ then two shifts
+have identical first $m$ quotient symbols. Thus a procedure whose
+only shift information is a prefix of $m$ Euclidean quotients
+cannot identify every candidate shift unless
+$m\ge(q+1)/8$ in the worst case. This is a limitation on
+prefix-only recognition, not a Model-B lower bound: an algorithm
+may exploit the full integers $(N,E,R)$ or other invariants.
+It explains why the fixed-shift recognizer above does not
+automatically extend to the adversarially selected shift in the
+prime-separated construction.
+\end{remark}
+
 
 \begin{remark}[Scope of the shift-avoidance lemma]
 This result removes the external common-factor obstruction for each
