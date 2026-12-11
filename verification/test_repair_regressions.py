@@ -917,6 +917,20 @@ def test_fixed_shift_tm_sandwich_is_logarithmically_recoverable():
             got, _, _, _ = _tm_greedy_prefix_from_zero(A, B, max_k=6)
             assert got == expected
 
+    # The searched quantity is the product of the ROW sums of C_t^(1000).
+    # Check the corrected recurrence's strict monotonicity and 2^t lower bound.
+    C = ((1, 0), (0, 1))
+    previous_product = 0
+    for t in range(129):
+        U = C[0][0] + C[0][1]
+        V = C[1][0] + C[1][1]
+        product = U * V
+        assert product > previous_product
+        assert product >= (1 << t)
+        previous_product = product
+        q = 1 + ((1000 + t).bit_count() & 1)
+        C = _matmul2(C, ((q, 1), (1, 0)))
+
     # Exact end-to-end recovery for the actual two-sided sandwich family.
     cases = (
         (2, 2, 2),
