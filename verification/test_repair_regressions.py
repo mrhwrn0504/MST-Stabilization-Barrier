@@ -964,6 +964,53 @@ def test_thue_morse_cf_blocks_are_logarithmically_matrix_compressible():
             assert got == direct
 
 
+def test_coupled_unknown_shift_tm_sandwich_is_logarithmically_recoverable():
+    # The shift is not supplied.  It is recovered from the monotone
+    # suffix row-sum product after the total unshifted prefix is recognized.
+    cases = (
+        (2, 2, 2),
+        (4, 8, 3),
+        (10, 6, 5),
+        (32, 20, 9),
+        (64, 128, 17),
+        (256, 2, 31),
+        (2, 512, 3),
+    )
+    for shift, tail_length, K in cases:
+        L = shift + tail_length
+        M1 = _tm_prefix_matrix(L)
+        C2 = _tm_interval_matrix(shift, tail_length)
+        M2 = tuple(zip(*C2))
+        S1 = ((2 * K, 2 * K - 1), (2 * K + 1, 2 * K))
+        M = _matmul2(_matmul2(M1, S1), M2)
+        h, g = M[0]
+        a, b = M[1]
+        N, E, R = g * h, h * b, a * b
+
+        max_k = _tm_recovery_level_bound(
+            N, E, R, shift=0, extra_levels=2
+        )
+        recovered, got_L, got_shift, got_tail, got_K, got_C2 = (
+            _recover_unknown_shift_tm_sandwich(N, E, R, max_k=max_k)
+        )
+        assert recovered == (h, g, a, b)
+        assert (got_L, got_shift, got_tail, got_K) == (
+            L, shift, tail_length, K
+        )
+        assert got_C2 == C2
+
+        # Independently check strict monotonicity on the even candidate grid.
+        previous = None
+        for candidate in range(0, L + 1, 2):
+            suffix = _matmul2(_inv_sl2(_tm_prefix_matrix(candidate)), M1)
+            U = suffix[0][0] + suffix[0][1]
+            V = suffix[1][0] + suffix[1][1]
+            value = U * V
+            if previous is not None:
+                assert previous > value
+            previous = value
+
+
 def test_unknown_thue_morse_shift_prefix_ambiguity_bound():
     q = 127
     candidate_shifts = range(2, 2 * (q + 1) + 1, 2)
@@ -1122,6 +1169,7 @@ if __name__ == "__main__":
     test_exact_division_progression_stabilization_examples()
     test_repeated_two_quotient_block_is_matrix_powerable()
     test_thue_morse_cf_blocks_are_logarithmically_matrix_compressible()
+    test_coupled_unknown_shift_tm_sandwich_is_logarithmically_recoverable()
     test_unknown_thue_morse_shift_prefix_ambiguity_bound()
     test_fixed_shift_tm_sandwich_is_logarithmically_recoverable()
-    print("PASS: prefix matrix invariants, prefix-scale selection, negative-offset sandwich bounds, Case-B residue freezing, exact Case-A denominator identity, RRT small-value counterexample, counterexamples, homogeneous GCD, pseudo-division identities, Case-A gcd regression, and aligned-shift resultant bound, one-call pseudo-division height bound, prime-separated uniform Case-A family with actual Euclidean-tail transfer, nested-floor stabilized-height blow-up, exact-division AP stabilization examples, repeated-quotient matrix powering, Thue-Morse block matrix compression, unknown-shift Thue-Morse prefix ambiguity, and logarithmic fixed-shift sandwich factor recovery")
+    print("PASS: prefix matrix invariants, prefix-scale selection, negative-offset sandwich bounds, Case-B residue freezing, exact Case-A denominator identity, RRT small-value counterexample, counterexamples, homogeneous GCD, pseudo-division identities, Case-A gcd regression, and aligned-shift resultant bound, one-call pseudo-division height bound, prime-separated uniform Case-A family with actual Euclidean-tail transfer, nested-floor stabilized-height blow-up, exact-division AP stabilization examples, repeated-quotient matrix powering, Thue-Morse block matrix compression, unknown-shift Thue-Morse prefix ambiguity, logarithmic fixed-shift sandwich recovery, and logarithmic coupled unknown-shift sandwich recovery")
