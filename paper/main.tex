@@ -825,9 +825,9 @@ Since $n$ is not supplied, find $J_0$ by repeatedly squaring $2$
 until $2^{2^{J_0}}>\max(N,E,R)$; then $2^{J_0}\ge n$.
 For the first (zero-shift) recognizers, $J=J_0+2$ already covers
 every possible Euclidean prefix. For the shifted search below, use
-the common level bound $J=J_0+12$: since
-$2^J\ge4096n>1000+2n$, this also covers every possible endpoint
-$L=1000+t_2$. The additional ten levels are an absolute constant,
+the common level bound $J=J_0+10$: since
+$2^J\ge1024n>1000+2n$, this also covers every possible endpoint
+$L=1000+t_2$. The additional eight levels are an absolute constant,
 so constructing the block matrices and running either search still
 takes $O(\log n)$ operations. Thus both recognizers use
 $O(\log n)$ operations and, by Lemma~\ref{lem:tm-sandwich-prefix-transfer},
@@ -915,7 +915,7 @@ is a positive integer, so each entry in column $j$ of the product
 is at least the sum of column $j$ of $M_2$. Every entry of this
 product is one of $h,g,a,b$, and each of these is at most
 $\max(N,E,R)<2^n$. Consequently $W<2^{2n}$ and
-$t_2\le\log_2 W<2n$. The common level bound $J=J_0+12$ established above
+$t_2\le\log_2 W<2n$. The common level bound $J=J_0+10$ established above
 covers $L=1000+t_2$ because $t_2<2n$ and
 $2^{J_0}\ge n$. Thus this search also uses $O(\log n)$
 levels, without being given $n$.
