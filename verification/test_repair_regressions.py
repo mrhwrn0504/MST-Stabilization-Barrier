@@ -624,6 +624,13 @@ def test_prime_separated_uniform_caseA_family():
     assert E * E - E == N * R
     assert (h * g, h * b + a * g, a * b) == (N, 2 * E - 1, R)
 
+    # The hidden-parameter square-root bypass is a genuine identity:
+    # it is available if (X,U,V) are known, but not yet from the input alone.
+    assert V * h - U * g == X
+    assert V * a - U * b == Y
+    assert (V * h + U * g) ** 2 == X ** 2 + 4 * U * V * N
+    assert (V * a + U * b) ** 2 == Y ** 2 + 4 * U * V * R
+
     # The actual factor ratio g/b, not just X/Y, shares the chosen CF prefix.
     previous = _cf_value(prefix + [2] * 2)
     Xprev, Yprev = previous
