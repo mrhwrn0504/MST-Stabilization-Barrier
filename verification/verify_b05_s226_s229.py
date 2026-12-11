@@ -1,23 +1,16 @@
-"""
-Independent exact-arithmetic verification of our new B-05 results (S226-S229):
-  1. S226 (Theorem K2-Fixed): R-ring normal form, R-pseudo-division in
-     Z[N,E,R]/(E^2 - E - N*R), exact Case A (huge denominator via Res(Phi_P, Phi_Q))
-     vs Case B (exact freeze into (1/C) Z[N,E,R]) dichotomy covering ALL S200-S205
-     cases + tricky mixed/higher-degree denominators (E^2/(N+1), E^3/(N^2+E),
-     E^4/(N^2+E), (N+E)E^2/((N+E)N), S200 common factor, S201/S202 E^3/N, etc.),
-     PLUS native primitive B-05 embedding f_K(X) = N(K)X^2 + (2E(K)-1)X + R(K).
-  2. S227 (S225-Fixed + Adaptive Depth): Exact consecutive-remainder invariant
-     gcd(T_i, T_{i-1}) = 2 G_0 L eliminating the S225 line-1009 bug and parity split,
-     plus adaptive budget-doubling Model B step counter & exact back-multiplication.
-  3. S228 (p-Adic Valuation Stripping + S225): Exact Model B algorithm stripping
-     P-smooth parts from (H, J, B) and remainder chain (T_i), demonstrated on an
-     explicit infinite family with Theta(n)-long chaotic Euclidean chain that defeats
-     S40, S223, S224, and fixed-depth S225 while finishing in O(log n) Model B steps.
-  4. S229 (Explicit Worst-Case Primitive Family Evading ALL of S40, S207, S215,
-     S218, S220, S223, arbitrary finite S224 tables, and ALL-depth S225):
-     Non-periodic bounded-quotient continued fraction a_k in {1, 3} (or {1, 2})
-     with 2^m lacunary jumps; verifies exact bit lengths, coprimality, S223/S224
-     lower bounds Theta(R_t^2), and S225 all-depth lower bound min_j(j + sqrt(log R_j)).
+"""Experimental exact-arithmetic checks for selected S226-S229 constructions.
+
+This script checks concrete identities and finite test families. It is not a
+proof of a general R-pseudo-division denominator theorem, a uniform Case-A
+lower bound, or a Thue--Morse worst-case lower bound.
+
+The checks include:
+  * arithmetic in Z[N,E,R]/(E^2-E-NR) using the canonical E-degree <= 1 form;
+  * an experimental homogeneous-form cancellation routine with exact
+    reconstruction checks and selected Case-A / Case-B examples;
+  * native primitive quadratic identities for selected SL_2(Z) matrices;
+  * selected consecutive-remainder and p-adic examples; and
+  * finite continued-fraction / remainder stress tests.
 """
 
 import math
@@ -198,7 +191,7 @@ def poly_divmod_Q(A, B):
 
 def homog_gcd_Z(P, Q):
     """
-    Exact homogeneous GCD in Z[x, y] of two homogeneous polynomials P, Q
+    Experimental exact homogeneous GCD in Z[x, y] of two homogeneous polynomials P, Q
     represented by full-length coefficient arrays [c_0, ..., c_{deg}] (c_j = coeff of x^{deg-j} y^j).
     Returns (G, P_tilde, Q_tilde) all primitive-normalized (G primitive in Z[x,y] with first nonzero > 0).
     """
@@ -241,12 +234,28 @@ def homog_gcd_Z(P, Q):
     pt_core_q, rem1 = poly_divmod_Q(pc, g_core)
     qt_core_q, rem2 = poly_divmod_Q(qc, g_core)
     assert all(r == 0 for r in rem1) and all(r == 0 for r in rem2)
-    pt_core = [int(c) for c in pt_core_q]
-    qt_core = [int(c) for c in qt_core_q]
+    # Gauss's lemma implies these quotients are integral because g_core is
+    # primitive and divides pc, qc over Q[t]. Never silently truncate Fractions.
+    assert all(c.denominator == 1 for c in pt_core_q), "P/G is not integral in Z[x,y]"
+    assert all(c.denominator == 1 for c in qt_core_q), "Q/G is not integral in Z[x,y]"
+    pt_core = [c.numerator for c in pt_core_q]
+    qt_core = [c.numerator for c in qt_core_q]
 
     G = [0] * gy + g_core + [0] * gx
     P_tilde = [0] * (py - gy) + pt_core + [0] * (px - gx)
     Q_tilde = [0] * (qy - gy) + qt_core + [0] * (qx - gx)
+
+    # Exact reconstruction guards against mistakes in x/y homogenization,
+    # including common factors at 0 and infinity.
+    def mul_coeffs(A, B):
+        out = [0] * (len(A) + len(B) - 1)
+        for i, a in enumerate(A):
+            for j, b in enumerate(B):
+                out[i + j] += a * b
+        return out
+
+    assert mul_coeffs(G, P_tilde) == list(P), "homogeneous GCD does not reconstruct P"
+    assert mul_coeffs(G, Q_tilde) == list(Q), "homogeneous GCD does not reconstruct Q"
     return G, P_tilde, Q_tilde
 
 def sylvester_resultant_homog(A, B):
@@ -319,7 +328,7 @@ def lift_homog_to_R(psi):
 
 def R_pseudo_divide(P: RElem, Q: RElem):
     """
-    Theorem K2-Fixed R-pseudo-division algorithm!
+    Experimental R-pseudo-division routine; not a general denominator-bound proof.
     Given P, Q in R with deg_R(P) > deg_R(Q) >= 0:
     Produces exact identity in R:
         C * P = A_alg * Q + P_rem
@@ -330,9 +339,10 @@ def R_pseudo_divide(P: RElem, Q: RElem):
     """
     dQ = Q.deg_R()
     assert dQ >= 0
+    assert P.deg_R() > dQ, "R_pseudo_divide requires deg_R(P) > deg_R(Q)"
     Phi_Q = Q.phi_univariate()
     gamma_Q = poly_content(Phi_Q)
-    Phi_Q_prim = [c // gamma_Q for c in Phi_Q]
+    assert gamma_Q > 0
 
     C = 1
     A_alg = RElem()
@@ -366,12 +376,9 @@ def R_pseudo_divide(P: RElem, Q: RElem):
         # Handle powers of x,y via homog_gcd_Z:
         # Since deg(Qt_tilde)==0, G is +/- Phi_Q_prim!
         # Verify:
-        sign = 1 if (Phi_Q[0] if Phi_Q[0] != 0 else next(c for c in Phi_Q if c != 0)) * \
-                    (G[0] if G[0] != 0 else next(c for c in G if c != 0)) > 0 else -1
-        # Wait: Qt_tilde[0] * G == Phi_Q exactly!
+        # Since G is primitive, content(Phi_Q) = |Qt_tilde[0]| exactly.
         c_step = abs(Qt_tilde[0])
-        # Check exactness: c_step divides gamma_Q
-        assert gamma_Q % c_step == 0
+        assert c_step == gamma_Q
         sgn = 1 if Qt_tilde[0] > 0 else -1
         psi = [sgn * c for c in Pt_tilde]
         S_step = lift_homog_to_R(psi)
@@ -430,7 +437,7 @@ def eval_R_as_poly_K(elem: RElem, N_poly, E_poly, R_poly):
 
 
 def test_S226_K2_fixed():
-    print("=== [1] Testing S226 (Theorem K2-Fixed: R-Pseudo-Division & Native B-05) ===")
+    print("=== [1] Experimental S226 checks (R-pseudo-division & native B-05 examples) ===")
     # Base SL_2(Z_{>0}) matrix M_k with large coprime X0, Y0 (convergent of sqrt(2)-1 or golden ratio)
     # Build M_k from continued fraction [0; 1, 2, 1, 1, 2, 1, 2, 1, 1, 2, 1, 2, 1] (even length -> det=1)
     hk, gk, ak, bk = 1, 0, 0, 1

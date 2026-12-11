@@ -14,6 +14,7 @@
 \newtheorem{definition}[theorem]{Definition}
 \theoremstyle{remark}
 \newtheorem{remark}[theorem]{Remark}
+\newtheorem{conjecture}[theorem]{Conjecture}
 
 \newcommand{\Z}{\mathbb{Z}}
 \newcommand{\N}{\mathbb{N}}
@@ -37,7 +38,7 @@
 \begin{document}
 \maketitle
 \begin{abstract}
-We study the worst-case deterministic arithmetic step complexity $T_B(n)$ of complete integer linear factorization of quadratic polynomials $aX^2+bX+c$ ($|a|,|b|,|c|<2^n$, $n$ unknown) and bit-parity $\mathrm{PARITY}_n(x)$ in the unit-cost integer computation-tree model $\MB$ over $\{+,-,\times,<,=,>,\lfloor u/v\rfloor,\mathrm{div}_{\mathrm{exact}}\}$ with free constants $\{0,1\}$. While unrestricted complexity remains open within $\Omega(\sqrt{\log n}) \le T_B(n) \le O(\sqrt{n})$, we establish: (1)~an unconditional $2^{\Omega(T^2)}$ modulus barrier proving that every congruence-stabilization proof is capped at $\Omega(\sqrt{\log n})$, paired with a square-root filter solving every fixed $1$-parameter unimodular family $S(K)$ in $O(\sqrt{\log n})$ steps; (2)~$\Omega(\log n)$ non-stabilizing lower bounds on a two-sided Thue--Morse sandwich hard core for parallel, $2$-layer bilinear, affine-denominator, and unbounded-depth Euclidean nested floors via $\Rring$-pseudo-division and $3$D Heisenberg nilmanifold decoupling; (3)~sharp $N^{1/3}$ twin geometry, UFD reduction no-go theorems, adaptive/stripped parameterized upper bounds, and calibrated circuit barrier $\max(D_{\TC},\log S_{\TC})=\Omega(\sqrt{n})$; and (4)~for $\mathrm{PARITY}_n$, $\Omega(n/\log n)$--$\Omega(\log n)$ non-stabilizing lower bounds across real linear, small-divisor/quotient, and multiplication-free subclasses, a zero-cheat $O(\sqrt{n})$ upper bound, and a Razborov--Rudich-style pseudorandomness obstruction. All $36$ core theorems across $8$ modules are verified in Lean~4.36.0 with zero \texttt{sorry}s.
+We study the worst-case deterministic arithmetic step complexity $T_B(n)$ of complete integer linear factorization of quadratic polynomials $aX^2+bX+c$ ($|a|,|b|,|c|<2^n$, $n$ unknown) and bit-parity $\mathrm{PARITY}_n(x)$ in the unit-cost integer computation-tree model $\MB$ over $\{+,-,\times,<,=,>,\lfloor u/v\rfloor,\mathrm{div}_{\mathrm{exact}}\}$ with free constants $\{0,1\}$. The unrestricted quadratic-factorization complexity remains open within $\Omega(\sqrt{\log n}) \le T_B(n) \le O(\sqrt{n})$. We establish: (1) an explicit $2^{\Omega(T^2)}$ modulus obstruction for one congruence-stabilization gadget, paired with square-root filters for two fixed matrix families; (2) an algebraic $\Rring$-pseudo-division procedure, a uniform prime-separated Case-A denominator construction for bounded-degree/bounded-height forms, and qualitative arithmetic-progression stabilization for finite nested floor and exact-division computations. We also give an explicit depth-$O(T)$ nested-floor gadget whose stabilized constant has bitlength $2^{\Omega(T^2)}$, showing that a generic $\log H_{\rm stab}\le2^{O(T)}$ bound is false for arbitrary nested floors. Both actual input ratios $N/E=g/b$ and $E/R=h/a$ in the prime-separated family inherit the long continued-fraction quotient prefix; all four direct gcd extractions from the two rational roots reduce to these ratios. Repeated-quotient blocks and known shifted Thue--Morse quotient blocks can be matrix-powered in logarithmically many steps. More strongly, both the explicit fixed-shift two-sided Thue--Morse sandwich and its coupled unknown-shift variant admit $O(\log n)$ factor-recovery algorithms from $(N,E,R)$ alone. The unknown shift is recovered by a monotone suffix row-sum-product search; unrestricted unknown-shift recognition without this coupled matrix invariant remains open. Thus Euclidean length alone is not a lower bound. The proposed restricted $\Omega(\log n)$ bounds remain conjectural: Case-B-specific repeated-specialization bounds, quantitative branch occupancy, and shortcut resistance remain open; (3) twin identities, a Pell--6 example, parameterized algorithms, a proved $O(\sqrt n)$ parity upper bound via a uniform S35 power-lookup lemma, and restricted parity lower-bound investigations; and (4) eight Lean~4.36.0 modules that compile without \texttt{sorry}, with selected declarations axiom-audited by CI. The Lean development does not formalize the new analytic lemmas.
 \end{abstract}
 
 % ==============================================================================
@@ -46,9 +47,10 @@ We study the worst-case deterministic arithmetic step complexity $T_B(n)$ of com
 
 Given $a,b,c \in \Z$ with $a \neq 0$ and $|a|,|b|,|c|<2^n$, \emph{complete quadratic integer factorization} asks to output $(p,q,r,s)\in\Z^4$ with $(pX+q)(rX+s)=aX^2+bX+c$ (any valid factorization suffices when non-primitive), or report irreducibility over $\Z[X]$. We work in the unit-cost deterministic integer computation-tree model $\MB$ of Mansour, Schieber, and Tiwari~\cite{MST91gcd,MST91floor}: the input is $(a,b,c)$ ($n$ is \emph{not} given), the only free constants are $0$ and $1$, and each operation in $\{+,-,\times,<,=,>,\lfloor u/v\rfloor,\mathrm{div}_{\mathrm{exact}}\}$ costs $1$ step (exact division requires $v\neq 0$ and $v\mid u$ along the path). While square testing ($X^2-N$) has tight complexity $\Theta(\sqrt{\log n})$ and batched Farey/Kronecker GCD yields $T_B(n)=O(\sqrt{n})$, the unrestricted gap $\Omega(\sqrt{\log n}) \le T_B(n) \le O(\sqrt{n})$ has remained open for 35 years.
 
-\paragraph{Why $\Omega(\sqrt{\log n})$ resisted improvement, and how we bypass it.}
-Every known unconditional lower bound in $\MB$~\cite{MST91gcd,MST91floor,vdDM04,vdDM09} restricts inputs to an arithmetic progression $N=c+Lu$ where floor gates collapse to polynomials. Theorem~\ref{thm:barrier} proves unconditionally via a $(7t+O(1))$-step gadget that congruence stabilization forces $\log_2 L \ge 2^{\Omega(T^2)}$, capping it at $\Omega(\sqrt{\log n})$, while generalized Fermat solves every fixed $1$-parameter family $S(K)$ in $O(\sqrt{\log n})$ steps. To break $\Omega(\sqrt{\log n})$, Theorem~\ref{thm:nested} introduces a two-sided Thue--Morse sandwich family and $\Rring$-pseudo-division coupled with 3D Heisenberg nilmanifold decoupling~\cite{GT12}, yielding $\Omega(\log n)$ for nested rational floors. Sections~\ref{sec:twins}--\ref{sec:parity} map twin geometry, UFD no-go theorems, adaptive upper bounds, calibrated threshold-circuit barriers, and non-stabilizing $\mathrm{PARITY}_n$ bounds; Section~\ref{sec:lean} summarizes our zero-dependency Lean~4.36.0 formalization ($36$ theorems, $8$ modules, $0$ \texttt{sorry}s).
+\paragraph{Why did 35 years of lower bounds stall at $\Omega(\sqrt{\log n})$?}
+Theorem~\ref{thm:barrier}(1) analyzes one explicit stabilization gadget and shows that polynomial stabilization of its floor outputs on an arithmetic progression forces a large modulus. This is a limitation of that particular stabilization route, not a theorem about every possible lower-bound proof. We also give a square-root filter for two fixed one-parameter matrix families. Section~\ref{sec:nested} develops an algebraic pseudo-division procedure and a candidate Thue--Morse construction; the resulting $\Omega(\log n)$ nested-floor statements are explicitly left as Conjecture~\ref{conj:nested}. Sections~\ref{sec:twins}--\ref{sec:parity} record further identities, algorithms, and parity investigations.
 
+% ==============================================================================
 % ==============================================================================
 \section{Preliminaries and Native Primitive Embedding}\label{sec:prelim}
 % ==============================================================================
@@ -92,12 +94,12 @@ Because $P_{0,\mathrm{top}}(x^2,y^2)$ is supported solely on even-exponent monom
 \end{definition}
 
 % ==============================================================================
-\section{Unconditional $2^{\Omega(T^2)}$ Stabilization Barrier and Square-Root Filter}\label{sec:barrier}
+\section{A $2^{\Omega(T^2)}$ Stabilization-Gadget Obstruction and Square-Root Filter}\label{sec:barrier}
 % ==============================================================================
 
-We now prove that the congruence-stabilization paradigm underlying~\cite{MST91gcd,MST91floor,vdDM09} cannot exceed $\Omega(\sqrt{\log n})$ in $\MB$, and that fixed one-parameter unimodular matrix families cannot support unrestricted $\omega(\sqrt{\log n})$ lower bounds.
+We analyze one explicit congruence-stabilization gadget related to~\cite{MST91gcd,MST91floor,vdDM09} and prove a modulus obstruction on progressions where that gadget's outputs stabilize. We also prove square-root filters for the two specific one-parameter matrix families $S_1(K)$ and $S_2(K)$. These results do not establish a universal barrier for every stabilization method or every one-parameter family.
 
-\begin{theorem}[Unconditional Stabilization Barrier and Square-Root Filter]\label{thm:barrier}
+\begin{theorem}[Specific Stabilization-Gadget Modulus Obstruction and Square-Root Filter]\label{thm:barrier}
 \leavevmode
 \begin{enumerate}
 \item \emph{($2^{\Omega(T^2)}$ Stabilization Barrier; Lean~\texttt{PadicNewtonWindow.lean}, \texttt{PolyaAndS234Barrier.lean}.)}
@@ -162,194 +164,2321 @@ Set $s := \lfloor t/2\rfloor \ge 2$. Since $t \le 2^{s+1}$ for all $t\ge 1$, eve
 \end{proof}
 
 \begin{proof}[Proof of Theorem~\ref{thm:barrier}]
-\emph{Part (1).} Along any progression $N = c + Lu$ where $y_1,\dots,y_t$ stabilize to polynomials, write $Q_k(N) = P_k(N)/C_k$ in lowest terms ($C_k \in \Z_{>0}$, $P_k \in \Z[N]$) with leading coefficient $a_k/C_k$ ($a_k>0$). Writing $m_k = \tilde{m}_k/C_k$ in $Q_k = N m_k + 1$ gives $P_k(N) = N\tilde{m}_k(N) + C_k$, so $\cont(P_k) = \gcd(\cont(\tilde{m}_k), C_k) = 1$ identically (Lean~\texttt{s234\_primitivity\_invariant}). Moreover, $N^D = S_k Q_{k-1} + R_k$ ($\deg R_k < k$) gives $m_k = \beta_k Q_{k-1} + \varepsilon_k R_k$ with $\beta_k \in [\frac{1}{2},1]$ and $\varepsilon_k\in\{\pm 1\}$, locking $\deg Q_k = k+1$ and $3/2^k \le a_k/C_k \le 3$.
+\emph{Part (1).} Along any progression $N = c + Lu$ where $y_1,\dots,y_t$ stabilize to polynomials, write $Q_k(N) = P_k(N)/C_k$ in lowest terms ($C_k \in \Z_{>0}$, $P_k \in \Z[N]$) with leading coefficient $a_k/C_k$ ($a_k>0$). Writing $m_k = \tilde{m}_k/C_k$ in $Q_k = N m_k + 1$ gives $P_k(N) = N\tilde{m}_k(N) + C_k$, so $\cont(P_k) = \gcd(\cont(\tilde{m}_k), C_k) = 1$ identically (Lean~\texttt{s234\_primitivity\_invariant}). For the division $N^D=S_kQ_{k-1}+R_k$, $\deg R_k<k$, let $Y_k(u)$ be the stabilized polynomial for $y_k(c+Lu)$. The identity
+\[
+Y_k(u)-S_k(c+Lu)
+=\left\lfloor S_k(c+Lu)+\frac{R_k(c+Lu)}{Q_{k-1}(c+Lu)}\right\rfloor-S_k(c+Lu)
+\]
+shows that this rational polynomial is bounded on a tail, since $R_k/Q_{k-1}\to0$ and $\lfloor x\rfloor-x\in(-1,0]$. It is therefore a constant, say $\delta_k$, and the integer remainder is
+\[
+r_k(c+Lu)=R_k(c+Lu)-\delta_kQ_{k-1}(c+Lu),\qquad 0\le r_k<Q_{k-1}.
+\]
+Since $R_k/Q_{k-1}\to0$, this forces $-1\le\delta_k\le0$. The sign of
+$r_k-Q_{k-1}/2=R_k-(\delta_k+1/2)Q_{k-1}$ is eventually fixed (the difference is a polynomial on the progression). If $\delta_k<-1/2$, then eventually $m_k=r_k= (-\delta_k)Q_{k-1}+R_k$; if $\delta_k>-1/2$, then eventually $m_k=Q_{k-1}-r_k=(1+\delta_k)Q_{k-1}-R_k$. At $\delta_k=-1/2$ either expression applies according to the eventual sign of $R_k$, and if $R_k\equiv0$ both give $m_k=Q_{k-1}/2$. Thus in every case
+\[
+m_k=\beta_kQ_{k-1}+\varepsilon_kR_k,\qquad
+\frac12\le\beta_k\le1,\quad \varepsilon_k\in\{\pm1\}.
+\]
+This also gives $\deg Q_k=k+1$ and $3/2^k\le a_k/C_k\le3$.
 
-For any prime $p \mid a_{k-1}$ ($e = v_p(a_{k-1})\ge 1$), Lemma~\ref{lem:newton} applied to $P_{k-1}$ yields a remainder coefficient $R_{k,D-m^*}$ ($m^*\in[D-k+1,D]$) with $v_p(R_{k,D-m^*}) \le -\frac{D-k+1}{k}e$. Ultrametric dominance on $m_k$ (Lean~\texttt{s234\_ultrametric\_Ck\_dominance}) forces $k\, v_p(C_k) \ge (D-2k+1)\, e$ regardless of $\beta_k$. Multiplying over all $p \mid a_{k-1}$ gives $C_k^k \ge a_{k-1}^{D-2k+1}$, and $2^k a_k \ge 3 C_k$ yields $(2^k a_k)^k \ge 3^k a_{k-1}^{D-2k+1}$, so Lemma~\ref{lem:tower} gives $a_t \ge 2^{2^{t(\lfloor t/2\rfloor-1)}}$. Finally, applying Lemma~\ref{lem:newton} to $P_{t-1}(c+x)$ and Lemma~\ref{lem:polya} to $S_t(c+Lu)$ yields $t\log_2 L \ge \frac{D-2t}{t}\log_2 a_{t-1} - t - D\log_2 D = 2^{\Omega(t^2)}$.
+For any prime $p \mid a_{k-1}$ ($e = v_p(a_{k-1})\ge 1$), apply Lemma~\ref{lem:newton} to $P_{k-1}(N)=\sum_{j=0}^k P_jN^{k-j}$. Put $M_0=D-k+1$, and choose the least $m^*\in[M_0,D]$ at which the Newton-window expression is zero. Write $\ell=m^*-M_0$. Since $P_{k-1}=C_{k-1}Q_{k-1}$, division by $P_{k-1}$ has the same remainder $R_k$ as division by $Q_{k-1}$. Its Laurent expansion is
+\[
+\frac{N^D}{P_{k-1}(N)}
+=\widehat S_k(N)+\sum_{m\ge M_0}s_mN^{D-k-m},
+\qquad
+N^D=\widehat S_k(N)P_{k-1}(N)+R_k(N).
+\]
+Comparing the coefficient of $N^{k-1-\ell}$ in $R_k=P_{k-1}\sum_{m\ge M_0}s_mN^{D-k-m}$ gives
+\[
+[N^{k-1-\ell}]R_k
+=\sum_{j=0}^{\ell}P_js_{m^*-j}.
+\]
+The $j=0$ term has valuation $v_p(P_0s_{m^*})=-m^*a^*/b^*$. For every $1\le j\le\ell$, minimality of $m^*$ makes the Newton-window inequality strict at $m^*-j$, while the maximal-slope choice gives $b^*v_p(P_j)+ja^*\ge b^*e$. Thus every nonzero $j\ge1$ term has strictly larger valuation. The ultrametric inequality therefore gives
+\[
+v_p([N^{k-1-\ell}]R_k)
+=-m^*a^*/b^*
+\le-\frac{D-k+1}{k}e.
+\]
+Here is the coefficient comparison that invokes the ultrametric dominance step. Put $c_{k-1}=v_p(C_{k-1})$, $c_k=v_p(C_k)$, and let $j=\ell+1$. The coefficient of $N^{k-1-\ell}$ in $Q_{k-1}$ is $P_j/C_{k-1}$; if $P_j=0$, the corresponding coefficient of $m_k=\beta_kQ_{k-1}+\varepsilon_kR_k$ is just $\varepsilon_k[N^{k-1-\ell}]R_k$, so integrality of $C_km_k$ gives $c_k\ge-v_p([N^{k-1-\ell}]R_k)$. Otherwise put $v_\beta=v_p(\beta_k)$, $v_j=v_p(P_j)\ge0$, and $v_R=v_p([N^{k-1-\ell}]R_k)\le-M$, where $M=(D-k+1)e/k$. Since $C_km_k$ has integer coefficients, if $v_\beta+v_j-c_{k-1}>v_R$, the remainder term is the unique lowest-valuation term and hence $c_k+v_R\ge0$, giving $c_k\ge M$. In the complementary case,
+\[
+v_\beta+v_j-c_{k-1}\le v_R\le-M.
+\]
+The leading coefficient identity $a_k/C_k=\beta_k a_{k-1}/C_{k-1}$ and $a_k\in\mathbb Z$ give $c_k+v_\beta+e-c_{k-1}\ge0$. Combining these inequalities and $v_j\ge0$ yields $c_k\ge M+v_j-e\ge M-e$. Thus in all cases
+\[
+k\,v_p(C_k)\ge (D-2k+1)e.
+\]
+This is the content of the Lean~\texttt{s234\_ultrametric\_Ck\_dominance} inequality; in particular no lower bound on $v_p(\beta_k)$ is assumed. Multiplying over all $p \mid a_{k-1}$ gives $C_k^k \ge a_{k-1}^{D-2k+1}$, and $2^k a_k \ge 3 C_k$ yields $(2^k a_k)^k \ge 3^k a_{k-1}^{D-2k+1}$, so Lemma~\ref{lem:tower} gives $a_t \ge 2^{2^{t(\lfloor t/2\rfloor-1)}}$. The induction in its proof in fact establishes the stronger intermediate bounds
+\[
+a_j\ge2^{2^{j(\lfloor t/2\rfloor-1)}}\qquad(0\le j\le t),
+\]
+which we will use at $j=t-1$. For the final modulus bound, put $k=t$ and apply Lemma~\ref{lem:newton} to the primitive polynomial $P_{t-1}(c+x)$; translation preserves its content and its leading coefficient $a_{t-1}$. Choose an equality index
+\[
+m^*\in[D-2k,D-k-1],\qquad
+r:=D-k-m^*\in[1,k],
+\]
+which exists by the length-$k$ window assertion. Let $s_m$ be the inverse-series coefficients for $P_{t-1}(c+x)$, and let $\widehat S(x)$ be the polynomial part of $(c+x)^D/P_{t-1}(c+x)$. Its coefficient of $x^r$ is
+\[
+[x^r]\widehat S
+=\sum_{m=0}^{m^*}
+\binom{D}{k+r+m}c^{m^*-m}s_m.
+\]
+The last term is exactly $s_{m^*}$, since $k+r+m^*=D$. For every $m<m^*$, the global Newton-window inequality gives
+$v_p(s_m)\ge-ma^*/b^*-e>-m^*a^*/b^*-e=v_p(s_{m^*})$.
+All other factors in the sum are integers, so the $s_{m^*}$ term is the unique term of minimum $p$-adic valuation. Therefore
+\[
+v_p([x^r]\widehat S)=-m^*a^*/b^*-e
+\le-\frac{D-k}{k}e.
+\]
+Since $Q_{t-1}=P_{t-1}/C_{t-1}$, the quotient polynomial satisfies
+$S_t(c+x)=C_{t-1}\widehat S(x)$. Let $Y_t(u)$ be the rational polynomial to which the stabilized floor output $y_t(c+Lu)$ agrees for all sufficiently large integers $u$. Polynomial division gives
+\[
+\frac{(c+Lu)^D}{Q_{t-1}(c+Lu)}
+=S_t(c+Lu)+\frac{R_t(c+Lu)}{Q_{t-1}(c+Lu)},
+\qquad
+\frac{R_t(c+Lu)}{Q_{t-1}(c+Lu)}\longrightarrow0,
+\]
+because $\deg R_t<\deg Q_{t-1}$. The floor identity therefore shows that
+$Y_t(u)-S_t(c+Lu)$ is bounded on a tail. It is a rational polynomial in $u$, so it is constant; call this constant $\delta$. Hence
+$S_t(c+Lu)+\delta=Y_t(u)=y_t(c+Lu)\in\mathbb Z$
+for all sufficiently large integers $u$. A rational polynomial integer-valued on a tail is integer-valued on all integers: translate the tail to start at zero, take its forward differences there to obtain integer coefficients in the binomial basis, and use that $\binom{u}{j}\in\mathbb Z$ for every integer $u$. Applying Lemma~\ref{lem:polya}, and enlarging its factorial to $D!$, to the coefficient of $u^r$ gives
+\[
+D!\,L^r C_{t-1}[x^r]\widehat S\in\mathbb Z.
+\]
+Thus, for every prime $p\mid a_{t-1}$,
+\[
+k\,v_p(L)\ge r\,v_p(L)
+\ge\frac{D-k}{k}v_p(a_{t-1})
+-v_p(C_{t-1})-v_p(D!).
+\]
+Summing over these primes and using
+$C_{t-1}\le2^{k-1}a_{t-1}/3$ (from
+$3/2^{k-1}\le a_{t-1}/C_{t-1}$) yields
+\[
+k\log_2L
+\ge\frac{D-2k}{k}\log_2a_{t-1}
+-k-\log_2(D!)
+\ge\frac{D-2t}{t}\log_2a_{t-1}
+-t-D\log_2D
+=2^{\Omega(t^2)}.
+\]
+
 
 \emph{Part (2).} On $M_0 S_1(K)$, $h'=2X_0 K+g_0$ and $g'=2X_0 K-h_0$ satisfy $h'-g'=X_0$, hence $(h'+g')^2 - 4N = X_0^2 > 0$. For $4K > X_0$, $2(h'+g')-1 > X_0^2$, so $(h'+g'-1)^2 < 4N < (h'+g')^2$. The proof for $M_0 S_2(K)$ is identical with $h_2 - 4g_2 = X_0$ and $16N_2$.
 \end{proof}
 
 % ==============================================================================
-\section{$\Rring$-Pseudo-Division and $\Omega(\log n)$ Nested-Floor Lower Bounds}\label{sec:nested}
+\section{$\Rring$-Pseudo-Division and Conjectural Nested-Floor Bounds}\label{sec:nested}
 % ==============================================================================
 
-To establish $\Omega(\log n)$ lower bounds on a family that \emph{passes} the Square-Root Filter (Theorem~\ref{thm:barrier}(2)), we introduce a two-sided Thue--Morse sandwich family.
+We investigate a candidate two-sided Thue--Morse sandwich family intended to pass the Square-Root Filter (Theorem~\ref{thm:barrier}(2)); the quantitative lower-bound argument remains conjectural.
 
-\begin{definition}[Balanced Three-Way Thue--Morse Sandwich Family; Lean~\texttt{SandwichAndB02Filter.lean}]\label{def:sandwich}
-For each target bit-length $n$, choose two independent positive unimodular matrices $M_1 = M_1(t_n) = \begin{pmatrix}h_1 & g_1\\ a_1 & b_1\end{pmatrix}$ and $M_2 = M_2(t_n) = \begin{pmatrix}u_1 & u_2\\ v_1 & v_2\end{pmatrix}$ in $\SL_2(\Z_{>0})$ built from even-length prefixes ($t_n = \Theta(n)$) of the overlap-free Thue--Morse continued-fraction word $a_k = 1 + (s_2(k)\bmod 2)\in\{1,2\}$ so that $X_1 := h_1+g_1$, $Y_1 := a_1+b_1$, $U_2 := u_1+v_1$, $V_2 := u_2+v_2$ all lie in $[2^{n/6}, 2^{n/6+2}]$ (with $\gcd(X_1,Y_1)=\gcd(U_2,V_2)=1$). Varying $K \in [2^{n/6}, 2^{n/6+1}]$ defines
+\begin{definition}[Scaled two-sided Thue--Morse sandwich candidate; Lean~\texttt{SandwichAndB02Filter.lean}] \label{def:sandwich}
+Let $\omega_j=1+(s_2(j)\bmod 2)\in\{1,2\}$, and define
 \[
-M(K) \;:=\; M_1\cdot S_1(K)\cdot M_2 \;=\; \begin{pmatrix}h(K) & g(K)\\ a(K) & b(K)\end{pmatrix}\in\SL_2(\Z_{>0}),
+C_t^{(s)}:=\prod_{j=0}^{t-1}
+\begin{pmatrix}\omega_{j+s}&1\\1&0\end{pmatrix},
 \]
-producing the native primitive quadratic $f_K(X) = N(K)X^2 + (2E(K)-1)X + R(K)$ of~\eqref{eq:native-embed} with $N(K), E(K), R(K) < 2^n$.
+with factors in increasing order from left to right. For even $t_1,t_2$, set
+\[
+M_1=C_{t_1}^{(0)}=\begin{pmatrix}h_1&g_1\\a_1&b_1\end{pmatrix},
+\qquad
+M_2=(C_{t_2}^{(1000)})^{\mathsf T}
+=\begin{pmatrix}u_1&u_2\\v_1&v_2\end{pmatrix}.
+\]
+Thus $M_1,M_2$ are positive unimodular matrices for $t_1,t_2\ge2$. Their determinant identities imply $\gcd(X_1,Y_1)=\gcd(U_2,V_2)=1$. Put
+\[
+X_1=h_1+g_1,\quad Y_1=a_1+b_1,\quad
+U_2=u_1+v_1,\quad V_2=u_2+v_2.
+\]
+For each scale $m\ge1$, choose even prefix lengths $t_1,t_2$ as guaranteed by Lemma~\ref{lem:prefix-scale}; that lemma gives the explicit absolute constant $C=36$ in
+\[
+2^m\le X_1,Y_1,U_2,V_2\le 36\,2^m.
+\] Varying an integer $K\in[2^m,2^{m+1}]$ defines
+\[
+M(K):=M_1S_1(K)M_2
+=\begin{pmatrix}h(K)&g(K)\\a(K)&b(K)\end{pmatrix}\in\SL_2(\Z_{>0}),
+\]
+and the native primitive quadratic
+\[
+f_K(X)=N(K)X^2+(2E(K)-1)X+R(K)
+\]
+from~\eqref{eq:native-embed}, where $N=gh$, $E=hb$, and $R=ab$.
 \end{definition}
 
-Direct expansion yields $\det M(K)=1$ and leading $K^2$ terms
+\begin{lemma}[Uniform even-prefix scale selection]\label{lem:prefix-scale}
+For every shift $s\ge0$ and every integer $m\ge1$, there is an even $t\ge2$ such that, if
+$C_t^{(s)}=\begin{pmatrix}h&g\\a&b\end{pmatrix}$ and
+$X_t=h+g$, $Y_t=a+b$, then
 \[
-N(K) = 4U_2V_2 X_1^2 K^2 + O(K), \quad E(K) = 4U_2V_2 X_1Y_1 K^2 + O(K), \quad R(K) = 4U_2V_2 Y_1^2 K^2 + O(K),
+2^m\le X_t,Y_t\le36\,2^m.
 \]
-so every nonzero $W \in \Rring$ of degree $d=\deg_{\Rring}(W)$ satisfies $W(K) = (4U_2V_2)^d\Phi_W(X_1,Y_1)K^{2d} + O(K^{2d-1})$. Note that if $W$ is allowed arbitrary $\Theta(n)$-bit coefficients (such as $W = Y_1^2 N - X_1^2 R$), $\Phi_W(X_1,Y_1)$ can vanish and $\deg_K W(K)$ can drop to~$1$. However, for any nonzero $W \in \Rring$ whose integer coefficients all have magnitude $< \min(X_1,Y_1)$ (in particular, bit-length $< n/6$), $\gcd(X_1,Y_1)=1$ and the Rational Root Theorem applied to $\Phi_W\not\equiv 0$ guarantee $\Phi_W(X_1,Y_1)\neq 0$, forcing $\deg_K W(K) = 2d$ to be strictly \emph{even}. Meanwhile, by Lemma~\ref{lem:unique}, any valid factorization must output $\pm h(K)$ or $\pm g(K)$, both of \emph{odd} degree~$1$ in $K$. Moreover, while $\lim_{K\to\infty} h(K)/g(K) = U_2/V_2 \in \Q$ for fixed $M_2$, the $\Theta(n)$-bit rational convergent $U_2/V_2$ approximates the non-quadratic Thue--Morse irrational to $O(2^{-n/3})$, defeating generalized Fermat factorization and all fixed bounded-height quadratic-remainder tables on $K \in [2^{n/6}, 2^{n/6+1}]$.
+Consequently the two even prefix lengths in Definition~\ref{def:sandwich} can be chosen so that
+$2^m\le X_1,Y_1,U_2,V_2\le36\,2^m$.
 
-\begin{lemma}[$\Rring$-Pseudo-Division Dichotomy]\label{lem:Rpseudodiv}
-Let $P,Q \in \Rring$ with $\deg_{\Rring}(P) > \deg_{\Rring}(Q) \ge 0$, and write $\Phi_Q = \gamma_Q \Phi_Q^{\mathrm{prim}}$ ($\gamma_Q = \cont(\Phi_Q)$). Iteratively cancelling $G_t = \gcd_{\Z[x,y]}(\Phi_{P_t}, \Phi_Q)$ and lifting $\Psi_t = \Phi_{P_t}/\Phi_Q^{\mathrm{prim}}$ into $\Rring$ via $x^{2i}y^{2j}\mapsto N^iR^j$ and $x^{2i+1}y^{2j+1}\mapsto E N^i R^j$ terminates in at most $\Delta d = \deg_{\Rring}(P)-\deg_{\Rring}(Q)$ steps with an exact identity $C\cdot P = A_{\mathrm{alg}}\cdot Q + P_{\mathrm{rem}}$ in $\Rring$ ($C \mid \gamma_Q^{\Delta d}$), yielding an exhaustive dichotomy:
-\begin{itemize}
-\item \textbf{Case~A ($\deg_{\Rring}(P_{\mathrm{rem}}) > \deg_{\Rring}(Q)$ and $\deg \widetilde{\Phi}_Q \ge 1$):} $\Res(\widetilde{\Phi}_{P_{\mathrm{rem}}}^{\mathrm{prim}}, \widetilde{\Phi}_Q^{\mathrm{prim}}) \neq 0$, and for $\Delta := \deg_{\Rring}(P_{\mathrm{rem}})-\deg_{\Rring}(Q) \ge 1$ with $\gcd(U_2V_2, \widetilde{\Phi}_Q^{\mathrm{prim}}(X_1,Y_1))=1$, the $\Q[K]$-quotient $A(K)$ of $P(K)/Q(K)$ has $K^{2\Delta}$-coefficient denominator
+\begin{proof}
+Write $q_j=\omega_{j+s}\in\{1,2\}$ and
+$A(q)=\begin{pmatrix}q&1\\1&0\end{pmatrix}$. Let
+$C_t=A(q_0)\cdots A(q_{t-1})
+=\begin{pmatrix}h_t&g_t\\a_t&b_t\end{pmatrix}$, and let $S_t$ be the sum of its four entries. For $t\ge1$, write its row sums as $X_t,Y_t$ and its column sums as $U_t,V_t$.
+
+Since
 \[
-\denom\bigl(\mathrm{coeff}_{K^{2\Delta}}(A)\bigr) \;\ge\; \frac{|\widetilde{\Phi}_Q^{\mathrm{prim}}(X_1,Y_1)|}{(\gamma_P/\gcd(\gamma_P,C\gamma_Q))\cdot 4^\Delta\cdot |\Res(\widetilde{\Phi}_{P_{\mathrm{rem}}}^{\mathrm{prim}},\widetilde{\Phi}_Q^{\mathrm{prim}})|} \;\gg\; 2^{\Omega(\log X_1)}.
+C_{t+1}=C_tA(q_t),\qquad
+(h',g',a',b')=(q_th+g,\ h,\ q_ta+b,\ a),
 \]
-\item \textbf{Case~B ($\deg_{\Rring}(P_{\mathrm{rem}}) \le \deg_{\Rring}(Q)$):} On every residue class $K \equiv K_0 \pmod C$ (for $K \ge K_{\mathrm{thr}}$), $\lfloor P(K)/Q(K)\rfloor$ freezes identically to $\frac{1}{C}(A_{\mathrm{alg}}(N,E,R)-r_0) + c_0 \in \frac{1}{C}\Rring$. When $\gamma_Q = 1$ (e.g., $Q=N$ or $Q=N+1$), $C=1$ and no modulus restriction is required.
-\end{itemize}
+the column sums obey
+\[
+U_{t+1}=q_tU_t+V_t,\qquad V_{t+1}=U_t.
+\]
+At $t=1$, $U_1=q_0+1$ and $V_1=1$, so $U_1\ge V_1$ and $U_1\le3V_1$. The recurrence and $1\le q_t\le2$ preserve both inequalities: $U_{t+1}\ge V_{t+1}$ and
+$U_{t+1}\le3U_t=3V_{t+1}$.
+
+For the row sums, at $t=2$ we have
+\[
+(h_2,g_2,a_2,b_2)=(q_0q_1+1,\ q_0,\ q_1,\ 1).
+\]
+Thus $h_2\ge a_2$, $g_2\ge b_2$, $h_2\le3a_2$, and $g_2\le3b_2$. These four entrywise inequalities are preserved by the displayed entry recurrence: the new first-column inequalities follow by adding $q_t$ times the old first-column entries to the old second-column entries, and the new second-column inequalities are exactly the old first-column inequalities. Consequently, for every $t\ge2$,
+\[
+X_t\ge Y_t,\qquad X_t\le3Y_t.
+\]
+
+Because $S_t=U_t+V_t$ and $U_t\ge V_t$, we have $U_t\ge S_t/2$. Also $U_t\le S_t$. Therefore
+\[
+S_{t+1}=S_t+q_tU_t,\qquad
+\frac32S_t\le S_{t+1}\le3S_t.
+\]
+In particular $S_{2r}\to\infty$. Choose the least $r\ge1$ with $S_{2r}\ge4\cdot2^m$. By minimality and the two-step upper growth bound,
+\[
+4\cdot2^m\le S_{2r}<9\cdot4\cdot2^m=36\cdot2^m.
+\]
+The lower growth bound also gives $t=O(m)$ for the selected prefix. Finally, $X_{2r}\le3Y_{2r}$ implies
+$Y_{2r}\ge S_{2r}/4\ge2^m$, and $X_{2r}\ge Y_{2r}$. Both row sums are at most $S_{2r}<36\cdot2^m$. This proves the assertion for every shift. Since $M_2=(C_{t_2}^{(1000)})^{\mathsf T}$, its column sums $U_2,V_2$ are exactly the row sums of $C_{t_2}^{(1000)}$.
+\end{proof}
 \end{lemma}
 
-\begin{theorem}[$\Omega(\log n)$ Lower Bounds for Nested Rational Floors]\label{thm:nested}
-Consider any depth-$T$ $\MB$ computation tree solving complete quadratic integer factorization on $n$-bit inputs. Allow arbitrary nested scale-invariant floors and arbitrary $\gamma_Q=1$ Case-B floors before layer~$1$, and an arbitrary floor-free algebraic tree after the final floor layer. Then there exists an absolute constant $c_0 > 0$ such that:
-\begin{enumerate}
-\item \emph{(Parallel arbitrary rational floors and remainders.)} If layer~$1$ executes $f$ parallel arbitrary rational floors $y_i = \lfloor P_i(a,b,c)/Q_i(a,b,c)\rfloor$ and remainders $P_i \bmod Q_i$, then $T \ge c_0 \log_2 n - O_f(\log\log n)$ for constant $f$, and $T = \Omega(\log n / \log\log n)$ for $f \le T$.
-\item \emph{(Two-layer adaptive bilinear rational-divisor nesting.)} If layer~$1$ computes $y_1 = \lfloor P_1/Q_1\rfloor$, branches via arbitrary algebraic comparisons on $(a,b,c,y_1)$ to a node $v$, and layer~$2$ computes $y_2 = \lfloor (A_v y_1 + B_v)/Q_{2,v}\rfloor$, then $T \ge c_0 \log_2 n - O(\log\log n)$.
-\item \emph{(Two-layer affine-denominator nesting.)} If layer~$2$ computes $y_2 = \lfloor P_2/(C_1 y_1 + C_0)\rfloor$ with non-cancelling $q_0 = C_1 A_1 + C_0$, $g = \deg_K(q_0)-\deg_K(C_1)\ge 2$, and $\Delta_2 = \deg_K(P_2)-\deg_K(q_0) < 2g$, then $T = \Omega(\log n)$.
-\item \emph{(Unbounded-depth Euclidean remainder chains.)} If any Case-A floor $y_1 = \lfloor P_1/Q_1\rfloor$ is followed by an unbounded depth (up to $T$) nested Euclidean remainder chain $r_0=Q_1$, $r_1=P_1-y_1 Q_1$, $y_{j+1}=\lfloor r_{j-1}/r_j\rfloor$, $r_{j+1}=r_{j-1}-y_{j+1}r_j$, then $T \ge c_0 \log_2 n - O(\log\log n)$.
-\end{enumerate}
-\end{theorem}
+\[
+\begin{aligned}
+h(K)&=2X_1U_2K+g_1u_1-h_1v_1,\\
+g(K)&=2X_1V_2K+g_1u_2-h_1v_2,\\
+a(K)&=2Y_1U_2K+b_1u_1-a_1v_1,\\
+b(K)&=2Y_1V_2K+b_1u_2-a_1v_2.
+\end{aligned}
+\]
+The constant terms satisfy
+\[
+\begin{aligned}
+|g_1u_1-h_1v_1|&\le(g_1+h_1)(u_1+v_1)=X_1U_2,\\
+|g_1u_2-h_1v_2|&\le X_1V_2,\\
+|b_1u_1-a_1v_1|&\le Y_1U_2,\\
+|b_1u_2-a_1v_2|&\le Y_1V_2.
+\end{aligned}
+\]
+Thus, for $K\ge1$, the four entries obey
+\[
+\begin{aligned}
+X_1U_2K&\le h(K)\le3X_1U_2K,\\
+X_1V_2K&\le g(K)\le3X_1V_2K,\\
+Y_1U_2K&\le a(K)\le3Y_1U_2K,\\
+Y_1V_2K&\le b(K)\le3Y_1V_2K.
+\end{aligned}
+\]
+In particular, these bounds remain valid even when one or more constant terms are negative. Consequently
+\[
+\begin{aligned}
+X_1^2U_2V_2K^2&\le N(K)\le9X_1^2U_2V_2K^2,\\
+X_1Y_1U_2V_2K^2&\le E(K)\le9X_1Y_1U_2V_2K^2,\\
+Y_1^2U_2V_2K^2&\le R(K)\le9Y_1^2U_2V_2K^2.
+\end{aligned}
+\]
+Under the scale assumptions above and $K\in[2^m,2^{m+1}]$, all three coefficient bit-lengths are $6m+O_C(1)$. Thus the natural input-size parameter is $n=6m+O_C(1)$; the earlier requirement that all six factors be at least $2^{n/6}$ while also requiring $N<2^n$ is inconsistent and is withdrawn.
 
-\begin{proof}[Proof Sketch]
-On the balanced sandwich family $M(K)$ (Definition~\ref{def:sandwich}), a depth-$T$ $\MB$ program (with free constants $\{0,1\}$ only) constructs polynomials in $\Rring$ of degree $\le 2^{O(T)}$ and integer-coefficient bit-length $\le 2^{C T}$ for an absolute constant $C$. Choosing $c_0 > 0$ small enough ensures that for $T \le c_0 \log_2 n$, every reachable nonzero $W \in \Rring$ (including after Case-B freezing and small-rational specialization) has all integer coefficients strictly smaller than $2^{n/6} \le \min(X_1, Y_1)$. By the Rational Root Theorem ($\gcd(X_1,Y_1)=1$), $\Phi_W(X_1,Y_1)\neq 0$, so $\deg_K W(K) = 2\deg_{\Rring}(W)$ is strictly \emph{even}, whereas any valid factor $\pm h(K)$ has \emph{odd} degree~$1$ in $K$.
+The ratios $X_1/Y_1$ and $U_2/V_2$ are mediants of adjacent convergents of the two shifted Thue--Morse continued fractions. For partial quotients in $\{1,2\}$, consecutive denominators satisfy $q_t\ge q_{t-1}$ and $q_t\le3q_{t-1}$; the adjacent-convergent interval has length $1/(q_tq_{t-1})\le16/(q_t+q_{t-1})^2$. Since the mediant denominator is the corresponding row sum, Lemma~\ref{lem:prefix-scale} gives an error at most $16\cdot2^{-2m}=2^{-n/3+O(1)}$ for each ratio. The transpose in the definition of $M_2$ is important: without it, the column-sum ratio used in the matrix product need not converge to the continued-fraction limit.
 
-\emph{(1)} By Lemma~\ref{lem:Rpseudodiv}, each floor is either Case~B (freezes to an $\Rring$-polynomial on residue classes mod $M_{\mathrm{all}}$) or Case~A (remainder denominator $\ge 2^{\Omega(\log X_1)}$). Modding out Case-B linear dependencies, quantitative Weyl equidistribution~\cite[Prop.~4.3]{GT12} implies the remaining Case-A fractional parts $(\theta_1,\dots,\theta_{a'})$ equidistribute on $\T^{a'}$ over $K\in[2^{n/6},2^{n/6+1}]$. By Remez--Markov, we pick a small open box $\mathcal{C}'\subset\T^{a'}$ avoiding all $\le 3^{T+1}$ comparison zero-loci; evaluating at a small-denominator rational point in $\mathcal{C}'$ collapses the output equation to $A(K) = \pm h(K) B(K)$ with $A,B \in \Rring$ of bounded coefficient height $< 2^{n/6}$ on $> \deg$ values of $K$, contradicting the even/odd $K$-degree parity!
+For $W\in\Rring$, let $\Phi_W$ denote its homogeneous top form as in Definition~\ref{def:Rring}. If $W\ne0$ and its integer coefficients have magnitude below $\min(X_1,Y_1)$, the Rational Root Theorem and $\gcd(X_1,Y_1)=1$ show that $\Phi_W(X_1,Y_1)\ne0$. This is only a non-vanishing statement: it gives the lower bound $|\Phi_W(X_1,Y_1)|\ge1$, not a bound of the form $X_1^\delta$. For example, the shift-$0$ prefix at scale $m=3$ has $(X_1,Y_1)=(64,45)$, while the height-$25$ quadratic form
+\[
+\Phi(x,y)=x^2-19xy+25y^2
+\]
+satisfies $\Phi(64,45)=1$ and all three coefficients have magnitude below $\min(64,45)$. This illustrates that the coefficient-height/Rational-Root-Theorem argument alone supplies no power-size estimate; any asymptotic lower bound must exploit additional restrictions on reachable denominators. In fact, with $Q=N-19E+25R$ and $P=R^2$, the pair is Case~A for the pseudo-division routine, and the leading-coefficient denominator in Lemma~\ref{lem:caseA-denominator} is exactly $1$ at this prefix. Such a quantitative lower bound is needed for the proposed Case-A denominator estimate and is not established here. In particular, the parity-of-$K$-degree argument is conditional on a separate quantitative height estimate for all reachable $W$.
 
-\emph{(2)--(3)} Assume $y_1$ is Case~A (else $y_2$ reduces to~(1)). For bilinear $y_2 = \lfloor(A_v y_1+B_v)/Q_{2,v}\rfloor$, choosing a clean $\theta_1$-interval routing to one node $v^*$ and embedding $(\theta_1,\theta_2)$ into the 3D Heisenberg nilmanifold, Green--Tao~\cite[Thm.~2.9]{GT12} forces a nontrivial integer combination of the inner and outer phase coefficients to lie in Case~B. In the resulting decoupling identity, all $\delta_1$-cross terms cancel identically, collapsing $y_2$ into $\operatorname{Frac}(\Rring)$ and reducing to 1D Weyl on $\theta_1$. The affine-denominator case $\Delta_2 < 2g$ truncates at $O(\theta_1)$ and reduces directly to~(2).
+\begin{lemma}[Uniform low-height quadratic form with value one]\label{lem:low-height-one}
+Let $X,Y$ be coprime positive integers with $Y\ge4$ and
+$Y\le X<3Y/2$. Then there are integers $A,B,C$ such that
+\[
+|A|,|B|,|C|<Y,\qquad AX^2+BXY+CY^2=1.
+\]
+\end{lemma}
+\begin{proof}
+Put $v=(X^2,XY,Y^2)$ and $D=X^4+X^2Y^2+Y^4$.
+Since $\gcd(X,Y)=1$, we have $\gcd(X^2,XY,Y^2)=1$, so there is
+$z_0\in\mathbb Z^3$ with $v\cdot z_0=1$.
+The integer kernel of $v$ has basis
+\[
+e_1=(Y,-X,0),\qquad e_2=(Y,Y-X,-X).
+\]
+Indeed, if $rX^2+sXY+tY^2=0$, reduction modulo $Y$ gives $Y\mid r$;
+writing $r=Yr_0$, reduction modulo $X$ gives $X\mid t$; substitution
+then expresses $(r,s,t)$ uniquely as an integer combination of
+$e_1,e_2$.
+Let $p=v/D$. Since $v\cdot(z_0-p)=0$, write
+$z_0-p=\alpha e_1+\beta e_2$ with real $\alpha,\beta$.
+Choose integers $r,s$ so that
+$\alpha':=\alpha-r,\ \beta':=\beta-s\in[-1/2,1/2)$, and put
+$z=z_0-re_1-se_2=(A,B,C)$.
+Then $z\in\mathbb Z^3$, $v\cdot z=1$, and
+\[
+A=p_1+Y(\alpha'+\beta'),\quad
+B=p_2-X\alpha'+(Y-X)\beta',\quad
+C=p_3-X\beta'.
+\]
+Here $0<p_1<1$, $0<p_2\le1/(3XY)<1/2$, and
+$0<p_3\le1/Y^2\le1/16$.
+Since $\alpha'+\beta'\in[-1,1)$, we have
+$-Y<A<Y+1$. The integer $A$ cannot equal $Y$, because reducing
+$AX^2+BXY+CY^2=1$ modulo $Y$ would give $0\equiv1\pmod Y$.
+Thus $|A|<Y$.
 
-\emph{(4)} Restricting $\theta_1$ to the golden-ratio cylinder $I_{[1,\dots,1]}\subset(0,1)$ of width $\Theta(\varphi^{-2T})$ freezes every Euclidean quotient $y_2=\dots=y_T=1$, making all remainders $r_j$ $\Z$-linear in $(Q_1,r_1)$; 1D Weyl on $\theta_1$ then forces $T \ge c_0\log_2 n - O(\log\log n)$.
+Using $Y\le X<3Y/2$ and the integrality of $X,Y$,
+\[
+-Y<p_2-X+Y/2<B
+\le p_2+X-Y/2<Y.
+\]
+The last strict inequality follows from
+$X-Y/2\le Y-1/2$ and $p_2<1/2$.
+Finally,
+\[
+-Y<-X/2+p_3<C\le X/2+p_3<Y,
+\]
+because $X/2<3Y/4$ and $p_3\le1/16$.
+This proves the coefficient bounds.
 \end{proof}
 
-\begin{remark}[Hyperbolic Remainder Boundary]
-The exact analytic boundary of two-layer rational-divisor nesting is the hyperbolic remainder floor $y_2 = \lfloor P_2/(P_1 - y_1 Q_1)\rfloor$ with $\deg_{\Rring}(P_2) > \deg_{\Rring}(Q_1)$, where $P_2/r_1$ exhibits a $1/\theta_1$ pole coupled with non-vanishing $O(K^{2\Delta_2-1})$ remainders. Moreover, pinning $r_1(K,L)$ to a small constant on a two-parameter family $(K,L)\in[1,2^{n/4}]^2$ has expected solution count $2^{n/2}/Q_1 = O(1)$, ruling out algebraic constant-remainder bypasses.
+For both shifts $s=0$ and $s=1000$, the first two partial quotients are
+$q_s=1$ and $q_{s+1}=2$. Thus for every even prefix $t\ge4$,
+writing $C_t^{(s)}=A(1)A(2)D_t$ with $D_t$ positive, and denoting
+the row sums of $D_t$ by $r_1,r_2>0$, gives
+\[
+X_t=3r_1+r_2,\qquad Y_t=2r_1+r_2,
+\qquad Y_t\le X_t<\tfrac32Y_t.
+\]
+The prefix-scale lemma also gives $Y_t\ge4$. Consequently
+Lemma~\ref{lem:low-height-one} applies at every selected scale:
+there is a degree-one form
+$\Phi_{Q_m}(x,y)=A_mx^2+B_mxy+C_my^2$ with coefficient height
+strictly below $Y_1$ and $\Phi_{Q_m}(X_1,Y_1)=1$.
+Since $A_m\not\equiv0\pmod{Y_1}$, the form is not divisible by $y$;
+taking $P=R^2$ makes this a Case-A pair with reduced leading
+denominator exactly $1$. The coefficients $(A_m,B_m,C_m)$ depend on
+the scale. This is therefore a uniform obstruction to any denominator
+bound based only on degree and coefficient height, not a counterexample
+to a bound restricted to forms generated by one fixed low-depth
+computation tree.
+
+\begin{lemma}[Exact $\Rring$-pseudo-division dichotomy and termination]\label{lem:R-pseudodiv}
+Let $P,Q\in\Rring$ with $d_P:=\deg_R(P)>d_Q:=\deg_R(Q)\ge0$.
+At a stage with current remainder $P_t$ of degree $d>d_Q$, let
+\[
+\Phi_{P_t}=G\Psi_P,\qquad \Phi_Q=G\Psi_Q
+\]
+be the homogeneous gcd decomposition, with $G$ primitive and the two
+quotients integral. Then exactly one of the following occurs:
+\begin{enumerate}
+\item If $\deg\Psi_Q\ge1$, the forms $\Psi_P,\Psi_Q$ are coprime, so their
+homogeneous resultant is nonzero. This is the Case-A stopping condition.
+\item If $\deg\Psi_Q=0$, write $\Psi_Q=c\in\mathbb Z\setminus\{0\}$.
+Then $|c|=\operatorname{cont}(\Phi_Q)$. There is a unique homogeneous
+$S_t\in\Rring$ whose top form is
+$\Phi_{S_t}=\operatorname{sgn}(c)\Psi_P$, and
+\[
+P_{t+1}:=|c|P_t-S_tQ
+\]
+satisfies $\deg_R(P_{t+1})<d$.
+\end{enumerate}
+Starting with $C_0=1$, $A_0=0$, and $P_0=P$, update
+\[
+C_{t+1}=|c|C_t,\qquad
+A_{t+1}=|c|A_t+S_t,\qquad
+P_{t+1}=|c|P_t-S_tQ
+\]
+at each Case-B step. The exact identity
+$C_tP=A_tQ+P_t$ is preserved. Hence after at most $d_P-d_Q$
+Case-B steps, the procedure either stops in Case A or reaches
+$\deg_R(P_t)\le d_Q$.
+
+\begin{proof}
+The top-form map is multiplicative on leading terms: the associated graded
+relation of $\Rring$ is $E^2=NR$, so
+$\Phi_{UV}=\Phi_U\Phi_V$ whenever the top degrees add. If
+$\deg\Psi_Q=0$, then $\Phi_Q=cG$ with $G$ primitive, hence
+$|c|=\operatorname{cont}(\Phi_Q)$. By the degree-by-degree identification of homogeneous elements of $\Rring$
+with even-degree binary forms, $\operatorname{sgn}(c)\Psi_P$ is the
+top form of a unique homogeneous $S_t\in\Rring$. Consequently
+\[
+\Phi_{S_tQ}
+=\operatorname{sgn}(c)\Psi_P\cdot Gc
+=|c|\Phi_{P_t},
+\]
+so the top form of $P_{t+1}$ vanishes and its $R$-degree strictly drops.
+The displayed update preserves $C_tP=A_tQ+P_t$ by direct substitution.
+Since the degree is a nonnegative integer above $d_Q$ at every Case-B
+iteration and drops by at least one, there are at most $d_P-d_Q$ such
+iterations. If $\deg\Psi_Q\ge1$, maximality of $G$ makes the residual
+forms coprime, which is equivalent to nonvanishing of their resultant.
+\end{proof}
+\end{lemma}
+
+\begin{lemma}[Exact leading-coefficient denominator identity]\label{lem:caseA-denominator}
+Let
+\[
+M_1=\begin{pmatrix}h_1&g_1\\a_1&b_1\end{pmatrix},\qquad
+M_2=\begin{pmatrix}u_1&u_2\\v_1&v_2\end{pmatrix}
+\]
+be positive matrices in $\mathrm{SL}_2(\mathbb Z)$, and set
+\[
+X_1=h_1+g_1,\quad Y_1=a_1+b_1,\quad
+U_2=u_1+v_1,\quad V_2=u_2+v_2.
+\]
+For $M(K)=M_1S_1(K)M_2$ with
+$S_1(K)=\begin{pmatrix}2K&2K-1\\2K+1&2K\end{pmatrix}$,
+write $M(K)=\begin{pmatrix}h(K)&g(K)\\a(K)&b(K)\end{pmatrix}$ and
+$N(K)=g(K)h(K)$, $E(K)=h(K)b(K)$, $R(K)=a(K)b(K)$.
+Let $P,Q\in\Rring$ have $\deg_R(P)=d_P>\deg_R(Q)=d_Q$, and put
+$\delta=d_P-d_Q$. Write
+$P_K=P(N(K),E(K),R(K))$ and $Q_K=Q(N(K),E(K),R(K))$.
+Assume $\Phi_P(X_1,Y_1)\Phi_Q(X_1,Y_1)\ne0$, and let
+\[
+\Phi_P=G\widetilde\Phi_P,\qquad
+\Phi_Q=G\widetilde\Phi_Q
+\]
+be their homogeneous gcd decomposition with $G$ primitive. Then $G(X_1,Y_1)\ne0$ and the leading coefficient of the polynomial quotient
+of $P_K$ by $Q_K$ in $\mathbb Q[K]$ is
+\[
+(4U_2V_2)^\delta
+\frac{\widetilde\Phi_P(X_1,Y_1)}
+     {\widetilde\Phi_Q(X_1,Y_1)}.
+\]
+Provided the displayed numerator and denominator are nonzero, its reduced
+denominator is exactly
+\[
+\frac{|\widetilde\Phi_Q(X_1,Y_1)|}
+{\gcd\!\left(
+|\widetilde\Phi_Q(X_1,Y_1)|,\,
+(4U_2V_2)^\delta
+|\widetilde\Phi_P(X_1,Y_1)|
+\right)}.
+\]
+
+\begin{proof}
+The leading coefficients of $N(K),E(K),R(K)$ are respectively
+$4X_1^2U_2V_2$, $4X_1Y_1U_2V_2$, and $4Y_1^2U_2V_2$.
+By homogeneity, for every $W\in\Rring$ of $R$-degree $d$ the coefficient of
+$K^{2d}$ in $W(N(K),E(K),R(K))$ is
+$(4U_2V_2)^d\Phi_W(X_1,Y_1)$. The leading-coefficient ratio for $P_K/Q_K$
+is therefore $(4U_2V_2)^\delta\Phi_P(X_1,Y_1)/\Phi_Q(X_1,Y_1)$.
+The common factor $G(X_1,Y_1)$ cancels, giving the stated rational number.
+For integers $A$ and nonzero $B$, the denominator of $A/B$ in lowest terms
+is $|B|/\gcd(|A|,|B|)$; applying this with
+$A=(4U_2V_2)^\delta\widetilde\Phi_P(X_1,Y_1)$ and
+$B=\widetilde\Phi_Q(X_1,Y_1)$ proves the formula.
+\end{proof}
+\end{lemma}
+
+\begin{lemma}[Shift-avoiding Case-A denominator growth for a fixed pair]\label{lem:caseA-shift-avoid}
+Let $\widetilde P,\widetilde Q\in\mathbb Z[x,y]$ be coprime homogeneous
+forms of degrees $p$ and $q\ge1$, and let $\delta\ge1$. Write
+\[
+C_s^{(0)}=
+\begin{pmatrix}h_s&g_s\\a_s&b_s\end{pmatrix}
+\qquad(s\ge2\text{ even})
+\]
+for the Thue--Morse prefix matrices from
+Definition~\ref{def:sandwich}, and put
+\[
+L_{1,s}(x,y)=b_sx-g_sy,\qquad
+L_{2,s}(x,y)=-a_sx+h_sy.
+\]
+There exists an even shift
+$s\in\{2,4,\ldots,2(q+1)\}$ for which
+\[
+\operatorname{Res}(\widetilde Q,L_{1,s})\,
+\operatorname{Res}(\widetilde Q,L_{2,s})\ne0.
+\]
+Fix such an $s$. For each $m$, choose an even $t=t(m)$ by
+Lemma~\ref{lem:prefix-scale} for the shifted sequence starting at $s$,
+and write
+\[
+C_t^{(s)}=\begin{pmatrix}h&g\\a&b\end{pmatrix},\qquad
+U=h+g,\quad V=a+b.
+\]
+Set $C_{s+t}^{(0)}=C_s^{(0)}C_t^{(s)}$ and let $X,Y$ be its row sums.
+Then
+\[
+U=L_{1,s}(X,Y),\qquad V=L_{2,s}(X,Y),\qquad
+\gcd(X,Y)=1,\qquad Y\longrightarrow\infty.
+\]
+The associated two-sided sandwich is precisely
+$M_1=C_{s+t}^{(0)}$ and $M_2=(C_t^{(s)})^{\mathsf T}$,
+so the column sums of $M_2$ are the row sums $U,V$ of $C_t^{(s)}$.
+Moreover, since $2^m\le U,V\le36\cdot2^m$, positivity of $C_s^{(0)}$
+gives
+\[
+(h_s+g_s)2^m\le X\le36(h_s+g_s)2^m,\qquad
+(a_s+b_s)2^m\le Y\le36(a_s+b_s)2^m.
+\]
+Thus $X,Y,U,V$ all have bit length $m+O_s(1)$, and the associated
+sandwich inputs retain bit length $n=6m+O_s(1)$.
+For the exact Case-A denominator
+\[
+D_m=
+\frac{|\widetilde Q(X,Y)|}
+{\gcd\!\left(
+|\widetilde Q(X,Y)|,\,
+4^\delta U^\delta V^\delta
+|\widetilde P(X,Y)|
+\right)},
+\]
+put
+\[
+R_0=|\operatorname{Res}(\widetilde Q,\widetilde P)|,\quad
+R_1=|\operatorname{Res}(\widetilde Q,L_{1,s})|,\quad
+R_2=|\operatorname{Res}(\widetilde Q,L_{2,s})|.
+\]
+Then
+\[
+D_m\ge
+\frac{|\widetilde Q(X,Y)|}{4^\delta R_0R_1^\delta R_2^\delta}
+\gg_{\widetilde P,\widetilde Q,s,\delta}Y^q.
+\]
+The shift $s$ is fixed as $m$ varies, but may depend on the
+fixed Case-A pair $(\widetilde P,\widetilde Q)$.
+\end{lemma}
+\begin{proof}
+For even $s$, the two roots of $L_{1,s}$ and $L_{2,s}$ in
+$\mathbb P^1(\mathbb Q)$ are respectively $g_s/b_s$ and $h_s/a_s$.
+The continuant formula identifies these with the consecutive finite
+convergents
+\[
+[q_0;q_1,\ldots,q_{s-2}]
+\quad\text{and}\quad
+[q_0;q_1,\ldots,q_{s-1}],
+\qquad q_j=\omega_j.
+\]
+As $s$ ranges over $2,4,\ldots,2(q+1)$, these are $2q+2$
+distinct convergents. A nonzero homogeneous form of degree $q$
+has at most $q$ projective roots, counted with multiplicity.
+Consequently at least one of the $q+1$ pairs has neither root
+among the roots of $\widetilde Q$. For this $s$, both displayed
+resultants with the linear forms are nonzero.
+
+The matrix product identity
+$C_{s+t}^{(0)}=C_s^{(0)}C_t^{(s)}$ gives
+\[
+\binom XY=
+\begin{pmatrix}h_s&g_s\\a_s&b_s\end{pmatrix}
+\binom UV.
+\]
+Since $\det C_s^{(0)}=1$, inversion gives the two asserted
+linear identities. Also $\gcd(X,Y)=1$, because any common divisor
+divides $h_{s+t}Y-a_{s+t}X
+=h_{s+t}b_{s+t}-g_{s+t}a_{s+t}=1$.
+
+For coprime homogeneous forms $F,G$ and coprime integers $X,Y$,
+the Sylvester adjugate identities imply
+\[
+\gcd(F(X,Y),G(X,Y))\mid |\operatorname{Res}(F,G)|.
+\]
+Apply this to $(\widetilde Q,\widetilde P)$,
+$(\widetilde Q,L_{1,s})$, and $(\widetilde Q,L_{2,s})$.
+The elementary inequality
+$\gcd(A,BCD)\le\gcd(A,B)\gcd(A,C)\gcd(A,D)$,
+applied with the indicated powers, yields
+\[
+\gcd\!\left(\widetilde Q(X,Y),
+4^\delta U^\delta V^\delta\widetilde P(X,Y)\right)
+\le4^\delta R_0R_1^\delta R_2^\delta.
+\]
+
+Finally, the row-sum ratio $X/Y$ is the finite continued fraction
+$[q_0;q_1,\ldots,q_{s+t-2},q_{s+t-1}+1]$ and therefore tends,
+as $t\to\infty$, to
+\[
+\alpha_{\rm TM}=[q_0;q_1,q_2,\ldots].
+\]
+Queff\'elec proved that this Thue--Morse continued fraction is
+transcendental~\cite{Que98}. Hence
+$\widetilde Q(\alpha_{\rm TM},1)\ne0$, and
+\[
+\frac{|\widetilde Q(X,Y)|}{Y^q}
+=\left|\widetilde Q(X/Y,1)\right|
+\longrightarrow
+|\widetilde Q(\alpha_{\rm TM},1)|>0.
+\]
+The claimed lower bound follows.
+\end{proof}
+
+\begin{lemma}[Logarithmic matrix compression of shifted Thue--Morse blocks]\label{lem:tm-block-compression}
+Let $t_j=s_2(j)\bmod2$ be the Thue--Morse word and put
+\[
+S(q)=\begin{pmatrix}q&1\\1&0\end{pmatrix},\qquad
+P_k^{(e)}=\prod_{j=0}^{2^k-1}S(1+(t_j\oplus e)),
+\quad e\in\{0,1\},
+\]
+where products are taken in increasing order of $j$. Then
+\[
+P_0^{(0)}=S(1),\quad P_0^{(1)}=S(2),\qquad
+P_{k+1}^{(0)}=P_k^{(0)}P_k^{(1)},\quad
+P_{k+1}^{(1)}=P_k^{(1)}P_k^{(0)}.
+\]
+Consequently, for any fixed known shift $s\ge0$ and length $m\ge1$,
+the continuant matrix
+\[
+P_{s,m}=\prod_{j=0}^{m-1}S(1+t_{s+j})
+\]
+can be computed using $O_s(\log(m+1))$ integer $2\times2$ matrix
+multiplications. Its inverse batches the corresponding Euclidean
+remainder block at the same arithmetic-operation cost.
+\end{lemma}
+\begin{proof}
+The binary digit-sum parity satisfies
+$t_{2^k+j}=1-t_j$ for $0\le j<2^k$, which gives the two recurrences.
+For an unshifted prefix of length $M$, write
+\[
+M=2^{k_1}+\cdots+2^{k_r},\qquad
+k_1>\cdots>k_r.
+\]
+The prefix splits into aligned blocks of these lengths. The start of
+block $i$ is the sum of the preceding $i-1$ distinct powers of two,
+so it is divisible by $2^{k_i}$ and has exactly $i-1$ binary ones.
+On that block the Thue--Morse word is therefore $t_j$ or its
+complement according as $i-1$ is even or odd. Its matrix product
+is $P_{k_i}^{(i-1\bmod2)}$. Precomputing the two matrices at each
+scale and multiplying the at most $\lfloor\log_2M\rfloor+1$
+block products computes the unshifted prefix matrix in
+$O(\log(M+1))$ matrix multiplications.
+
+Let $P(M)=\prod_{j=0}^{M-1}S(1+t_j)$. The shifted product satisfies
+\[
+P_{s,m}=P(s)^{-1}P(s+m).
+\]
+For fixed $s$, the first factor is constant and the second is
+computed by the preceding prefix algorithm, so the cost is
+$O_s(\log(m+1))$. Each $2\times2$ matrix multiplication uses a
+constant number of Model-B arithmetic operations. Finally, a
+Euclidean step with quotient $q$ maps the remainder column by
+$S(q)^{-1}=\begin{psmallmatrix}0&1\\1&-q\end{psmallmatrix}$.
+For a block with quotients $q_0,\ldots,q_{m-1}$, the composed
+remainder map is
+$S(q_{m-1})^{-1}\cdots S(q_0)^{-1}=P_{s,m}^{-1}$.
+Since $\det P_{s,m}\in\{1,-1\}$, this inverse has integer entries.
+\end{proof}
+
+\begin{lemma}[Exact certificate for a proposed Euclidean quotient prefix]\label{lem:cf-prefix-certificate}
+Let $q_0,\ldots,q_{m-1}\in\Z_{>0}$, put
+$S(q)=\begin{psmallmatrix}q&1\\1&0\end{psmallmatrix}$, and set
+$W=S(q_0)\cdots S(q_{m-1})\in\GL_2(\Z)$.
+For positive integers $A>B$, write
+\[
+W^{-1}\binom AB=\binom uv.
+\]
+Then the first $m$ Euclidean divisions of $(A,B)$ have
+quotients $q_0,\ldots,q_{m-1}$ and leave a positive descending
+remainder pair if and only if $u>v>0$. Thus the criterion detects
+a proper (nonterminal) quotient prefix. It is unchanged if $(A,B)$
+is multiplied by a common positive integer.
+\end{lemma}
+\begin{proof}
+For $u>v>0$,
+\[
+S(q)\binom uv=\binom{qu+v}{u},
+\qquad
+q<\frac{qu+v}{u}<q+1.
+\]
+Thus one Euclidean division has quotient $q$ and positive remainder
+$v$. Applying this observation successively from the rightmost
+factor of $W$ to the left proves the forward implication from
+$u>v>0$. Conversely, if the first $m$ divisions have the specified
+quotients and leave a positive remainder pair, that pair is a
+positive descending pair $(u,v)$ and the division identities give
+$(A,B)^{\mathsf T}=W(u,v)^{\mathsf T}$. The common-scaling assertion
+follows because $W^{-1}$ is an integer matrix and preserves positive
+scalar multiples.
+\end{proof}
+
+\begin{lemma}[Two-sided transfer of the Thue--Morse prefix]\label{lem:tm-sandwich-prefix-transfer}
+Let $L\ge2$ be even, $K\ge2$, and write
+\[
+M_1=C_L^{(0)}
+=\begin{pmatrix}h_1&g_1\\a_1&b_1\end{pmatrix},
+\qquad
+M_2=\begin{pmatrix}u_1&u_2\\v_1&v_2\end{pmatrix}
+\in\SL_2(\Z_{>0})
+\]
+for an arbitrary positive unimodular matrix $M_2$. Set
+\[
+M_1S_1(K)M_2=
+\begin{pmatrix}h&g\\a&b\end{pmatrix},
+\quad
+X=h_1+g_1,\quad Y=a_1+b_1,\quad
+U=u_1+v_1,\quad V=u_2+v_2.
+\]
+Let $Y_-$ be the denominator of the convergent immediately preceding
+$X/Y$. Then
+\[
+Yg-Xb=-V,\qquad Xa-Yh=U,
+\]
+and
+\[
+b>(2K-1)YV,\qquad a>(2K-1)YU.
+\]
+Consequently both ratios $g/b=N/E$ and $h/a=E/R$ have the same
+continued-fraction prefix
+\[
+[\omega_0;\omega_1,\ldots,\omega_{L-2},
+  \omega_{L-1}+1].
+\]
+In particular, their first $L-1$ partial quotients are
+$\omega_0,\ldots,\omega_{L-2}$, and their next partial quotient
+is $\omega_{L-1}+1$.
+\end{lemma}
+\begin{proof}
+Put $z^{(2)}=S_1(K)(u_2,v_2)^{\mathsf T}
+=(2KV-v_2,2KV+u_2)^{\mathsf T}$ and
+$z^{(1)}=S_1(K)(u_1,v_1)^{\mathsf T}
+=(2KU-v_1,2KU+u_1)^{\mathsf T}$.
+Since $\det M_1=1$, direct expansion gives
+\[
+Yg-Xb=z^{(2)}_1-z^{(2)}_2=-V,\qquad
+Xa-Yh=z^{(1)}_2-z^{(1)}_1=U.
+\]
+The lower entries are
+\[
+b=2KYV+b_1u_2-a_1v_2,\qquad
+a=2KYU+b_1u_1-a_1v_1.
+\]
+All entries are positive, $a_1,b_1<Y$, $u_2,v_2<V$,
+and $u_1,v_1<U$, so the stated strict lower bounds follow.
+Therefore
+\[
+0<\frac XY-\frac gb=\frac{V}{Yb}
+ <\frac1{Y(Y+Y_-)},\qquad
+0<\frac XY-\frac ha=\frac{U}{Ya}
+ <\frac1{Y(Y+Y_-)}.
+\]
+The row-sum ratio $X/Y$ is the even-length convergent
+$[\omega_0;\ldots,\omega_{L-2},\omega_{L-1}+1].
+Its continued-fraction cylinder extends to the left of this
+convergent by $1/(Y(Y+Y_-))$. Both ratios therefore lie in that
+cylinder and have the asserted common prefix.
+\end{proof}
+
+\begin{theorem}[Logarithmic recognition and factor recovery for the fixed-shift Thue--Morse sandwich]\label{thm:tm-sandwich-log-recovery}
+For every member of the family in Definition~\ref{def:sandwich},
+with even $t_1,t_2\ge2$ and $K\ge2$, there is a deterministic
+$\MB$ algorithm which, from $(N,E,R)$ alone, recovers
+$(h,a,g,b)$ and hence the complete factorization
+\[
+NX^2+(2E-1)X+R=(hX+a)(gX+b)
+\]
+using $O(\log n)$ arithmetic operations, where $n$ is the input
+bitlength. The algorithm does not know $t_1,t_2$, or $K$ in advance.
+\end{theorem}
+\begin{proof}
+We describe the algorithm and count its operations. Write
+\[
+\mathcal P(L)=\prod_{j=0}^{L-1}S(\omega_j),\qquad
+P_k^{(e)}=\prod_{j=0}^{2^k-1}S(1+(t_j\mathbin{\oplus}e)),
+\]
+where $t_j=s_2(j)\bmod2$. The two block matrices satisfy
+$P_0^{(0)}=S(1)$, $P_0^{(1)}=S(2)$ and
+\[
+P_{k+1}^{(0)}=P_k^{(0)}P_k^{(1)},\qquad
+P_{k+1}^{(1)}=P_k^{(1)}P_k^{(0)}.
+\]
+They are therefore built in $O(J)$ operations up to level $J$.
+
+\emph{Recovering $t_1$.}
+Apply the following greedy block recognizer separately to $(N,E)$
+and $(E,R)$. Start with the current pair $(x,y)=(A,B)$, prefix
+length $\ell=0$, prefix matrix $C=I$, and state $\epsilon=0$.
+For $k=J,J-1,\ldots,0$, form
+\[
+(z_1,z_2)^{\mathsf T}
+=(P_k^{(\epsilon)})^{-1}(x,y)^{\mathsf T}.
+\]
+If $z_1>z_2>0$, accept the block: replace $(x,y)$ by
+$(z_1,z_2)$, $C$ by $CP_k^{(\epsilon)}$, $\ell$ by
+$\ell+2^k$, and $\epsilon$ by $1-\epsilon$. Otherwise leave
+these registers unchanged. At stage $k$, the current $\ell$ is a
+sum of already accepted powers larger than $2^k$, so it is
+divisible by $2^k$ and $\epsilon$ is the parity of the number of
+its nonzero binary digits after division by $2^k$. Hence
+$P_k^{(\epsilon)}$ is exactly the next aligned Thue--Morse block.
+Lemma~\ref{lem:cf-prefix-certificate} shows that a block is accepted
+exactly when it is the next quotient block. A rejected block cannot
+be part of any longer matching prefix, so the greedy procedure
+returns the longest matching prefix.
+
+For an $n$-bit input, the Euclidean algorithm has $O(n)$ divisions:
+if it has $r$ nonterminal steps, the initial maximum is at least
+$F_{r+2}\ge2^{r/2}$, where $F_j$ is the Fibonacci sequence.
+Since $n$ is not supplied, find $J_0$ by repeatedly squaring $2$
+until $2^{2^{J_0}}>\max(N,E,R)$; then $2^{J_0}\ge n$.
+For the first (zero-shift) recognizers, $J=J_0+2$ already covers
+every possible Euclidean prefix. For the shifted search below, use
+the common level bound $J=J_0+10$: since
+$2^J\ge1024n>1000+2n$, this also covers every possible endpoint
+$L=1000+t_2$. The additional eight levels are an absolute constant,
+so constructing the block matrices and running either search still
+takes $O(\log n)$ operations. Thus both recognizers use
+$O(\log n)$ operations and, by Lemma~\ref{lem:tm-sandwich-prefix-transfer},
+return the same $\ell=t_1-1$. Their final residual pairs have next
+quotient $\omega_\ell+1=2+\epsilon$. We recover
+\[
+M_1=C\,S(1+\epsilon)
+=\mathcal P(\ell)S(1+\epsilon).
+\]
+
+\emph{Recovering $t_2$.}
+Compute, using exact integer matrix operations,
+\[
+(x_1,x_2)^{\mathsf T}=M_1^{-1}(N,E)^{\mathsf T},\qquad
+(y_1,y_2)^{\mathsf T}=M_1^{-1}(E,R)^{\mathsf T},
+\]
+and put $d_1=x_2-x_1$, $d_2=y_2-y_1$. The factorization
+$M_1S_1(K)M_2$ gives
+\[
+d_1=hV,\qquad d_2=bU,\qquad E=hb,
+\]
+so the exact division
+\[
+W:=\frac{d_1d_2}{E}=UV
+\]
+recovers the product of the two row sums of $C_{t_2}^{(1000)}$.
+
+Write
+\[
+C_t^{(1000)}=
+\begin{pmatrix}H_t&G_t\\A_t&B_t\end{pmatrix},
+\qquad U_t=H_t+G_t,\quad V_t=A_t+B_t,
+\]
+so $U_t,V_t$ are its row sums. With $q_t=\omega_{1000+t}$,
+right multiplication by $S(q_t)$ gives
+\[
+H_{t+1}=q_tH_t+G_t,\quad G_{t+1}=H_t,\qquad
+A_{t+1}=q_tA_t+B_t,\quad B_{t+1}=A_t,
+\]
+and hence
+\[
+U_{t+1}=U_t+q_tH_t,\qquad
+V_{t+1}=V_t+q_tA_t.
+\]
+Since $q_t\ge1$, induction from
+$C_1^{(1000)}=S(q_0)$ gives
+$H_t\ge G_t\ge0$ and $A_t\ge B_t\ge0$ for every $t\ge1$.
+Thus $H_t\ge U_t/2$ and $A_t\ge V_t/2$, and
+\[
+U_{t+1}\ge\tfrac32U_t,\qquad
+V_{t+1}\ge\tfrac32V_t
+\qquad(t\ge1).
+\]
+As $U_0V_0=1$ and $U_1V_1=q_0+1\ge2$, it follows that
+\[
+U_{t+1}V_{t+1}>U_tV_t,\qquad
+U_tV_t\ge2\,(9/4)^{t-1}\ge2^t
+\quad(t\ge1).
+\]
+The target $W=U_{t_2}V_{t_2}$ therefore identifies $t_2$
+uniquely.
+
+We find it without scanning $t$. Let $L=1000+t$ and observe
+\[
+C_t^{(1000)}=\mathcal P(1000)^{-1}\mathcal P(L).
+\]
+Use the same descending binary-block construction to search for
+the largest $L\ge1000$ for which the product of the two row sums
+of $\mathcal P(1000)^{-1}\mathcal P(L)$ is at most $W$.
+At each level, the current endpoint is a sum of accepted higher
+powers, and the complement state is the parity of their number;
+thus the next aligned block is again $P_k^{(\epsilon)}$.
+For candidate endpoints below $1000$, accept the block
+unconditionally. Above $1000$, accept exactly when the displayed
+row-sum product is at most $W$. Strict monotonicity implies that
+the final endpoint is $L=1000+t_2$, where equality holds.
+Each candidate prefix matrix is obtained by appending one
+precomputed aligned block, so this search uses one matrix
+multiplication and a constant number of arithmetic operations
+per binary digit.
+
+Finally, $U,V$ are column sums of $M_2$ and hence are at most
+the largest entry of $M_1S_1(K)M_2$: every entry of $M_1S_1(K)$
+is a positive integer, so each entry in column $j$ of the product
+is at least the sum of column $j$ of $M_2$. Every entry of this
+product is one of $h,g,a,b$, and each of these is at most
+$\max(N,E,R)<2^n$. Consequently $W<2^{2n}$ and
+$t_2\le\log_2 W<2n$. The common level bound $J=J_0+10$ established above
+covers $L=1000+t_2$ because $t_2<2n$ and
+$2^{J_0}\ge n$. Thus this search also uses $O(\log n)$
+levels, without being given $n$.
+
+With $C_2=C_{t_2}^{(1000)}$ now known, read its row sums $U,V$
+and recover
+\[
+h=d_1/V,\qquad b=d_2/U,\qquad
+g=N/h,\qquad a=R/b.
+\]
+All four divisions are exact. The identities
+$N=gh$, $E=hb$, $R=ab$, and $hb-ga=1$ verify the output.
+The two block searches, matrix transformations, and final exact
+divisions together use $O(\log n)$ $\MB$ operations.
+\end{proof}
+
+\begin{theorem}[Logarithmic recovery with an unknown Thue--Morse shift]\label{thm:tm-unknown-shift-recovery}
+Let $s,t\ge2$ be even and $K\ge2$. Set
+\[
+M_1=C_{s+t}^{(0)},\qquad
+M_2=(C_t^{(s)})^{\mathsf T},\qquad
+M=M_1S_1(K)M_2
+=\begin{pmatrix}h&g\\a&b\end{pmatrix},
+\]
+and let $N=gh$, $E=hb$, $R=ab$. There is a deterministic
+$\MB$ algorithm which, from $(N,E,R)$ alone, recovers
+$(h,a,g,b)$ and the unknown parameters $s,t$ using
+$O(\log n)$ arithmetic operations, where $n$ is the input
+bitlength. In particular, the algorithm does not know the
+adversarially selected shift $s$ in advance.
+\end{theorem}
+\begin{proof}
+Put $L=s+t$, which is even. By
+Lemma~\ref{lem:tm-sandwich-prefix-transfer}, the two input ratios
+$N/E$ and $E/R$ share the first $L-1$ Thue--Morse quotients and
+their next quotient is $\omega_{L-1}+1$. Apply the greedy
+aligned-block recognizer from Theorem~\ref{thm:tm-sandwich-log-recovery}
+to both pairs. The exact prefix certificate
+(Lemma~\ref{lem:cf-prefix-certificate}) and the two-state block
+recurrence show that both recognizers return $\ell=L-1$ and the
+same prefix matrix $P(\ell)$: the next actual quotient is
+$\omega_{L-1}+1$, so it differs from the expected
+$\omega_{L-1}$. Subtracting one from that observed quotient recovers
+$\omega_{L-1}$, and we obtain
+\[
+M_1=P(\ell)S(\omega_{L-1})=C_L^{(0)}.
+\]
+As in the preceding theorem, the Euclidean step bound gives
+$L\le2n$. Find $J_0$ by repeated squaring until
+$2^{2^{J_0}}>\max(N,E,R)$; then $2^{J_0}\ge n$, and
+$J=J_0+2$ satisfies $2^J\ge4n>L$.
+
+Strip the recovered left matrix:
+\[
+(x_1,x_2)^{\mathsf T}=M_1^{-1}(N,E)^{\mathsf T},\qquad
+(y_1,y_2)^{\mathsf T}=M_1^{-1}(E,R)^{\mathsf T},
+\]
+and put $d_1=x_2-x_1$, $d_2=y_2-y_1$. Since
+$M_2=(C_t^{(s)})^{\mathsf T}$, its column sums are the row sums
+$U,V$ of $C_t^{(s)}$. The same column-difference calculation as
+in Lemma~\ref{lem:tm-sandwich-prefix-transfer} gives
+\[
+d_1=hV,\qquad d_2=bU,\qquad E=hb.
+\]
+Thus the exact quotient
+\[
+W:=\frac{d_1d_2}{E}=UV
+\]
+is known.
+
+For each integer $0\le r\le L$, define
+\[
+D_r:=P(r)^{-1}P(L)=C_{L-r}^{(r)},\qquad
+F_L(r):=
+(\text{first row sum of }D_r)
+(\text{second row sum of }D_r),
+\]
+where $P(r)=\prod_{j=0}^{r-1}S(\omega_j)$. Write
+$D_r=C_{L-r}^{(r)}$ and let its row sums be $U_r,V_r$.
+For $r<L$,
+\[
+D_r=S(\omega_r)D_{r+1},
+\]
+so
+\[
+U_r=\omega_rU_{r+1}+V_{r+1},\qquad
+V_r=U_{r+1}.
+\]
+Consequently
+\[
+F_L(r)=\omega_rU_{r+1}^2+F_L(r+1)>F_L(r+1).
+\]
+Hence $F_L$ is strictly decreasing. The actual shift satisfies
+$F_L(s)=UV=W$. Therefore $s$ is the largest even
+$r\in[0,L]$ for which $F_L(r)\ge W$; the strict inequality
+$t\ge2$ ensures $F_L(L)=1<W$.
+
+We find this largest even $r$ by binary lifting, without scanning
+the candidate shifts. Precompute the two block matrices
+$P_k^{(0)},P_k^{(1)}$ through level $J$ as in
+Theorem~\ref{thm:tm-sandwich-log-recovery}. Initialize
+$r=0$, $C=I$, and $\epsilon=0$. For $k=J-1,\ldots,0$, try
+\[
+r'=r+2^{k+1},\qquad C'=C P_{k+1}^{(\epsilon)}.
+\]
+If $r'\le L$, compute the suffix matrix
+$D'=(C')^{-1}M_1$ and its row-sum product $F_L(r')$.
+Accept the block exactly when $F_L(r')\ge W$; on acceptance
+replace $(r,C,\epsilon)$ by
+$(r',C',1-\epsilon)$. At stage $k$, the current $r$ is a sum
+of accepted higher powers of two times $2$, so it is divisible
+by $2^{k+1}$, and $\epsilon$ is the parity of its binary
+block count. Thus $P_{k+1}^{(\epsilon)}$ is exactly the next
+aligned block. Since $F_L$ is strictly decreasing, the final
+$r$ is the unique even shift $s$ with $F_L(s)=W$.
+The final suffix matrix $D_s=C^{-1}M_1=C_t^{(s)}$ gives its
+row sums $U,V$ and hence $t=L-s$.
+
+Finally recover
+\[
+h=d_1/V,\qquad b=d_2/U,\qquad
+g=N/h,\qquad a=R/b.
+\]
+All divisions are exact, and
+$N=gh$, $E=hb$, $R=ab$, $hb-ga=1$ verify the factorization.
+Each of the two prefix recognizers, the block precomputation,
+and the monotone shift search uses $O(J)=O(\log n)$ arithmetic
+operations; all matrix inverses are integral because the
+prefix matrices are unimodular. This proves the theorem.
+\end{proof}
+
+
+\begin{remark}[Scope of logarithmic recognition]\label{rem:tm-recognition-scope}
+The fixed-shift theorem resolves prefix recognition for the
+explicit starts $0$ and $1000$ in Definition~\ref{def:sandwich}.
+Theorem~\ref{thm:tm-unknown-shift-recovery} goes further for the
+coupled family $C_{s+t}^{(0)}S_1(K)(C_t^{(s)})^{\mathsf T}$:
+even when $s$ is unknown and selected adversarially, the residual
+row-sum product recovers it in $O(\log n)$ operations. Neither
+result solves shift recovery for arbitrary Euclidean quotient
+sequences lacking this coupled matrix invariant. These algorithms
+show that the long two-sided Thue--Morse tracks in these particular
+families cannot by themselves force superlogarithmic factorization
+complexity.
+\end{remark}
+
+\begin{remark}[Prefix ambiguity for an unknown Thue--Morse shift]\label{rem:tm-unknown-shift-prefix-ambiguity}
+Let $p(m)$ be the number of distinct length-$m$ factors in the
+Thue--Morse word $t_j=s_2(j)\bmod2$. Put
+$k=\lceil\log_2m\rceil$. Every factor beginning at $s$ is determined
+by the triple
+\[
+\left(s\bmod 2^k,\ 
+t_{\lfloor s/2^k\rfloor},\
+t_{\lfloor s/2^k\rfloor+1}\right).
+\]
+Indeed, an interval of length $m\le2^k$ crosses at most one
+multiple of $2^k$, and on either side of that boundary the
+low-order binary digits determine the Thue--Morse symbols.
+Consequently
+\[
+p(m)\le4\cdot2^k\le8m.
+\]
+In particular, among the $q+1$ candidate even shifts
+$s\in\{2,4,\ldots,2(q+1)\}$ from
+Lemma~\ref{lem:caseA-shift-avoid}, if $q+1>8m$ then two shifts
+have identical first $m$ quotient symbols. Thus a procedure whose
+only shift information is a prefix of $m$ Euclidean quotients
+cannot identify every candidate shift unless
+$m\ge(q+1)/8$ in the worst case. This is a limitation on
+prefix-only recognition, not a Model-B lower bound: an algorithm
+may exploit the full integers $(N,E,R)$ or other invariants.
+The next theorem shows how this prefix ambiguity can be
+overcome for the coupled sandwich
+$M_1=C_{s+t}^{(0)}$, $M_2=(C_t^{(s)})^{\mathsf T}$:
+the additional invariant $UV$ and a monotone suffix search recover
+the shift in $O(\log n)$ operations. This does not solve shift
+recovery for arbitrary Euclidean quotient sequences without that
+coupled matrix structure.
+\end{remark}
+
+
+\begin{remark}[Scope of the shift-avoidance lemma]
+This result removes the external common-factor obstruction for each
+fixed Case-A pair by choosing an aligned shift after that pair is
+fixed. It is not yet a uniform bound over all computation trees:
+the selected shift and the three resultants depend on the pair.
+Moreover, the associated coupled sandwich
+$C_{s+t}^{(0)}S_1(K)(C_t^{(s)})^{\mathsf T}$ is factorable in
+$O(\log n)$ by Theorem~\ref{thm:tm-unknown-shift-recovery};
+the adversarial shift can be recovered from the residual row-sum
+product. Thus this construction does not provide shortcut
+resistance or establish the required $\Omega(\log n)$ lower bound
+when the computation depth grows. The original fixed-shift-$1000$
+family remains a separate experimental family.
+\end{remark}
+
+\begin{lemma}[Uniform root-avoiding bounded-quotient slope]\label{lem:root-avoiding-slope}
+Fix integers $D,H\ge1$. Put
+\[
+\beta=2^{1/(D+1)},\qquad
+B=H(D+1)2^D,\qquad
+\lambda=B^{-D},
+\]
+and
+\[
+\varepsilon=\min\left\{
+\frac{\beta-1}{2},\frac{2-\beta}{2},
+\frac{\lambda}{2HD2^D}
+\right\}.
+\]
+There is a finite continued-fraction word $w$ whose cylinder has
+closure contained in $I=(\beta-\varepsilon,\beta+\varepsilon)$.
+For each $m\ge1$, let $X_m/Y_m$ be the reduced rational number
+obtained by appending $m$ copies of the partial quotient $2$ to $w$.
+Then
+\[
+\gcd(X_m,Y_m)=1,\qquad
+X_m/Y_m\in I,\qquad
+\log Y_m=m\log(1+\sqrt2)+O_{D,H}(1),
+\]
+and every nonzero homogeneous form $F\in\mathbb Z[x,y]$ of degree
+$d\le D$ and coefficient height at most $H$ satisfies
+\[
+|F(X_m,Y_m)|\ge\frac{\lambda}{2}Y_m^d.
+\]
+To justify the rational-cylinder choice explicitly, let $J$ be
+the middle half of $I$, which has length $\varepsilon$. Choose a
+prime $q$ with $2/\varepsilon<q<4/\varepsilon+2$, using Bertrand's
+postulate with $n=\lceil2/\varepsilon\rceil$. The interval $qJ$
+has length greater than $2$, so it contains an integer $p$ with
+$p/q\in J$. Since $J\subset(1,2)$, we have $q<p<2q$ and therefore
+$\gcd(p,q)=1$. The cylinder of this reduced fraction has length
+less than $q^{-2}<\varepsilon/4$, so its closure is contained in
+$I$. The word $w$ can be chosen as this finite continued-fraction
+word, with length $O(\log q)=O(D\log H+D^2)$.
+\end{lemma}
+\begin{proof}
+Let $P(z)=F(z,1)$. Since $F$ is nonzero and homogeneous, $P$ is
+nonzero. The number $\beta$ has degree $D+1$ over $\mathbb Q$ by
+Eisenstein's criterion applied to $z^{D+1}-2$. Thus $P(\beta)\ne0$.
+Moreover, $P(\beta)$ is an algebraic integer. Each of its other
+$D$ conjugates is $P(\beta\zeta)$ for a $(D+1)$st root of unity
+$\zeta\ne1$. Since $|\beta\zeta|=\beta<2$ and $d\le D$,
+\[
+|P(\beta\zeta)|
+\le H\sum_{j=0}^{d}2^j
+\le H(D+1)2^D=B.
+\]
+The algebraic norm of $P(\beta)$ is a nonzero integer. Therefore
+\[
+|P(\beta)|\ge B^{-D}=\lambda.
+\]
+For $x\in[1,2]$,
+\[
+|P'(x)|
+\le H\sum_{j=1}^{d}j2^{j-1}
+\le HD2^D.
+\]
+The definition of $\varepsilon$ and the mean-value theorem now give
+$|P(x)|\ge\lambda/2$ throughout $I$. Homogeneity yields
+$|F(X,Y)|=Y^d|P(X/Y)|\ge(\lambda/2)Y^d$ whenever $X/Y\in I$.
+
+It remains to choose the continued-fraction word. Choose a rational
+$r=p/q$ in the middle half of $I$ with $q=O(1/\varepsilon)$ and
+$\gcd(p,q)=1$. Such a rational exists by taking a sufficiently fine
+uniform rational grid. Its finite continued-fraction cylinder has
+length at most $q^{-2}$, so, after increasing the grid denominator
+by an absolute factor if necessary, the cylinder lies inside $I$.
+The denominator of the prefix is $q$, and its length is $O(\log q)$
+because continuant denominators grow at least as fast as Fibonacci
+numbers. This gives a word $w$ of length
+$O(\log(1/\varepsilon))=O(D\log H+D^2)$.
+Appending $m$ copies of $2$ keeps the rational in that cylinder.
+The denominator recurrence is $Y_{j+1}=2Y_j+Y_{j-1}$, whose
+dominant root is $1+\sqrt2$. The convergents are reduced, and their
+finite continued fractions have $m+O_{D,H}(1)$ Euclidean steps.
+This proves the lemma.
+\end{proof}
+
+\begin{lemma}[Prime-separated uniform Case-A denominator family]\label{lem:prime-separated-caseA}
+Fix $D,H\ge1$. For each sufficiently large $m$, take $(X,Y)=(X_m,Y_m)$
+from Lemma~\ref{lem:root-avoiding-slope}, and put
+\[
+A_m=\left\lceil B Y^D\right\rceil+1.
+\]
+By Bertrand's postulate choose distinct primes
+\[
+A_m<U<2A_m,\qquad 2A_m<V<4A_m.
+\]
+For coprime positive integers $x,y>1$, choose
+$u\in\{1,\ldots,x-1\}$ with $uy\equiv1\pmod x$, put
+$v=(uy-1)/x$, and define
+\[
+\mathsf M(x,y)=
+\begin{pmatrix}u&x-u\\v&y-v\end{pmatrix}.
+\]
+Then $\mathsf M(x,y)$ is positive, has determinant one, and has row
+sums $x,y$. Set
+\[
+M_1=\mathsf M(X,Y),\qquad
+M_2=\mathsf M(U,V)^{\mathsf T},\qquad
+M(K)=M_1
+\begin{pmatrix}2K&2K-1\\2K+1&2K\end{pmatrix}
+M_2.
+\]
+Write $M(K)=\begin{pmatrix}h(K)&g(K)\\a(K)&b(K)\end{pmatrix}$ and
+$N=gh$, $E=hb$, $R=ab$. Then $M(K)$ is positive unimodular for
+$K\ge1$, and its native quadratic is
+\[
+NZ^2+(2E-1)Z+R=(hZ+a)(gZ+b).
+\]
+
+Uniformly for every nonzero homogeneous form $F$ of degree at most
+$D$ and height at most $H$,
+\[
+\gcd(F(X,Y),UV)=1.
+\]
+Consequently, for any coprime homogeneous forms
+$\widetilde P,\widetilde Q$ of degrees $p,q\le D$, heights at most
+$H$, and $p-q=2\delta>0$, the exact Case-A leading-coefficient
+denominator satisfies
+\[
+D_m=
+\frac{|\widetilde Q(X,Y)|}
+{\gcd\!\left(
+|\widetilde Q(X,Y)|,\,
+4^\delta U^\delta V^\delta
+|\widetilde P(X,Y)|
+\right)}
+\ge
+\frac{\lambda Y^q}
+{2\cdot4^\delta(2D)!\,H^{2D}}.
+\]
+Thus the denominator grows as a positive constant times $Y^q$
+uniformly over the entire bounded-degree, bounded-height class.
+The corresponding input coefficients have bit length
+\[
+O\!\left(\log K+(D+1)\log Y+\log H+D\right).
+\]
+\end{lemma}
+\begin{proof}
+Lemma~\ref{lem:root-avoiding-slope} gives, for every
+nonzero form $F$ in the stated class,
+\[
+0<\frac{\lambda}{2}Y^{\deg F}
+\le |F(X,Y)|\le H(D+1)2^D Y^D=BY^D<A_m.
+\]
+In particular, $\widetilde Q(X,Y)\ne0$. Since $U,V>A_m$ are
+primes larger than the absolute value of every such nonzero
+evaluation, neither divides $F(X,Y)$; hence
+$\gcd(F(X,Y),UV)=1$.
+
+The inverse of $y$ modulo $x$ exists because $\gcd(x,y)=1$.
+The chosen $u$ gives $uy-xv=1$, so
+$\det\mathsf M(x,y)=1$. Also $1\le u<x$ implies
+$1\le v<y$, and all four entries are positive. Transposition gives
+$M_2$ column sums $U,V$. The middle matrix has determinant one
+and positive entries for $K\ge1$, proving the matrix assertions.
+
+The leading coefficients of $N(K),E(K),R(K)$ are respectively
+$4X^2UV$, $4XYUV$, and $4Y^2UV$. The exact denominator identity
+of Lemma~\ref{lem:caseA-denominator} therefore applies. Because
+$\gcd(\widetilde Q(X,Y),UV)=1$, its denominator gcd reduces to
+\[
+\gcd\!\left(
+|\widetilde Q(X,Y)|,\,
+4^\delta|\widetilde P(X,Y)|
+\right).
+\]
+The Sylvester adjugate identity and $\gcd(X,Y)=1$ give
+\[
+\gcd(\widetilde Q(X,Y),\widetilde P(X,Y))
+\mid |\operatorname{Res}(\widetilde Q,\widetilde P)|.
+\]
+The resultant determinant has size at most $2D$ and entries bounded
+by $H$, hence
+$|\operatorname{Res}(\widetilde Q,\widetilde P)|
+\le(2D)!H^{2D}$. The claimed denominator bound follows.
+
+Finally, $U,V<4A_m=O(BY^D)$, while every entry of $M_1$ is at most
+$2Y$ and every entry of $M_2$ is at most $4A_m$. Since every entry
+of the middle matrix is at most $3K$, every entry of $M(K)$ is
+$O(KYA_m)$. Thus $N,E,R=O(K^2Y^2A_m^2)$, which gives the stated
+bit-length bound.
+\end{proof}
+
+
+
+\begin{lemma}[Transfer of the continued-fraction tail to the actual factor pair]\label{lem:prime-family-euclid}
+Use the construction of Lemma~\ref{lem:prime-separated-caseA}, and
+choose the finite continued-fraction word for $X/Y$ to have even
+length (by taking $m$ in the appropriate parity class). Let
+$X_-/Y_-$ be the preceding convergent, so $0<Y_-<Y$.
+For $K\ge2$, the two columns of $M(K)$ satisfy
+\[
+Yg-Xb=-V,\qquad Xa-Yh=U,
+\]
+and their lower entries obey
+\[
+b=2KYV+b_1u_2-a_1v_2>(2K-1)YV,\qquad
+a=2KYU+b_1u_1-a_1v_1>(2K-1)YU.
+\]
+Consequently both factor ratios lie strictly to the left of $X/Y$:
+\[
+0<\frac XY-\frac gb=\frac{V}{Yb}
+<\frac{1}{Y(Y+Y_-)},\qquad
+0<\frac XY-\frac ha=\frac{U}{Ya}
+<\frac{1}{Y(Y+Y_-)}.
+\]
+The continued-fraction cylinder of an even-length word extends to
+the left of its convergent $X/Y$ by exactly
+$1/(Y(Y+Y_-))$. Hence both $g/b$ and $h/a$ lie in that cylinder
+and share the entire chosen prefix, including the $m$ terminal
+partial quotients equal to $2$. Since $N/E=g/b$ and $E/R=h/a$,
+and $\gcd(g,b)=\gcd(h,a)=1$, the ordinary Euclidean algorithms on
+both input pairs $(N,E)$ and $(E,R)$ have the corresponding long
+terminal quotient sequence.
+\end{lemma}
+\begin{proof}
+Let
+\[
+z^{(2)}=S_1(K)(u_2,v_2)^{\mathsf T}
+=(2KV-v_2,2KV+u_2)^{\mathsf T},
+\quad
+z^{(1)}=S_1(K)(u_1,v_1)^{\mathsf T}
+=(2KU-v_1,2KU+u_1)^{\mathsf T}.
+\]
+Writing the rows of $M_1$ as $(h_1,g_1)$ and $(a_1,b_1)$,
+direct expansion and $h_1b_1-g_1a_1=1$ give
+\[
+Yg-Xb=z^{(2)}_1-z^{(2)}_2=-V,\qquad
+Xa-Yh=z^{(1)}_2-z^{(1)}_1=U.
+\]
+The lower entries are
+\[
+b=2KYV+b_1u_2-a_1v_2,\qquad
+a=2KYU+b_1u_1-a_1v_1.
+\]
+Since $0<a_1,b_1<Y$, $0<u_i,v_i<U$ for $i=1$ and
+$0<u_i,v_i<V$ for $i=2$, each offset is greater than the
+negative of the corresponding $YU$ or $YV$. Thus
+$a>(2K-1)YU\ge3YU$ and $b>(2K-1)YV\ge3YV$.
+As $Y_-<Y$, these imply
+$a>U(Y+Y_-)$ and $b>V(Y+Y_-)$, proving both strict cylinder
+inequalities.
+Finally, $hb-ga=1$ gives $\gcd(g,b)=\gcd(h,a)=1$.
+Since $(N,E)=h(g,b)$ and $(E,R)=b(h,a)$, Euclidean division
+has exactly the same quotients as the corresponding coprime
+factor pairs.
+\end{proof}
+
+\begin{lemma}[All four primitive gcd extractions inherit the long tail]\label{lem:four-gcd-routes}
+For the matrix family above,
+\[
+\gcd(N,E)=h,\qquad \gcd(N,E-1)=g,\qquad
+\gcd(E,R)=b,\qquad \gcd(E-1,R)=a.
+\]
+Moreover,
+\[
+\frac NE=\frac gb,\quad
+\frac N{E-1}=\frac ha,\quad
+\frac ER=\frac ha,\quad
+\frac{E-1}{R}=\frac gb.
+\]
+Thus all four direct gcd extractions from the two rational roots of
+the native quadratic reduce to one of the two fractions already
+proved to lie in the same long continued-fraction cylinder.
+\end{lemma}
+\begin{proof}
+The determinant identity $hb-ga=1$ gives
+$\gcd(h,a)=\gcd(g,b)=1$. Since $E=hb$ and $E-1=ag$, we obtain
+\[
+\begin{aligned}
+\gcd(N,E)&=\gcd(hg,hb)=h,\\
+\gcd(N,E-1)&=\gcd(hg,ag)=g,\\
+\gcd(E,R)&=\gcd(hb,ab)=b,\\
+\gcd(E-1,R)&=\gcd(ag,ab)=a.
+\end{aligned}
+\]
+The four ratio identities follow by cancelling the same factors.
+\end{proof}
+
+\begin{remark}[What the prime-separated family does and does not rule out]\label{rem:prime-family-shortcut}
+The construction proves that both actual factor ratios have a
+long Euclidean quotient prefix; Lemma~\ref{lem:four-gcd-routes}
+shows that all four direct gcd extractions from the two rational
+roots reduce to these same two ratios. This is stronger than merely
+proving that the hidden slope $X/Y$ has a long continued fraction.
+It still does not prove that every Model-B factorization algorithm
+must follow the Euclidean algorithm. A recognized block of repeated
+quotient $2$ can already be compressed: on a remainder column
+$(r_{j-1},r_j)^{\mathsf T}$, one such step is
+\[
+\begin{pmatrix}r_j\\r_{j+1}\end{pmatrix}
+=
+\begin{pmatrix}0&1\\1&-2\end{pmatrix}
+\begin{pmatrix}r_{j-1}\\r_j\end{pmatrix}.
+\]
+Thus $m$ consecutive steps are one multiplication by the $m$-th
+power of this fixed matrix, computable by repeated squaring using
+$O(\log(m+1))$ arithmetic operations in the unit-cost model. This
+does not finish factorization: the block length must be located and
+the residual pair still has to be handled. It does show that a long
+Euclidean trace is not itself a step lower bound.
+
+The matrix identities also give
+\[
+Vh-Ug=X,\quad Va-Ub=Y,\quad Xb-Yg=V,\quad Xa-Yh=U,
+\]
+and therefore
+\[
+(Vh+Ug)^2=X^2+4UVN.
+\]
+If the construction parameters $X,U,V$ were available, a square-root
+calculation would recover $h$ from $Vh^2-Xh-UN=0$. They are not input
+coordinates, and no short method to recover them from $(N,E,R)$ is
+currently known; equally, no proof rules such a method out. The
+family is therefore a stronger test instance, not yet a
+shortcut-resistant lower-bound family.
+\end{remark}
+
+\begin{lemma}[Exact-division stabilization with a height-bounded modulus]\label{lem:exact-div-stabilization}
+Let $A,B\in\mathbb Z[t]$ with $B\not\equiv0$, and let
+$H(B)$ denote the maximum absolute coefficient of $B$. Define
+\[
+\mathcal D=\{t\in\mathbb Z_{\ge0}:B(t)\ne0,\ B(t)\mid A(t)\}.
+\]
+Up to finitely many exceptional values, $\mathcal D$ is a finite
+union of arithmetic progressions. If $A\not\equiv0$ and
+$\mathcal D$ is infinite, the progression modulus can be chosen
+as an integer $d\le H(B)$; on each accepted residue class, the
+exact quotient $A(t)/B(t)$ is a polynomial with integer
+coefficients in the progression parameter. The conclusion also
+holds for rational-polynomial registers that are integer-valued on
+the current progression, after clearing a common coefficient
+denominator.
+\end{lemma}
+\begin{proof}
+If $\deg B\ge1$, divide in $\mathbb Q[t]$:
+\[
+A=QB+R,\qquad \deg R<\deg B.
+\]
+Choose an integer $d_Q\ge1$ clearing the coefficient denominators
+of $Q$, so $d_QQ\in\mathbb Z[t]$. Since $R(t)/B(t)\to0$, for all
+sufficiently large $t$ we have $B(t)\ne0$ and
+\[
+\left|\frac{R(t)}{B(t)}\right|<\frac1{2d_Q}.
+\]
+If such a $t$ belongs to $\mathcal D$, then
+$A(t)/B(t)=Q(t)+R(t)/B(t)$ is an integer, while
+$Q(t)\in\frac1{d_Q}\mathbb Z$. If $Q(t)\notin\mathbb Z$, its distance
+from every integer is at least $1/d_Q$, contradicting the displayed
+strict bound. Hence $Q(t)\in\mathbb Z$. It follows that
+$R(t)/B(t)$ is also an integer; its absolute value is less than
+$1/(2d_Q)\le1/2$, so $R(t)=0$. Thus every sufficiently large
+$t\in\mathcal D$ is a root of $R$. If $R$ is nonzero this gives
+only finitely many such $t$, so an infinite $\mathcal D$ forces
+$R\equiv0$. If $\deg B=0$, the remainder is already zero. The
+case $A=0$ is immediate, with quotient zero and modulus $1$.
+Assume $A\ne0$. Write $A=c_AA_0$ and $B=c_BB_0$, where
+$c_A,c_B>0$ are the contents and $A_0,B_0$ are primitive
+integer polynomials. By Gauss's lemma, $A_0=B_0C$ for some
+$C\in\mathbb Z[t]$, so
+\[
+\frac AB=\frac{c_A}{c_B}C=\frac cd C,\qquad
+c=\frac{c_A}{g},\quad d=\frac{c_B}{g},\quad
+g=\gcd(c_A,c_B).
+\]
+Since $\gcd(c,d)=1$, exactness is equivalent to $d\mid C(t)$.
+This condition depends only on $t\bmod d$, and
+$d\le c_B\le H(B)$. On a residue $t=i+du$ with $d\mid C(i)$,
+\[
+\frac{A(i+du)}{B(i+du)}
+=c\,\frac{C(i+du)}d
+\]
+is an integer polynomial in $u$. This proves the claim.
+Finally, if the operands are rational polynomials but take integer
+values on the current progression, multiply both by a common
+positive denominator $L$. This preserves their quotient and
+preserves exact divisibility because $B\mid A$ if and only if
+$LB\mid LA$.
+\end{proof}
+
+
+\begin{remark}[Qualitative stabilization of floors and exact division on a one-parameter family]\label{rem:JMW-stabilization}
+For a fixed finite-depth computation tree restricted to a polynomial
+one-parameter input family $K\mapsto(N(K),E(K),R(K))$, every floor
+operation can be replaced, after refining to finitely many arithmetic
+progressions and discarding finitely many initial values, by a rational
+polynomial in $K$. Indeed, for rational polynomials $p,q$ with
+$\deg p\ge\deg q$, write $p=sq+r$ with $\deg r<\deg q$ and choose
+$\beta$ clearing the coefficient denominators of $s$. On each class
+$K\equiv i\pmod\beta$, the polynomial $s(K)$ has a constant fractional
+part: writing $K=\beta\ell+i$ makes its nonconstant part an integer
+polynomial in $\ell$. Since $r(K)/q(K)\to0$, its sign is eventually
+fixed and its magnitude is eventually smaller than the distance to
+the next integer; if the fractional part is zero, the eventual sign
+determines whether the floor is $s(K)$ or $s(K)-1$. Thus the floor is
+eventually a rational polynomial on that class. If $\deg p<\deg q$,
+the quotient is eventually constant. At an exact-division node, Lemma~\ref{lem:exact-div-stabilization}
+shows that the valid inputs on a current progression either form
+only a finite set or refine into finitely many progressions on
+which the quotient is again polynomial. Iterating both floor and
+exact-division refinements through the finite tree, and then using
+eventual sign stability of nonzero rational polynomials for branch
+tests, fixes every branch. This is
+the univariate stabilization lemma of Just, Meyer auf der
+Heide, and Wigderson~\cite{JMW89}; the exact-division lemma above
+supplies the additional step needed for the full operation set
+$\MB$. It shows that Weyl or nilmanifold equidistribution is not
+intrinsically needed merely to obtain qualitative branch
+stabilization on a one-parameter family.
+
+This observation does not yet give a useful lower bound: the cumulative
+progression modulus and the stabilization threshold may be very large.
+A quantitative bound for them, in terms of tree depth and coefficient
+height, is still needed to ensure that one branch-progression contains
+more than the relevant polynomial degree many inputs within the allowed
+input-size range. The cited paper itself notes the difficulty of lower
+bounds for computation trees with both multiplication and integer
+division.
+\end{remark}
+
+
+
+\begin{lemma}[Quadratic-in-depth blow-up of stabilized floor coefficients]\label{lem:floor-height-blowup}
+Let $r\ge2$, $D=2^r$, and $s\ge1$. On a positive integer input $K$,
+compute $P=K^D$ by $r$ repeated squarings, set $M_0=2$, and for
+$j=0,\ldots,s-1$ form
+\[
+Q_j=\left\lfloor\frac{P}{K+M_j}\right\rfloor,\qquad
+R_j=Q_j-K^2\left\lfloor\frac{Q_j}{K^2}\right\rfloor,\qquad
+M_{j+1}=\left\lfloor\frac{R_j}{K-M_j}\right\rfloor.
+\]
+For every $K>M_s^D$, all denominators are positive and
+\[
+Q_j=\sum_{i=0}^{D-1}(-M_j)^iK^{D-1-i},\qquad
+R_j=M_j^{D-2}(K-M_j),\qquad
+M_{j+1}=M_j^{D-2}.
+\]
+In particular,
+\[
+M_s=2^{(D-2)^s}.
+\]
+The computation path can be made total by guarding each stage with
+$M_j>0$ and $K-M_j>0$; it has depth at most $r+9s+O(1)$.
+Taking $r=s=\lfloor T/11\rfloor$ shows that a depth-$O(T)$
+nested-floor computation can stabilize a constant register whose
+coefficient bitlength satisfies
+\[
+\log_2 M_s=(D-2)^s=2^{\Omega(T^2)}.
+\]
+The tail threshold $K>M_s^D$ has bitlength
+$D\log_2M_s=2^{\Omega(T^2)}$ as well.
+\end{lemma}
+\begin{proof}
+For even $D$, polynomial division gives
+\[
+K^D=(K+M_j)\sum_{i=0}^{D-1}(-M_j)^iK^{D-1-i}+M_j^D.
+\]
+If $K>M_s^D\ge M_j^D$, the final fraction $M_j^D/(K+M_j)$
+lies strictly between $0$ and $1$, proving the formula for $Q_j$.
+Separating its terms of degree at least two gives
+\[
+Q_j=K^2S_j(K)+M_j^{D-2}K-M_j^{D-1}.
+\]
+Because $K>M_j^D>M_j^{D-2}$, the final two terms form an integer
+strictly between $0$ and $K^2$. Thus the Euclidean remainder modulo
+$K^2$ is exactly $R_j=M_j^{D-2}(K-M_j)$, and the last quotient is
+the integer $M_j^{D-2}$. Induction yields
+$M_s=2^{(D-2)^s}$. Each stage uses at most nine unit-cost operations
+(two guards, two additions/subtractions for $K\pm M_j$, three
+floors, one multiplication, and one subtraction); the initial
+power and $K^2$ are obtained in the $r$ squarings. Finally,
+$r=s=\lfloor T/11\rfloor$ gives
+$s\log_2(D-2)=\Theta(T^2)$, proving the bitlength and threshold
+claims.
+\end{proof}
+
+\begin{remark}[Scope of the floor-height blow-up]\label{rem:floor-height-scope}
+Lemma~\ref{lem:floor-height-blowup} refutes a uniform
+$\log H_{\rm stab}\le2^{O(T)}$ bound for \emph{arbitrary} nested
+univariate floor computations: even without any residue-class
+refinement, a constant register of bitlength $2^{\Omega(T^2)}$
+appears on a tail. It does not show that this gadget is generated
+by the specific $\mathcal R$-pseudo-division Case-B routine, nor
+that it is a necessary path in a factorization algorithm. Thus it
+does not refute the stated shallow-floor conjectures. It does show
+that a proof for the unbounded-depth remainder-chain case cannot
+rely on a generic JMW stabilization-height bound of this strength;
+it must exploit additional structure of the allowed chain or use a
+different invariant.
+\end{remark}
+
+\begin{lemma}[One-call height bound for $\mathcal R$-pseudo-division]\label{lem:R-pseudodiv-height}
+For $W=\sum c_{e,n,r}E^eN^nR^r$ in the canonical form of
+$\mathcal R$, define
+\[
+\|W\|_1=\sum_{e,n,r}|c_{e,n,r}|.
+\]
+Let $D\ge1$, let $P,Q\in\mathcal R$ satisfy
+$\deg_R(P)>\deg_R(Q)\ge0$ and
+$\deg_R(P),\deg_R(Q)\le D$, and put
+$h_P=\|P\|_1$, $h_Q=\|Q\|_1$. Define
+\[
+F_D=(2D+1)^2\,2^{2D}.
+\]
+If the pseudo-division routine returns Case A, then its internal
+multiplier $C$ and its reduced homogeneous forms satisfy
+\[
+C\le h_Q^D,\qquad
+H(\widetilde\Phi_P),H(\widetilde\Phi_Q)
+\le
+H_D:=F_Dh_P\bigl(h_Q(1+2F_D)\bigr)^D,
+\]
+where $H(F)$ denotes the maximum absolute coefficient of a
+homogeneous form $F$.
+If $P,Q$ are computed by binary arithmetic expression trees of
+depth at most $T$ over $\{+,-,\times\}$ with leaves in
+$\{0,1,N,E,R\}$, then with $D=2^T$,
+\[
+\log_2 H_D\le 3D^2+O(D\log(D+1)).
+\]
+Moreover, for the shift selected in Lemma~\ref{lem:caseA-shift-avoid},
+the resultant denominator factor obeys
+\[
+\log_2\!\left(4^\delta R_0R_1^\delta R_2^\delta\right)
+=O(D^3)=O(8^T).
+\]
+The constants in these $O$-terms are absolute.
+\end{lemma}
+\begin{proof}
+The relation $E^2=E+NR$ implies
+\[
+\|A+B\|_1\le\|A\|_1+\|B\|_1,\qquad
+\|AB\|_1\le2\|A\|_1\|B\|_1.
+\]
+The map from top-degree monomials of $W$ to the coefficients of
+$\Phi_W$ is injective, so $\|\Phi_W\|_1\le\|W\|_1$.
+
+We use the following factor-height estimate. If $F=GH$ in
+$\mathbb Z[z]$, with $\deg F\le2D$, then
+\[
+\|H\|_1\le(2D+1)^2\,2^{2D}H(F).
+\]
+Indeed, multiplicativity of Mahler measure and $M(G)\ge1$ give
+$M(H)\le M(F)$; the elementary coefficient bound
+$H(H)\le2^{\deg H}M(H)$ and
+$M(F)\le\|F\|_2\le\sqrt{2D+1}\,H(F)$ give the displayed
+(enlarged) bound. Dehomogenizing at $x=1$ applies this estimate
+to homogeneous factors as well.
+
+At each Case-B step, $\gamma_Q=\operatorname{cont}(\Phi_Q)\le h_Q$,
+and the quotient $\Phi_{P_t}/G$ lifted to $S_t\in\mathcal R$
+satisfies
+\[
+\|S_t\|_1\le F_D\|P_t\|_1.
+\]
+Since $P_{t+1}=\gamma_QP_t-S_tQ$,
+\[
+\|P_{t+1}\|_1
+\le h_Q(1+2F_D)\|P_t\|_1.
+\]
+There are at most $D$ such steps. Hence
+$\|P_{\rm rem}\|_1\le
+h_P(h_Q(1+2F_D))^D$ and
+$C=\gamma_Q^{\mathrm{steps}}\le h_Q^D$.
+Applying the factor-height estimate once more to the final
+homogeneous gcd quotients gives the bound $H_D$.
+
+For a depth-$T$ arithmetic expression tree, induction from leaf norm
+$1$ using the two norm inequalities gives
+$\|P\|_1,\|Q\|_1\le2^{2^T-1}$. Substituting $D=2^T$ into
+$H_D$ yields the stated logarithmic bound.
+
+Finally, $p,q\le2D$, $\delta\le D$, and the selected shift satisfies
+$s\le2(q+1)\le4D+2$. The entries of $C_s^{(0)}$ are at most
+$2\cdot3^s$, by the prefix-sum recurrence. The determinant formula
+therefore gives
+\[
+R_0\le(p+q)!\,H_D^{p+q},\qquad
+R_i\le(q+1)!\,H_D(3^{s+1})^q\quad(i=1,2).
+\]
+Taking logarithms and using $\log_2 H_D=O(D^2)$ proves
+$\log_2(4^\delta R_0R_1^\delta R_2^\delta)=O(D^3)$.
+\end{proof}
+
+\begin{remark}[What the one-call height bound does not cover]
+The lemma controls one pseudo-division call whose inputs are
+arithmetic expressions in the original ring variables. It does not
+yet control repeated Case-B specializations after earlier floor
+outputs have been frozen on residue classes. Also, the
+transcendental value $|\widetilde\Phi_Q(\alpha_{\rm TM},1)|$
+in Lemma~\ref{lem:caseA-shift-avoid} has not been bounded uniformly
+over all degree- and height-varying forms. These are separate
+obligations for a growing-depth lower bound.
+\end{remark}
+
+\begin{lemma}[Eventual Case-B floor freezing on residue classes]\label{lem:caseB-freeze}
+Let $A,Q,R\in\mathbb Z[K]$ and $C\in\mathbb Z_{>0}$ satisfy
+\[
+C\,P(K)=A(K)Q(K)+R(K)
+\]
+for an integer polynomial $P$. Assume $\deg R\le\deg Q$ and $Q(K)>0$
+for all sufficiently large positive integers $K$. For each residue class
+$K\equiv k_0\pmod C$, let $r_0\in\{0,\ldots,C-1\}$ be the residue of
+$A(k_0)$ modulo $C$. Then there are constants $K_*$ and $c_*$ (depending
+on the polynomials and the residue class) such that
+\[
+\left\lfloor\frac{P(K)}{Q(K)}\right\rfloor
+=\frac{A(K)-r_0}{C}+c_*
+\]
+for every $K\ge K_*$ in that residue class.
+
+\begin{proof}
+For $K\equiv k_0\pmod C$, integer-coefficient polynomial evaluation gives
+$A(K)\equiv A(k_0)\equiv r_0\pmod C$. Hence
+\[
+\frac{P(K)}{Q(K)}
+=\frac{A(K)-r_0}{C}
++\left(\frac{r_0}{C}+\frac{R(K)}{C\,Q(K)}\right),
+\]
+where the first term is an integer. The rational function in parentheses
+has a finite limit $\lambda$ as $K\to+\infty$, because $\deg R\le\deg Q$.
+Its difference from $\lambda$ is either identically zero or a rational
+function whose numerator polynomial has an eventually constant sign and
+whose denominator is eventually positive. Thus it approaches $\lambda$
+from one fixed side (or is identically $\lambda$). If $\lambda\notin\mathbb Z$,
+its floor is eventually $\lfloor\lambda\rfloor$. If $\lambda\in\mathbb Z$,
+its floor is eventually either $\lambda$ or $\lambda-1$, according to that
+fixed side, with the identically equal case giving $\lambda$. In all cases
+the floor of the parenthesized term is eventually a constant $c_*$, proving
+the claim.
+\end{proof}
+\end{lemma}
+
+\begin{lemma}[Coefficient height under Case-B residue specialization]\label{lem:caseB-height}
+For $F\in\mathbb Z[K]$, let $H(F)$ be the maximum absolute value
+of its coefficients, with $H(0)=0$. In the setting of
+Lemma~\ref{lem:caseB-freeze}, put $d_A=\max(0,\deg A)$,
+$H_A=H(A)$, and $H_R=H(R)$. For every residue $k_0\pmod C$, represented by $0\le k_0<C$, the
+eventual frozen output is a polynomial $G_{k_0}(u)+c_*$ of degree
+at most $d_A$ and satisfies
+\[
+H(G_{k_0}+c_*)
+\le
+(H_A+H_R+C+3)(d_A+1)2^{d_A}C^{d_A}.
+\]
+Consequently,
+\[
+\log_2(1+H(G_{k_0}+c_*))
+\le
+\log_2(H_A+H_R+C+4)
++\log_2(d_A+1)+d_A(1+\log_2 C).
+\]
+\end{lemma}
+\begin{proof}
+Write $A(K)=\sum_{i=0}^{d_A}a_iK^i$ and
+$A(k_0+Cu)=r_0+C G_{k_0}(u)$.
+For $j\ge1$, the coefficient of $u^j$ in $G_{k_0}$ is
+\[
+C^{j-1}\sum_{i=j}^{d_A}a_i\binom{i}{j}k_0^{i-j}.
+\]
+Since $0\le k_0<C$, its absolute value is at most
+$H_A(d_A+1)2^{d_A}C^{d_A-1}$.
+The constant coefficient is bounded by the same expression plus $1$.
+The limiting correction $c_*$ in Lemma~\ref{lem:caseB-freeze}
+satisfies $|c_*|\le H_R+2$: the limit is
+$r_0/C+r_d/(Cq_d)$ when $\deg R=\deg Q$, and $r_0/C$ otherwise,
+where $q_d$ is the positive integer leading coefficient of $Q$ and
+$r_d$ that of $R$. Thus the stated (slightly enlarged) bound follows.
+\end{proof}
+
+\begin{remark}[Algebraic pseudo-division procedure and its limits]
+Lemma~\ref{lem:R-pseudodiv} proves the exact homogeneous-form dichotomy, identity preservation, and termination of the pseudo-division procedure. The Python routine in \texttt{verification/verify\_b05\_s226\_s229.py} implements that algebraic procedure and its tests check the ring identity and step bound. This correctness result does not by itself prove a uniform lower bound for the denominator of the quotient in $\Q[K]$.
+
+There are two concrete gaps in the previous denominator claim. First, the claimed Case-A estimate assumes
+$\gcd(U_2V_2,\widetilde\Phi_Q(X_1,Y_1))=1$, but this condition is not part of the construction and is not automatic. For the revised transpose convention (covered by `test_caseA_cross_coprimality_is_not_automatic`), taking $P=R^2$ and $Q=N$ gives $\Phi_Q(x,y)=x^2$ and $\gcd(U_2V_2,X_1^2)=117>1$ for the checked 44-letter prefixes. Second, the Rational Root Theorem proves only that $\Phi_Q(X_1,Y_1)$ is nonzero under a coefficient-height hypothesis; it does not prove that its magnitude is a positive power of $X_1$. Lemma~\ref{lem:caseA-denominator} isolates the exact gcd that must be controlled. Therefore the former universal Case-A denominator lower bound is withdrawn. The finite Python stress tests do not establish either missing uniform statement.
+\end{remark}
+
+\begin{conjecture}[$\Omega(\log n)$ Lower Bounds for Restricted Nested Rational Floors]\label{conj:nested}
+Consider a depth-$T$ $\MB$ computation tree solving complete quadratic integer factorization on $n$-bit inputs, with free constants $\{0,1\}$ and the restricted floor patterns described below. The conjecture is that there is an absolute $c_0>0$ such that:
+\begin{enumerate}
+\item \emph{(Parallel rational floors and remainders.)} If layer~$1$ executes $f$ parallel rational floors $y_i=\lfloor P_i(a,b,c)/Q_i(a,b,c)\rfloor$ and remainders $P_i\bmod Q_i$, then $T\ge c_0\log_2n-O_f(\log\log n)$ for constant $f$, and $T=\Omega(\log n/\log\log n)$ for $f\le T$.
+\item \emph{(Two-layer adaptive bilinear nesting.)} If layer~$1$ computes $y_1=\lfloor P_1/Q_1\rfloor$, branches via algebraic comparisons on $(a,b,c,y_1)$ to a node $v$, and layer~$2$ computes $y_2=\lfloor(A_vy_1+B_v)/Q_{2,v}\rfloor$, then $T\ge c_0\log_2n-O(\log\log n)$.
+\item \emph{(Two-layer affine-denominator nesting.)} If layer~$2$ computes $y_2=\lfloor P_2/(C_1y_1+C_0)\rfloor$ with the non-cancellation and degree hypotheses stated in the original formulation, then $T=\Omega(\log n)$.
+\item \emph{(Unbounded-depth Euclidean remainder chains.)} If a Case-A floor is followed by an unbounded-depth nested Euclidean remainder chain, then $T\ge c_0\log_2n-O(\log\log n)$.
+\end{enumerate}
+These are conjectural restricted-class statements, not a theorem about unrestricted $\MB$ computation trees.
+\end{conjecture}
+
+\begin{remark}[Revised proof strategy; not a proof]
+The intended parity argument is that low-height nonzero elements of $\Rring$ have even $K$-degree, whereas the unique factor outputs $h(K)$ and $g(K)$ have degree one. The new prime-separated construction supplies a uniform Case-A denominator lower bound for any fixed degree/height envelope, and Remark~\ref{rem:JMW-stabilization} supplies qualitative arithmetic-progression stabilization for every finite nested-floor tree on a one-parameter polynomial family. Thus neither Thue--Morse transcendence nor multidimensional Weyl/nilmanifold estimates is intrinsically required for this qualitative route. The remaining quantitative obligations are:
+\begin{enumerate}
+\item prove degree and coefficient-height bounds for every reachable numerator and denominator after repeated Case-B specializations, including a uniform bound on all content multipliers $C$. Lemma~\ref{lem:R-pseudodiv-height} is a one-call bound and Lemma~\ref{lem:caseB-height} is a one-specialization bound; neither yet controls arbitrary iteration;
+\item bound the cumulative arithmetic-progression modulus and the stabilization threshold produced by iterating Remark~\ref{rem:JMW-stabilization}, in terms of tree depth and input scale;
+\item show that, inside the permitted input-size window, one branch and one resulting progression contain more than the relevant polynomial degree many values of $K$. The qualitative AP theorem alone gives no such occupancy bound; and
+\item rule out algorithmic shortcuts for the prime-separated family. Its long constant-2 continued-fraction tail gives a long Euclidean chain for the hidden slope, but this fact alone is not a lower bound for complete factorization and does not rule out a different algebraic or square-root filter.
+\end{enumerate}
+The older Weyl/nilmanifold route remains an optional approach for the original fixed-scale Thue--Morse family, not a necessary prerequisite for qualitative stabilization. Until the quantitative obligations above are discharged, Conjecture~\ref{conj:nested} remains open and is not formalized in Lean.
+\end{remark}
+
+\begin{remark}[Hyperbolic remainder boundary: heuristic]
+The floor $y_2=\lfloor P_2/(P_1-y_1Q_1)\rfloor$ is a candidate boundary case because the denominator is the first remainder and may create a $1/\theta_1$ pole. The expected-solution-count heuristic for pinning a remainder on a two-parameter family is not a proof that all algebraic bypasses are impossible.
 \end{remark}
 
 % ==============================================================================
-\section{Twin Geometry, UFD No-Go, and Circuit Barrier Calibration}\label{sec:twins}
+\section{Twin Identities, Pell--6 Example, and Circuit Barrier Calibration}\label{sec:twins}
 % ==============================================================================
 
-\begin{theorem}[Twin Geometry and UFD Reduction No-Go; Lean~\texttt{TwinDichotomy.lean}]\label{thm:twins}
+\begin{theorem}[Same-$N$ CRT identities and Pell--6 example]\label{thm:twins}
 \leavevmode
 \begin{enumerate}
-\item \emph{(Sharp same-$N$ uncertainty.)} Any two primitive $\IDEM_n$ instances sharing the same $N$ with distinct factorizations satisfy $|E_1-E_2| \ge N^{1/3} - 1$; this bound is tight up to constants via $u_1=6k+2$, $u_2=18k+7$, $\Delta=u_1u_2$, $v_1=\Delta-1$, $v_2=(\Delta+1)/3$.
-\item \emph{($2^n$-factor Archimedean Lipschitz separation and $O(1)$-distance dichotomy.)} For every solution $(X,Y)$ of $X^2-6Y^2=1$, the primitive $\Delta=1$ quadratics $f^{(1)}(Z) = (XZ+(3X-6Y))((X-Y)Z+(4X-9Y))$ and $f^{(2)}(Z) = ((6Y-X)Z+(24Y-9X))(YZ+(3Y-X))$ satisfy $f^{(1)}(Z)-f^{(2)}(Z)\equiv Z^2+6Z+3$ while $|h_1-h_2|=\Theta(2^{n/2})$. Conversely, \emph{any} two $\IDEM_n$ instances satisfy
+\item \emph{(CRT structure; no separation bound.)} For two positive unimodular matrices $M_i=\begin{pmatrix}h_i&g_i\\a_i&b_i\end{pmatrix}$ with the same $N=h_ig_i$ and $E_i=h_ib_i$, define
 \[
-\Delta N\cdot R_2 + \Delta R\cdot N_2 - 2\Delta E\cdot E_2 \;=\; \Delta E(\Delta E - 1) - \Delta N\cdot\Delta R,
+u_{00}=\gcd(h_1,h_2),\quad u_{01}=\gcd(h_1,g_2),\quad
+u_{10}=\gcd(g_1,h_2),\quad u_{11}=\gcd(g_1,g_2).
 \]
-so every $O(1)$-distance twin forces $E_2/N_2$ to approximate a bounded-height quadratic irrational to $O(1/N)$ (killed in $O(\sqrt{\log n})$ steps by quadratic remainders; for Pell-6, $|b_2^2-6b_2g_2+3g_2^2|=1$), whereas non-quadratic hard cores have $\Omega(N^{1/4})$ isolation.
-\item \emph{(UFD reduction no-go.)} There exists no non-trivial polynomial reduction from general $\GCD(x,y)$ to quadratic factorization, nor from quadratic factorization to $\IDEM_n$ (by unique factorization in $\Z[g_1,g_2,u,v]$ under the scaling $(g_1,g_2,u,v)\mapsto(\lambda g_1,\lambda^{-1}g_2,\lambda^{-1}u,\lambda v)$).
+These factors are pairwise coprime, their product is $N$, and
+\[
+u_{00}u_{11}\mid(E_1-E_2),\quad
+E_1-E_2\equiv-1\pmod{u_{01}},\quad
+E_1-E_2\equiv1\pmod{u_{10}}.
+\]
+These relations do not imply a universal $N^{1/3}$ separation.
+\item \emph{(Pell--6 exact pair.)} For every solution $(X,Y)$ of $X^2-6Y^2=1$, the two primitive quadratics
+\[
+f^{(1)}(Z)=(XZ+(3X-6Y))((X-Y)Z+(4X-9Y)),
+\]
+\[
+f^{(2)}(Z)=((6Y-X)Z+(24Y-9X))(YZ+(3Y-X))
+\]
+have determinant-one factor matrices and satisfy
+$f^{(1)}(Z)-f^{(2)}(Z)=Z^2+6Z+3$ and
+$(3Y-X)^2-6(3Y-X)Y+3Y^2=1$.
+\item \emph{(Exact twin identity.)} Any two $\IDEM_n$ instances satisfy
+\[
+\Delta N\cdot R_2+\Delta R\cdot N_2-2\Delta E\cdot E_2
+=\Delta E(\Delta E-1)-\Delta N\cdot\Delta R.
+\]
+If the deltas are bounded and $E_2/N_2$ is bounded, this gives an $O(1/N_2)$ approximation by an integer polynomial of degree at most two. The polynomial may be linear, reducible, or have rational roots; no algorithmic consequence is claimed without additional hypotheses.
 \end{enumerate}
 \end{theorem}
 
 \begin{proof}
-\emph{(1)} Write $N = h_1 g_1 = h_2 g_2$ with $\gcd(h_i,g_i)=1$ and $E_i \equiv 0 \pmod{h_i}$, $E_i \equiv 1 \pmod{g_i}$. Decompose $N = u_{00}u_{01}u_{10}u_{11}$ into pairwise coprime factors $u_{00}=\gcd(h_1,h_2)$, $u_{01}=\gcd(h_1,g_2)$, $u_{10}=\gcd(g_1,h_2)$, $u_{11}=\gcd(g_1,g_2)$. Then $u_{00}u_{11} \mid (E_1-E_2)$, while $E_1-E_2 \equiv -1 \pmod{u_{01}}$ and $E_1-E_2 \equiv 1 \pmod{u_{10}}$. Note that $|E_1-E_2|=1$ is impossible: if $E_2=E_1+1$, subtracting $E_1(E_1-1)=NR_1$ from $(E_1+1)E_1=NR_2$ forces $N \mid 2E_1$, so $2E_1=N$ ($0<E_1<N$), contradicting $N \mid \frac{N}{2}(\frac{N}{2}-1)$. Hence $E_1-E_2 \neq 0,\pm 1$, giving $|E_1-E_2| \ge \max(u_{00}u_{11},\, u_{01}-1,\, u_{10}-1) \ge (u_{00}u_{11} u_{01} u_{10})^{1/3} - 1 = N^{1/3} - 1$. Tightness via $\mathcal{T}_{\mathrm{cube}}(k)$ follows by direct substitution (Lean~\texttt{v3\_sameN\_cube\_bound}).
-
-\emph{(2)} Direct polynomial expansion using $X^2-6Y^2=1$ gives $f^{(1)}(Z)-f^{(2)}(Z) = Z^2+6Z+3$ identically (Lean~\texttt{s237\_twin\_identity}), while $h_1-h_2 = 2X-6Y = \Theta(N^{1/2}) = \Theta(2^{n/2})$ (Lean~\texttt{v3\_pell6\_exact}). For the converse, expanding $(E_2+\Delta E)^2 - (E_2+\Delta E) = (N_2+\Delta N)(R_2+\Delta R)$ and subtracting $E_2^2-E_2 = N_2R_2$ yields the stated linear Diophantine identity. Dividing by $N_2^2$ and substituting $R_2 = (E_2^2-E_2)/N_2$ turns it into a quadratic equation for $E_2/N_2$ with $O(1/N_2)$ error whenever $|\Delta N|,|\Delta E|,|\Delta R|=O(1)$, forcing $E_2/N_2$ to be an $O(1/N)$-convergent to a bounded-height quadratic irrational; generalized Fermat / quadratic remainder steps then factor it in $O(\sqrt{\log n})$ steps.
-
-\emph{(3)} A polynomial oracle for $\IDEM_n$ has coefficients $(N,E,R)$ satisfying $E^2-E=NR$. Writing $N=g_1 g_2 u v$ in the UFD $\Z[g_1,g_2,u,v]$ (after homogenizing by content), the scaling symmetry $(g_1,g_2,u,v)\mapsto(\lambda g_1,\lambda^{-1}g_2,\lambda^{-1}u,\lambda v)$ leaves $N,E,R$ invariant, prohibiting recovery of $\gcd(x,y)$ without solving an auxiliary factoring step, and symmetrically blocking polynomial reduction from general quadratic factorization to $\IDEM_n$.
-\end{proof}
-
-\begin{theorem}[Calibrated Circuit Barrier and Packing Obstruction]\label{thm:circuit}
-\leavevmode
-\begin{enumerate}
-\item \emph{(\texttt{CG-AK-Wall}.)} Every $T(n)$-step $\MB$ program compiles to a uniform $\TC$ circuit with $\max(D_{\TC},\log S_{\TC}) = O(T(n)+\log n)$. While Adleman--Kompella~\cite{AK88} combined with Hesse--Allender--Barrington~\cite{HAB02} yields randomized uniform (and non-uniform deterministic) $\TC$ circuits for $\GCD_n$ and $\IDEM_n$ with $D_{\TC}=O(1)$ and $\log S_{\TC}=O(\sqrt{n\log n})$ (breaking the product bound $D_{\TC}\log S_{\TC}=\Omega(n)$), both Chor--Goldreich~\cite{CG90} and~\cite{AK88,HAB02} obey $\max(D_{\TC},\log S_{\TC})=\Omega(\sqrt{n})$. Under this calibrated barrier, $T_B(n)=\Theta(\sqrt{n})$.
-\item \emph{(No $\mathrm{P}\neq\mathrm{NC}$ or $\tau$-conjecture obstruction to $\omega(\log n)$.)} Naive floor-extensions of the Shub--Smale $\tau$-conjecture fail in $2$ steps ($x\bmod 2$ has $2^{n-1}$ integer roots; Shamir~\cite{Shamir79} computes $M!$ in $O(\log M)$ steps). Meanwhile, $\MB$ lacks parallel lane-truncation: a single $\lfloor X/2\rfloor$ on a packed integer $X=\sum d_i B^i$ truncates only lane $i=0$ while leaking higher-lane remainders $(d_i\bmod 2)(B/2)$ into lane $i-1$.
-\end{enumerate}
-\end{theorem}
-
-\begin{proof}
-\emph{(1)} On $n$-bit inputs, each $\MB$ step acts on integers of bit-length at most $n \cdot 2^{O(T(n))}$. By Hesse--Allender--Barrington~\cite{HAB02}, iterated multiplication and integer division (hence $\lfloor u/v\rfloor$ and exact division) on $M$-bit integers admit uniform $\TC^0$ circuits of depth $O(1)$ and size $M^{O(1)}$. Unrolling a depth-$T(n)$ $\MB$ tree into $O(T(n))$ sequential $\TC^0$ layers gives $D_{\TC} = O(T(n))$ and $\log S_{\TC} = O(T(n) + \log n)$ (plus $O(\log n)$ to bound input bit-length). If $T(n) = o(\sqrt{n})$, this would yield a uniform $\TC$ circuit for $\IDEM_n$ with both $D_{\TC} = o(\sqrt{n})$ and $\log S_{\TC} = o(\sqrt{n})$, violating \texttt{CG-AK-Wall}. Note that~\cite{AK88} solves smoothness-based GCD in $O(1)$ parallel rounds with $\exp(O(\sqrt{n\log n}))$ processors, which when instantiated with~\cite{HAB02} breaks $D_{\TC}\log S_{\TC}=\Omega(n)$ while still obeying $\max(D_{\TC},\log S_{\TC})=\Omega(\sqrt{n})$.
-
-\emph{(2)} Writing $X = d_0 + \sum_{i=1}^{k-1} d_i B^i$ with even base $B=2^w$ and $0 \le d_i < B$, exact Euclidean division by~$2$ gives
+\emph{(1)} The divisibility and congruence statements follow from $E_i\equiv0\pmod{h_i}$ and $E_i\equiv1\pmod{g_i}$. Pairwise coprimality follows from $\gcd(h_i,g_i)=1$, and the four gcd factors account for each prime power of $N$. However, the claimed separation bound $|E_1-E_2|\ge N^{1/3}-1$ is false. For every odd $m\ge3$, take
 \[
-\left\lfloor \frac{X}{2} \right\rfloor \;=\; \left\lfloor \frac{d_0}{2}\right\rfloor + \sum_{i=1}^{k-1} \left\lfloor \frac{d_i}{2}\right\rfloor B^i + \sum_{i=1}^{k-1} (d_i \bmod 2)\frac{B}{2}\, B^{i-1},
+M_1=\begin{pmatrix}m&2\\(m-1)/2&1\end{pmatrix},\qquad
+M_2=\begin{pmatrix}2&m\\1&(m+1)/2\end{pmatrix}.
 \]
-so the parity carry $(d_i\bmod 2)(B/2)$ leaks into the high bit of lane $i-1$ whenever $d_i$ is odd, preventing single-floor SIMD truncation.
+Both matrices are positive and have determinant one. They give the same $N=2m$, but $E_1=m$ and $E_2=m+1$, so $|E_1-E_2|=1$ for arbitrarily large $N$.
+\emph{(2)} Direct expansion using $X^2-6Y^2=1$ gives the stated identities.
+\emph{(3)} Expanding $(E_2+\Delta E)^2-(E_2+\Delta E)=(N_2+\Delta N)(R_2+\Delta R)$ and subtracting $E_2^2-E_2=N_2R_2$ gives the exact identity. Substituting $R_2=(E_2^2-E_2)/N_2$ and setting $\alpha=E_2/N_2$ yields
+\[
+\Delta N\,\alpha^2-2\Delta E\,\alpha+\Delta R
+=\frac{\Delta E(\Delta E-1)-\Delta N\Delta R+\Delta N\alpha}{N_2},
+\]
+which is $O(1/N_2)$ when the deltas and $\alpha$ are bounded.
 \end{proof}
 
+\begin{remark}[A scaling symmetry is not a reduction no-go theorem]
+The displayed scaling action on $(g_1,g_2,u,v)$ shows that this particular parameterization is non-injective. By itself, non-injectivity does not rule out polynomial or arithmetic reductions between GCD and quadratic factorization. No UFD-based reduction no-go theorem is claimed here.
+\end{remark}
+
 % ==============================================================================
-\section{Parameterized Upper Bounds and the Thue--Morse Hard Core}\label{sec:upper}
+\begin{remark}[Conditional circuit calibration and packed-lane observation]\label{thm:circuit}
+Suppose that the particular $\IDEM_n$ function encoded by the native primitive quadratic factorization problem has a uniform $\TC$ circuit lower bound
+\[
+\max(D_{\TC},\log S_{\TC})=\Omega(\sqrt n),
+\]
+and suppose a depth-$T(n)$ $\MB$ computation tree for this problem can be compiled into a uniform $\TC$ circuit with
+\[
+\max(D_{\TC},\log S_{\TC})=O(T(n)+\log n).
+\]
+Then these two hypotheses imply $T_B(n)=\Omega(\sqrt n)$. This is a conditional implication only: the GCD circuit results cited in the earlier draft do not, by themselves, establish the required lower bound for $\IDEM_n$. No unconditional $T_B(n)=\Theta(\sqrt n)$ conclusion is claimed here.
+
+A separate exact packing observation is that if $X=\sum_{i=0}^{k-1}d_iB^i$, where $B=2^w$ and $0\le d_i<B$, then
+\[
+\left\lfloor\frac X2\right\rfloor
+=\left\lfloor\frac{d_0}{2}\right\rfloor
++\sum_{i=1}^{k-1}\left\lfloor\frac{d_i}{2}\right\rfloor B^i
++\sum_{i=1}^{k-1}(d_i\bmod2)\frac B2\,B^{i-1}.
+\]
+Thus a single global division by $2$ introduces a carry into the preceding lane whenever $d_i$ is odd; it is not independent lane-wise truncation.
+\end{remark}
+
+% ==============================================================================
+\section{Parameterized Upper Bounds and Continued-Fraction Experiments}\label{sec:upper}
 % ==============================================================================
 
-\begin{theorem}[Adaptive Consecutive-Remainder, $p$-Adic Stripping, and Thue--Morse Hard Core; Lean~\texttt{S227\_BarrierInvariants.lean}]\label{thm:upper}
+\begin{theorem}[Adaptive Consecutive-Remainder and $p$-Adic Stripping Invariants; Lean~\texttt{S227\_BarrierInvariants.lean}]\label{thm:upper}
 For any reducible quadratic $f(X)=aX^2+bX+c$ ($c\neq 0$, cross-terms $m,k=(b\pm\sqrt{\Delta})/2$) with rank-$1$ matrix $M=h\binom{l}{r}(u,v)$, let $(H,J,B)=(2G_0 L^2, 2G_0 R^2, G_0 LR)$ ($G_0=h^2|uv|$, $L=\max(|l|,|r|)$, $R=\min(|l|,|r|)$) and define the hidden-multiple Euclidean chain $T_{-1}=2B$, $T_0=H-2\lfloor\sqrt{\lfloor H/J\rfloor}\rfloor B$, $T_{i+1}=T_{i-1}-\lfloor T_{i-1}/T_i\rfloor T_i = 2G_0 L R_{i+1}$.
 \begin{enumerate}
-\item \emph{(Exact consecutive invariant.)} For all $i\ge 0$ with $T_i>0$, $\gcd(R_i,R_{i-1})=1$ yields $G_* := \gcd(T_i,T_{i-1}) = 2G_0 L$ identically, recovering $L=H/G_*$ and $G_0=G_*/(2L)$ with exact divisions and no parity branching. Budget-doubling interleaving achieves
-\[
-O\!\left(1 + \sqrt{\log(n+2)} + \min\Bigl\{\min_{j\ge 0}\bigl(j+\sqrt{\log(1+R_j)}\bigr),\;\min_{j\ge 0}\bigl(j+\sqrt{\log(1+R'_j)}\bigr)\Bigr\}\right)
-\]
-$\MB$ steps (worst-case $O(\sqrt{n})$).
+\item \emph{(Exact consecutive invariant.)} For all $i\ge 0$ with $T_i>0$, $\gcd(R_i,R_{i-1})=1$ yields $G_* := \gcd(T_i,T_{i-1}) = 2G_0 L$ identically, recovering $L=H/G_*$ and $G_0=G_*/(2L)$ with exact divisions and no parity branching. The gcd identity gives an exact common-factor recovery whenever the consecutive normalized remainders are coprime.
 \item \emph{($p$-adic valuation stripping.)} For any fixed finite prime set $\mathcal{P}$, repeated-squaring binary search computes $v_p(R_i)=\max(0,v_p(T_i)-v_p(T_{i-1}))$ in $O_{\mathcal{P}}(\log n)$ $\MB$ steps, reducing the normalized GCD input to the $\mathcal{P}$-free core $R_i^{(\mathcal{P}\text{-free})}$ and solving smooth-remainder families with $\Theta(n)$-long Euclidean chains in $O_{\mathcal{P}}(\log n)$ steps.
-\item \emph{(Cross-factor Shamir window and Thue--Morse evasion.)} Lacunary non-periodic words $a_k=1+\mathbf{1}_{k=2^m}$ evade all forward quadratic-remainder and Euclidean shortcuts yet leak via their backward cross-factor continued fraction $L_t/U_t\to\phi$, admitting a zero-GCD $O((\log n)^2)$-step $\MB$ factorization. Upgrading to the overlap-free Thue--Morse word $a_k = 1+(s_2(k)\bmod 2)$ simultaneously defeats all nine algorithmic classes above, forcing $\Omega(\sqrt{n})$ on every branch.
 \end{enumerate}
 \end{theorem}
 
 \begin{proof}
-\emph{(1)} Since $T_i = 2G_0 L R_i$ and $T_{i-1} = 2G_0 L R_{i-1}$ with $\gcd(R_i,R_{i-1})=1$, we have $\gcd(T_i,T_{i-1}) = 2G_0 L$ identically (Lean~\texttt{s227\_consecutive\_gcd}); thus $H/G_* = 2G_0 L^2 / (2G_0 L) = L$ and $G_*/(2L) = G_0$ are exact divisions without parity casework (fixing the $\gcd(R_2,R)>1$ counterexample of earlier single-step invariants, Lean~\texttt{s225\_line1009\_counterexample}). Interleaving budget-doubling phases $j=1,2,4,\dots$ running batched Farey GCD on $(T_j, T_{j-1})$ (and symmetrically on the dual chain $(T'_j, T'_{j-1})$) halts at the optimal balance $j \approx \sqrt{\log(1+R_j)}$.
+\emph{(1)} Since $T_i = 2G_0 L R_i$ and $T_{i-1} = 2G_0 L R_{i-1}$ with $\gcd(R_i,R_{i-1})=1$, we have $\gcd(T_i,T_{i-1}) = 2G_0 L$ identically (Lean~\texttt{s227\_consecutive\_gcd}); thus $H/G_* = 2G_0 L^2 / (2G_0 L) = L$ and $G_*/(2L) = G_0$ are exact divisions without parity casework (fixing the $\gcd(R_2,R)>1$ counterexample of earlier single-step invariants, Lean~\texttt{s225\_line1009\_counterexample}). 
 
 \emph{(2)} For each $p\in\mathcal{P}$, repeated squaring forms $p^{2^k}$ up to $T_i$ in $O(\log n)$ steps, and binary search over $2^k$ determines $v_p(T_i)$ and $v_p(T_{i-1})$ via exact divisibility tests in $O(\log n)$ steps. Dividing $T_i/T_{i-1}$'s core by $\prod_{p\in\mathcal{P}} p^{v_p(R_i)}$ leaves $R_i^{(\mathcal{P}\text{-free})} = O(1)$ on smooth-remainder families.
 
-\emph{(3)} On lacunary words $a_k=1+\mathbf{1}_{k=2^m}$, the backward convergent ratio $L_t/U_t$ stays within $O(2^{-t})$ of $\phi$ across $O(\log n)$-long gaps, enabling $O((\log n)^2)$ window recovery via Shamir-style linear recurrence. By contrast, the overlap-free Thue--Morse word has bounded partial quotients $\{1,2\}$ with zero long periodic blocks, zero quadratic-irrational tails, and non-smooth remainders, defeating all nine forward/backward shortcuts simultaneously.
 \end{proof}
 
+\begin{remark}[Adaptive budget-doubling strategy is not yet proved]
+The repository explores interleaving batched Farey-GCD calls at budgets $j=1,2,4,\ldots$ on the primal and dual remainder chains. The proposed cost expression involving $\min_j\{j+\sqrt{\log(1+R_j)}\}$ is not derived by the exact gcd identity above and is not formalized in Lean. Until a complete worst-case stopping-time and cost proof is supplied, this adaptive complexity bound should be treated as a proposed algorithmic analysis rather than a theorem.
+\end{remark}
+
+\begin{remark}[Continued-fraction hard-core claims remain exploratory]
+The repository includes experiments with lacunary bounded-quotient words and the Thue--Morse continued fraction. Lemma~\ref{lem:tm-block-compression} shows that the automatic Thue--Morse quotient blocks themselves admit logarithmic matrix powering when their shift and length are known. Thus bounded partial quotients and non-periodicity do not imply that the Euclidean trace is incompressible, do not prove that all nine listed algorithmic shortcuts are defeated, and do not imply an $\Omega(\sqrt n)$ lower bound on every computation-tree branch. Those stronger claims are withdrawn pending a separate proof.
+\end{remark}
+
 % ==============================================================================
-\section{Beyond Quadratic Factorization: Non-Stabilizing Lower Bounds, Exact Parity, and Pseudorandomness Walls}\label{sec:parity}
+\section{Parity Bounds, Algorithms, and Pseudorandomness Experiments}\label{sec:parity}
 % ==============================================================================
 
-To test whether the $\Omega(\sqrt{\log n})$ barrier is an artifact of quadratic factorization or a universal feature of $\MB$, we isolate the bit-parity function $\mathrm{PARITY}_n(x) := s_2(x) \bmod 2$ for $0 \le x < 2^n$ (with $n$ unknown to the algorithm). While unrestricted $\MB$ still leaves $\Omega(\sqrt{\log n}) \le T_B(\mathrm{PARITY}_n) \le O(\sqrt{n})$ open, we obtain sharp non-stabilizing lower bounds across major subclasses, an exact $O(\sqrt{n})$ upper bound, and a complete map of why standard lower-bound techniques fail.
+We also study the bit-parity function $\mathrm{PARITY}_n(x) := s_2(x)\bmod2$ for $0\le x<2^n$ (with $n$ unknown to the algorithm). The uniform S35 construction proves an unrestricted $\MB$ upper bound $T_B(\mathrm{PARITY}_n)=O(\sqrt n)$. This paper does not establish a nontrivial lower bound for unrestricted $\MB$ parity; in particular, the $\Omega(\sqrt{\log n})$ lower bound for quadratic factorization is not transferred to parity. We give lower bounds only for the explicitly stated subclasses (including a branchwise adaptive hybrid bound for bounded small-gate trees), together with finite-scale experiments illustrating limitations of several pseudorandomness heuristics.
+
+\begin{lemma}[Uniform interval Gel'fond estimate]\label{lem:gelfond-interval}
+Let $\eta=\frac14\log_2(27/16)$ and $t(x)=(-1)^{s_2(x)}$.
+Write $|I|=B-A$. There is an absolute constant $C_{\mathrm{int}}<5.4$ such that,
+for every integer interval $I=[A,B)\subset\mathbb Z_{\ge0}$ and every $\gamma\in\mathbb R$,
+\[
+\left|\sum_{x\in I}t(x)e(\gamma x)\right|
+\le C_{\mathrm{int}}\,|I|^{1-\eta}.
+\]
+\end{lemma}
+\begin{proof}
+Gelfond's dyadic-prefix estimate gives
+\[
+\sup_{\gamma\in\mathbb R}
+\left|\sum_{0\le x<2^j}t(x)e(\gamma x)\right|
+\le\frac2{\sqrt3}\,2^{j\log_4 3}
+\le\frac2{\sqrt3}\,2^{j(1-\eta)}
+\]
+for every $j\ge0$~\cite{Gelfond68}. For an aligned dyadic block,
+$t(a2^j+x)=t(a)t(x)$ for $0\le x<2^j$, so the same bound holds
+after translation. Every integer interval is a disjoint union of at
+most two aligned dyadic blocks of each length. Summing the resulting
+geometric series gives
+\[
+C_{\mathrm{int}}
+=\frac{4/\sqrt3}{1-2^{-(1-\eta)}}<5.4.
+\]
+\end{proof}
+
+\begin{lemma}[Exact freezing for a constant divisor on residue classes]\label{lem:constant-divisor-freeze}
+Let $F\in\mathbb Z[u]$, let $d\in\mathbb Z\setminus\{0\}$, and put
+$c=|d|$. For each residue $r\in\{0,\ldots,c-1\}$, write
+\[
+F(r+cu)=r_0+cG_r(u),\qquad
+r_0\in\{0,\ldots,c-1\}.
+\]
+Then $G_r\in\mathbb Z[u]$, $\deg G_r\le\deg F$, and for every integer $u$,
+\[
+\left\lfloor\frac{F(r+cu)}{d}\right\rfloor
+=
+\begin{cases}
+G_r(u),&d>0,\\
+-G_r(u)-\mathbf 1_{r_0>0},&d<0.
+\end{cases}
+\]
+An exact-division gate with denominator $d$ is defined on this residue
+class precisely when $r_0=0$, and then its output is
+$\operatorname{sgn}(d)G_r(u)$.
+\end{lemma}
+\begin{proof}
+Expand $F(r+cu)$ by the binomial theorem. Every nonconstant coefficient
+is divisible by $c$, and the constant coefficient differs from
+$r_0\equiv F(r)\pmod c$ by a multiple of $c$. Hence $G_r$ has integer
+coefficients and degree at most $\deg F$. The floor identities follow
+from $0\le r_0/c<1$, separately for positive and negative $d$.
+The exact-division statement is the same congruence with remainder zero.
+\end{proof}
 
 \begin{theorem}[Non-Stabilizing Lower Bounds for $\mathrm{PARITY}_n$]\label{thm:parity-lb}
 Let $\eta := \frac{1}{4}\log_2(27/16) \approx 0.188722$. On $[0,2^n)$:
 \begin{enumerate}
-\item \emph{(Parallel arbitrary-real linear floors; Lean~\texttt{tmSign\_three\_consec\_bound}, \texttt{tmSign\_interval\_witness}.)} Every interval $[A,B)\subset\Z_{\ge 0}$ satisfies $|\sum_{x=A}^{B-1}(-1)^{s_2(x)}|\le 2$ (tight on $[1,3)$), and for every $\gamma\in\R$, $|\sum_{x=A}^{B-1}(-1)^{s_2(x)}e(\gamma x)| \le 5.30\,(B-A)^{1-\eta}$~\cite{Gelfond68,Newman69}. Consequently, floor-free $\MB$ requires $T \ge (n-1)/2 - O(\log n)$, and any boolean combination of $k$ parallel arbitrary-real linear floors $z_i = \lfloor \alpha_i x + \beta_i \rfloor \bmod 2$ ($\alpha_i,\beta_i \in \R$) achieving non-negligible correlation with $\mathrm{PARITY}_n$ requires $k = \Omega(n/\log n)$ (via simultaneous Dirichlet approximation, with no congruence stabilization).
-\item \emph{(Adaptive small-divisor / small-quotient hybrid.)} Consider any depth-$T$ $\MB$ tree computing $\mathrm{PARITY}_n$ whose $f = k_Q + k_D \le T$ division gates (floor or exact) satisfy, along each path, either $|q_t(x)| \le 2^{B_Q}$ ($k_Q$ gates) or $1 \le |v_t(x)| \le 2^{B_D}$ ($k_D$ gates), with multiplicative nesting depth $m_{\mathrm{depth}} \le T-1$. Then
+\item \emph{(Floor- and exact-division-free arithmetic trees and interval exponential sums; Lean helper scope: \texttt{tmSign\_pair\_cancel} proves adjacent-pair cancellation, while \texttt{tmSign\_interval\_witness} is only a tightness example. The all-interval bounds are proved below, not formalized in Lean.)} Every interval $[A,B)\subset\Z_{\ge 0}$ satisfies $|\sum_{x=A}^{B-1}(-1)^{s_2(x)}|\le 2$ (tight on $[1,3)$), and for every $\gamma\in\R$, $|\sum_{x=A}^{B-1}(-1)^{s_2(x)}e(\gamma x)| \le 5.4\,(B-A)^{1-\eta}$~\cite{Gelfond68,Newman69}. Consequently, the restriction of $\MB$ to $\{+,-,\times,<,=,>\}$ (excluding both floor and exact-division gates) requires $T \ge n/\log_2 6 - O(\log n)$.
+\item \emph{(Branchwise adaptive small-divisor / small-quotient hybrid.)}
+Suppose every division gate on every root-to-leaf path is of one of
+two types: a small-quotient gate with $|q_t(x)|\le2^{B_Q}$, or a
+small-divisor gate with $1\le|v_t(x)|\le2^{B_D}$. Let $B_Q,B_D\ge0$, and let $k_Q,k_D$
+be uniform upper bounds for the respective gate counts on a path,
+with $k_Q+k_D\le T$. Then
 \[
-\eta\, n \;\le\; 2T + k_Q(B_Q+2) + k_D(2B_D+1) + \frac{1}{2}\min\bigl(B_D 2^T,\, k_D B_D 2^{m_{\mathrm{depth}}}\bigr) + O(\log T).
+\eta n\le
+4T+k_Q(B_Q+2)+k_D(2B_D+1)+O(\log(T+1)).
 \]
-In particular, pure small-quotient programs ($k_D=0$) obey $T \ge (n - O(\log n))/(B_Q+4)$ ($\Omega(n)$ for $B_Q=O(1)$), and any hybrid $\min(|v_t(x)|,|q_t(x)|) \le 2^{n^{1-\varepsilon}}$ forces $T = \Omega(\log n)$. Thus every $o(\log n)$-step $\MB$ program for $\mathrm{PARITY}_n$ must execute balanced huge $x$-dependent divisions with $\log_2|v_t(x)|, \log_2|q_t(x)| = n^{1-o(1)}$.
-\item \emph{(Multiplication-free $\MB$ with arbitrary variable divisors; Lean~\texttt{mul\_free\_affine\_tail\_freeze}.)} Over $\{+,-,<,\lfloor u/v\rfloor,\mathrm{div}_{\mathrm{exact}}\}$ without $\times$ (allowing arbitrary $x$-dependent divisors), every register stabilizes on residue classes to an affine function $(A_j x + B_j)/Q_t$ with $\log_2 Q_t \le 2^T + O(1)$ (variable divisors $(A_u x+B_u)/(A_v x+B_v)$ freeze to a constant on the tail), yielding $T(\mathrm{PARITY}_n) \ge \log_2 n - O(1)$.
+In particular, if $k_D=0$, then
+$T\ge(\eta n-O(\log n))/(B_Q+6)$.
+If $B_Q,B_D\le n^{1-\varepsilon}$ for a fixed
+$\varepsilon>0$, then $T=\Omega(n^\varepsilon)$.
+\item \emph{(Multiplication-free $\MB$ with arbitrary variable divisors; Lean~\texttt{mul\_free\_affine\_tail\_freeze} formalizes the variable-floor freezing sublemma only, not the full lower bound.)} Over $\{+,-,<,\lfloor u/v\rfloor,\mathrm{div}_{\mathrm{exact}}\}$ without $\times$, the input domain can be partitioned into at most $2^{O(2^T)}$ cells, each a singleton or an interval intersected with a residue class, on which the parity output is constant. This yields $T(\mathrm{PARITY}_n)\ge\log_2 n-O(1).
 \end{enumerate}
 \end{theorem}
 
 \begin{proof}
-\emph{(1)} Since $(-1)^{s_2(2k)}+(-1)^{s_2(2k+1)}=0$, any interval sum cancels in pairs except at most two endpoints, giving $|\sum_{x=A}^{B-1}(-1)^{s_2(x)}|\le 2$. Floor-free $\MB$ partitions $[0,2^n)$ into $K \le T\cdot 2^{2T}+2^T$ constant intervals, so $2K \ge 2^n$ forces $T \ge (n-1)/2 - O(\log n)$. For $k$ parallel linear floors, simultaneous Dirichlet approximation yields a step $q\le Q$ with $\|q\alpha_i\| \le Q^{-1/k}$; Beurling--Selberg expansion plus the uniform interval Gel'fond bound on all nonzero harmonics forces $Q^{1/k} = 2^{\Omega(n)}$, i.e., $k = \Omega(n/\log n)$.
+\emph{(1)} Since $(-1)^{s_2(2k)}+(-1)^{s_2(2k+1)}=0$, any interval sum cancels in pairs except at most two endpoints, giving $|\sum_{x=A}^{B-1}(-1)^{s_2(x)}|\le 2$. A depth-$T$ computation tree using only $\{+,-,\times,<,=,>\}$ has at most $3^T$ paths. Along a fixed path, each of at most $T$ comparison polynomials has degree at most $D=2^T$. The output register is also a polynomial $P(x)$ of degree at most $D$ on that path. Add the roots of $P(x)-\tfrac12$ to the path's comparison roots; for a path containing a valid integer input this polynomial is nonzero, since the output there is $0$ or $1$. There are at most $(T+1)D$ roots in total, so these roots partition the input line into at most $2(T+1)D+1$ interval/singleton cells. Hence the whole tree induces at most $K\le3^T(2(T+1)2^T+1)$ such cells. On every nonsingleton interval cell the sign of $P-\tfrac12$, and therefore the output bit, is constant; the adjacent-pair cancellation bound forces each such cell to contain at most two integers. Singleton cells contain at most one. Thus $2^n\le2K$, giving $n\le T\log_2 6+O(\log(T+1))$ and therefore $T\ge n/\log_2 6-O(\log n)$.
 
-\emph{(2)} Small-quotient gates take at most $2^{B_Q+2}$ integer values, so we branch on them directly with zero modulus growth. Small-divisor gates branch on $d_t = v_t(x) \in [-2^{B_D},2^{B_D}]\setminus\{0\}$ and $u_t(x)\bmod |d_t|$ (non-constant $v_t(x)=d_t$ hits $\le 2^T$ points), making all divisibility constraints periodic modulo $L \mid M_T$ with $\log_2 L \le \min(B_D 2^T, k_D B_D 2^{m_{\mathrm{depth}}})$. Summing the uniform interval Gel'fond bound via Parseval ($\sum_\xi |\widehat{\mathbf{1}_S}(\xi)| \le \sqrt{L}$) over all constant intervals gives the bound.
+\emph{(2)} Put $D=2^T$. Fix a computation-tree path and
+branch on each small-quotient output $q_t$, which has at most
+$2^{B_Q+2}$ possible values. After these choices, every register is
+an integer polynomial in the current integer parameter, of degree at
+most $D$, until a small-divisor gate is encountered.
 
-\emph{(3)} Inductively, each register stabilizes on residue classes to $(A_j x+B_j)/Q_t$: additions double coefficient height $M_t$, constant-divisor floors multiply $Q_t$ by $|B_v|\le M_t$, and variable-divisor floors $\lfloor(A_u x+B_u)/(A_v x+B_v)\rfloor$ ($A_v\neq 0$) freeze to a constant on $x\ge N_{t+1}$ (Lean~\texttt{mul\_free\_affine\_tail\_freeze}). Thus $\log_2 Q_T \le 2^T + O(1)$, and Gel'fond's theorem yields $T \ge \log_2 n - O(1)$.
+At a small-divisor gate with denominator polynomial $V(u)$, there are
+two cases. If $V$ is constant, write $V=d\ne0$, branch on its value
+and on the residue of $u$ modulo $|d|$, and apply
+Lemma~\ref{lem:constant-divisor-freeze}; the gate output becomes an
+integer polynomial of no larger degree. The number of value/residue
+choices is at most $2^{2B_D+1}$. If $V$ is nonconstant, every input
+satisfying $1\le|V(u)|\le2^{B_D}$ lies among the roots of
+$V(u)-d$ for some nonzero integer $d$ in that range. There are at
+most $2^{B_D+1}D$ such inputs. Isolate them as singleton exceptional
+cells and stop the analysis of that path there. Thus every remaining
+regular path has only constant small divisors, but its accumulated
+residue modulus may depend on that path; no common modulus is assumed.
+
+After the residue substitutions, all registers on a regular path are
+integer polynomials of degree at most $D$. The comparison conditions and the fixed small-quotient conditions
+split the parameter line into at most $O(TD+1)$ interval pieces, since
+each boundary is a polynomial equation of degree at most $D$. A
+small-quotient exact-division gate additionally imposes a polynomial
+equality; unless that equality is an identity, it contributes at most
+$D$ singleton inputs. These equality points are included in the same
+$O(TD+1)$ interval/singleton count. On each such interval/residue cell,
+the output is a polynomial $P(u)$ of degree at most $D$ and is
+$0$ or $1$ at every integer point. If $P(P-1)$ is not the zero
+polynomial, it has degree at most $2D$ and hence at most $2D$
+integer roots; isolate those points as singleton cells. Otherwise
+$P\equiv0$ or $P\equiv1$, so the output is constant on the whole
+regular cell.
+
+Counting at most $3^T$ computation paths, the small-quotient choices,
+the small-divisor value/residue choices, the $O(TD+1)$ interval
+pieces, and the at most $2D$ output exceptions (together with the
+nonconstant-divisor singleton exceptions) gives a disjoint partition
+into $K$ cells with
+\[
+\log_2K\le
+4T+k_Q(B_Q+2)+k_D(2B_D+1)+O(\log(T+1)).
+\]
+Each cell is either a singleton or an interval $I$ intersected with
+one residue class $x_0\pmod L$ in the original input $x$ on which
+the output sign is constant. For the latter, use
+\[
+\mathbf 1_{x\equiv x_0\pmod L}
+=\frac1L\sum_{a=0}^{L-1}e\!\left(\frac{a(x-x_0)}L\right).
+\]
+The Fourier coefficients in this identity have $\ell^1$ norm $1$.
+Lemma~\ref{lem:gelfond-interval} therefore bounds the parity sum on
+each cell by $5.4\,|I|^{1-\eta}\le5.4\,2^{n(1-\eta)}$; the same
+bound trivially covers a singleton. Since the output sign is constant
+on every cell and the computation is exact, summing over the $K$
+disjoint cells gives
+\[
+2^n\le5.4\,K\,2^{n(1-\eta)}.
+\]
+Taking logarithms yields the asserted inequality.
+
+
+\emph{(3)} Fix a root-to-leaf path and work in its current progression parameter $u\ge0$. By induction, every register is an integer affine function $Au+B$; let $M_j\ge1$ bound all coefficient magnitudes after $j$ gates, and let $L_j$ be the product of the residue moduli introduced so far. Initially $M_0=L_0=1$. Additions and subtractions at most double $M_j$. At a constant-divisor gate with nonzero value $d$, we have $|d|\le M_j$. Refine to the at most $|d|$ classes $u=r+|d|v$. Every other affine register then has coefficients bounded by $2M_j^2$, and the floor or exact quotient is an integer affine function of $v$ by Lemma~\ref{lem:constant-divisor-freeze}; for exact division retain only the residue classes on which the constant remainder is zero. Thus we may take
+\[
+M_{j+1}\le2M_j^2,\qquad L_{j+1}\le L_jM_j.
+\]
+It follows that $\log_2M_j\le2^j-1$ and $\log_2L_T\le\sum_{j<T}(2^j-1)<2^T$.
+
+For a variable-divisor floor, write the numerator and denominator as $au+b$ and $cu+d$, with $c\ne0$ and all four coefficients bounded by $M=M_j$. Put $\Delta=cb-ad$, so $|\Delta|\le2M^2$. For $u\ge 8M^3+2M+1$, we have
+\[
+|cu+d|\ge |c|u-|d|\ge u-M\ge u/2,
+\qquad
+\left|\frac{au+b}{cu+d}-\frac ac\right|
+=\frac{|\Delta|}{|c|\,|cu+d|}
+\le\frac{4M^2}{u}
+<\frac1{2M}.
+\]
+If $a/c$ is nonintegral, its distance from the nearest integer is at least $1/|c|\ge1/M$; if it is integral, the sign of the displayed perturbation is fixed. In either case the floor is constant on this tail. Isolate the at most $8M^3+2M+1$ initial parameter values as singleton exceptions. For a variable-divisor exact-division gate, the same notation shows that exactness is equivalent to
+$a/c+\Delta/(c(cu+d))\in\mathbb Z$. If $\Delta=0$, apart from at most one input with zero denominator, the gate is either always exact with a constant integer quotient or never exact. Isolate that possible zero-denominator input as a singleton. If $\Delta\ne0$, exactness forces $|cu+d|\le|\Delta|\le2M^2$, so there are at most $4M^2+1$ valid parameter values; isolate them as singletons. On every remaining regular tail, all variable-divisor gates either freeze to constants or have no valid inputs.
+
+There are at most $3^T$ comparison paths. On each refined residue class, comparison boundaries are roots of affine polynomials and contribute at most $T$ interval cuts. The output register is affine; if it is nonconstant, it can equal $0$ or $1$ at at most two integer inputs, which are also isolated. Since $M_T\le2^{2^T}$ and $L_T\le2^{2^T}$, the number of singleton exceptions and regular interval pieces per residue class is $O((T+1)M_T^3)$, and the total number of interval/residue/singleton cells is
+\[
+K\le 3^T L_T\,O((T+1)M_T^3),\qquad \log_2K=O(2^T).
+\]
+On every regular cell the output sign is constant and the cell is an interval intersected with one residue class modulo $L_T$. The additive-character identity in part~(2) and Lemma~\ref{lem:gelfond-interval} bound its parity sum by $5.4\,2^{n(1-\eta)}$; singleton cells satisfy the same bound trivially. Summing over the disjoint cells gives $2^n\le5.4K2^{n(1-\eta)}$, hence $\eta n\le\log_2K+O(1)=O(2^T)$ and $T\ge\log_2 n-O(1)$.
+
 \end{proof}
 
-\begin{theorem}[Exact $O(\sqrt{n})$ Model~B Upper Bound and Carry Cancellation]\label{thm:parity-ub}
+\begin{remark}[Parallel arbitrary-real linear floors remain open]\label{rem:parallel-linear-floor-open}
+The earlier draft asserted that every Boolean combination of
+$k$ parallel bits
+$\lfloor\alpha_i x+\beta_i\rfloor\bmod2$ with non-negligible
+correlation with $\mathrm{PARITY}_n$ must have
+$k=\Omega(n/\log n)$. The draft supplied only a simultaneous
+Dirichlet-approximation and Beurling--Selberg outline: it did not
+quantify the exceptional inputs near the floor discontinuities
+uniformly over arbitrary real $\alpha_i,\beta_i$, and it did not
+define the claimed correlation threshold. The outline is therefore
+not a proof. We withdraw that lower-bound claim. The interval
+Gel'fond estimate above is proved, but by itself it does not imply
+the parallel-linear-floor statement. No lower bound for this
+subclass is claimed here.
+\end{remark}
+
+\begin{remark}[Scope of the branchwise hybrid argument]
+The modulus is path-dependent and is used only to describe one
+residue-class cell. The proof bounds the exponential sum on each such
+cell by Fourier expansion of its single residue-class indicator, whose
+Fourier $\ell^1$ norm is exactly $1$; it never combines different
+branch moduli into a common modulus. Nonconstant small-divisor
+denominators and nonconstant Boolean output polynomials contribute
+only the explicitly counted singleton exceptions. The theorem does
+not cover division gates for which both quotient and divisor can be
+large.
+\end{remark}
+
+\begin{corollary}[Branch-cell selection for bounded small-gate parity trees]\label{cor:branch-cell}
+Under the hypotheses of Theorem~\ref{thm:parity-lb}(2), put $D=2^T$.
+The input interval is partitioned into at most
+\[
+K\le2^{\,4T+k_Q(B_Q+2)+k_D(2B_D+1)+O(\log(T+1))}
+\]
+cells, each either a singleton or a regular interval/residue cell with
+constant output. Consequently, any interval of $M>DK$ consecutive
+integer inputs contains a regular cell with more than $D$ integer
+points. Any two polynomials of degree at most $D$ that agree on this
+cell are identical.
+\end{corollary}
+\begin{proof}
+The partition bound is the cell count in the proof of
+Theorem~\ref{thm:parity-lb}(2). If every regular cell intersecting the
+given interval had at most $D$ points, and every exceptional cell is a
+singleton, then the interval would contain at most $DK$ points. Thus
+one regular cell has more than $D$ points. The difference of two
+polynomials of degree at most $D$ cannot have more than $D$ roots
+unless it is identically zero.
+\end{proof}
+
+\begin{lemma}[Uniform S35 power lookup]\label{lem:s35}
+Let $J=2^q\ge4$, $L=128J^3$, and $H=LJ$. Put
+\[
+W=(4J)^{4H},\qquad Z=(4W)^{4H},\qquad X=(4Z)^{4H}.
+\]
+For $a\in\{1,2\}$ define
+\[
+P_a(z,w):=\sum_{k=0}^{J-1}a^k\binom{H}{Lk}z^{Lk}w^{H-Lk},
+\qquad
+S_a(T):=\sum_{k=0}^{J-1}a^kT^{J-1-k}
+       =\frac{T^J-a^J}{T-a}.
+\]
+Let $D=X^{L(J-1)}$ and
+\[
+F_a:=(ZX+W)^H S_a(X^L),\qquad
+Q_a:=\left\lfloor\frac{F_a}{D}\right\rfloor
+      -X\left\lfloor\frac{\lfloor F_a/D\rfloor}{X}\right\rfloor.
+\]
+For $d>0$ write $\operatorname{rem}_d(u):=u-d\lfloor u/d\rfloor$. Then for every integer $0\le j<J$,
+\[
+\operatorname{rem}_{W-(J-j)}
+ \bigl(\operatorname{rem}_{Z-j}(Q_a)\bigr)
+ =P_a(j,J-j),
+\]
+and
+\[
+\left\lfloor
+\frac{2P_2(j,J-j)+P_1(j,J-j)}{2P_1(j,J-j)}
+\right\rfloor=2^j.
+\]
+The preprocessing of $Q_1,Q_2$ takes $O(\log J)$ $\MB$ steps, and each query $j\mapsto2^j$ takes $O(1)$ $\MB$ steps.
+
+\begin{proof}
+Write
+\[
+B_{j,k}:=\binom{H}{Lk}j^{Lk}(J-j)^{H-Lk}.
+\]
+For $j=0$, only the $k=0$ term is nonzero, so $P_2/P_1=1=2^j$. Suppose $1\le j<J$. The ratio of consecutive binomial weights is
+$\frac{(H-r)j}{(r+1)(J-j)}$; it is greater than $1$ at $r=Lj-1$ and less than $1$ at $r=Lj$, and is decreasing in $r$. Thus their mode is $r=Lj$. For the first sampled point above the mode,
+\[
+\frac{B_{j,j+1}}{B_{j,j}}
+=\prod_{i=1}^{L}
+ \frac{(L(J-j)-i+1)j}{(Lj+i)(J-j)}
+\le \prod_{i=1}^{L}\frac{1}{1+i/(Lj)}
+\le e^{-L/(2J)}.
+\]
+Indeed, $\log(1+x)\ge x/(1+x)$ and, since $i\le L$ and $j+1\le J$,
+$i/(Lj+i)\ge i/(LJ)$. The binomial weights decrease beyond the mode, so the same bound holds for every $k>j$. Similarly,
+\[
+\frac{B_{j,j-1}}{B_{j,j}}
+=\prod_{i=0}^{L-1}
+ \frac{(Lj-i)(J-j)}{(L(J-j)+i+1)j}
+\le \prod_{i=0}^{L-1}
+ \frac{1}{1+(i+1)/(L(J-j))}
+\le e^{-L/(2J)}.
+\]
+Here $(i+1)/(L(J-j)+i+1)\ge(i+1)/(LJ)$ because $J-j+1\le J$. The binomial weights increase toward the mode, so this bound also holds for every $k<j$. Consequently
+$B_{j,k}\le B_{j,j}e^{-L/(2J)}$ for all $k\ne j$.
+
+Since $P_1(j,J-j)\ge B_{j,j}$ and
+$|2^k-2^j|\le2^J$, it follows that
+\[
+\left|\frac{P_2(j,J-j)}{P_1(j,J-j)}-2^j\right|
+\le J2^J e^{-L/(2J)}
+\le J2^J e^{-L/(8J)}
+=J2^J e^{-16J^2}<\frac14.
+\]
+For the last inequality, $\log4+\log J+J\log2<2+2J<16J^2$ for $J\ge4$. Rounding to the nearest integer therefore gives the displayed formula.
+
+We next verify the three no-carry bounds. Since $J=2^q$, $q\ge2$, and $H=128J^4$, we have
+\[
+\log_2W=4H(q+2)>J+Hq+1,
+\]
+so $W>2^{J+1}J^H>2^JJ^H+J$. Also $W\ge J$ and hence
+\[
+2^J(J+W)^H\le2^{J+H}W^H<Z/2,
+\]
+where the last inequality follows from
+$\log_2Z=4H(\log_2W+2)>J+H+H\log_2W+1$.
+In particular $Z>2^J(J+W)^H+J$. Finally $Z>W$, so
+\[
+2^J(Z+W)^H\le2^{J+H}Z^H<X/2
+\]
+by the identical estimate with $Z$ in place of $W$. Thus
+\[
+W>2^JJ^H+J,\quad
+Z>2^J(J+W)^H+J,\quad
+X>2^J(Z+W)^H.
+\]
+
+For coefficient extraction, expand
+\[
+F_a=(ZX+W)^H\sum_{k=0}^{J-1}a^kX^{L(J-1-k)}.
+\]
+The coefficient of $X^{L(J-1)}$ is exactly $P_a(Z,W)$. Every coefficient of this polynomial in $X$ is nonnegative and at most
+\[
+\left(\sum_{k=0}^{J-1}a^k\right)(Z+W)^H
+<2^J(Z+W)^H<X.
+\]
+Therefore no carries occur in base $X$, and the two floor operations in the definition of $Q_a$ extract precisely that coefficient:
+$Q_a=P_a(Z,W)$.
+
+For $0\le j<J$, the binomial theorem gives
+\[
+0\le P_a(j,J-j)\le2^JJ^H<W-J
+\]
+and
+\[
+0\le P_a(j,W)\le2^J(J+W)^H<Z-J.
+\]
+The polynomial congruences
+$P_a(Z,W)\equiv P_a(j,W)\pmod{Z-j}$ and
+$P_a(j,W)\equiv P_a(j,J-j)\pmod{W-(J-j)}$
+therefore become exact remainder identities, proving the first displayed formula.
+
+Finally, all exponents $L,H,4H,J-1$ have $O(\log J)$ binary digits. Repeated-squaring exponentiation constructs $W,Z,X$, $X^L$, $X^{LJ}$, $(ZX+W)^H$, and the two geometric sums using $O(\log J)$ arithmetic steps. One exact division forms $D=X^{L(J-1)}=X^{LJ}/X^L$, and each geometric sum is obtained by one legal exact division because $T^J-a^J$ is divisible by $T-a$. Each remainder is computed as $u-d\lfloor u/d\rfloor$ in three $\MB$ steps, and the two remainders for each $a$ plus the final rounding use a constant number of steps. All divisors are positive by the bounds above. This proves both complexity claims.
+\end{proof}
+\end{lemma}
+
+\begin{theorem}[Unconditional $O(\sqrt{n})$ Model~B Upper Bound and Exact Carry Cancellation]\label{thm:parity-ub}
 \leavevmode
 \begin{enumerate}
-\item For every $x < 2^n$ (with $n$ unknown), $\MB$ computes $\mathrm{PARITY}_n(x)$ (and $s_2(x)$) in $O(\sqrt{n})$ steps: estimate $N = 2^r \in [n,2n)$ in $O(\log n)$ squarings, pick $b = 2^t = \Theta(\sqrt{n})$ ($B=2^b$), build the $2^b$-bit Thue--Morse lookup integer $P_b = \sum_{j=0}^{2^b-1} (s_2(j)\bmod 2)\,2^j$ in $5b$ steps via $P_{k+1}=P_k+U_k(A_k-P_k)$ (Lean~\texttt{tmTable\_bit}), preprocess the $O(1)$-query power-of-$2$ table for $J=B$ in $O(b)$ steps via batched polynomial evaluation, and scan the $O(n/b)$ $b$-bit blocks.
-\item \emph{(Batch-Legendre carry cancellation; Lean~\texttt{batch\_legendre\_carry\_cancellation}.)} Attempting to batch $s_2(x) = x - \sum_{r=1}^{n-1}\lfloor x/2^r\rfloor$ into one floor fails identically because for all $1 \le x < 2^n$, $\lfloor x(2^n-1)/2^n\rfloor = x - 1$: the cross-lane carry equals $s_2(x)-1$ and cancels $s_2(x)$ back to $x-1$.
+\item For every integer $x\ge0$, $\MB$ computes $\mathrm{PARITY}_n(x)=s_2(x)\bmod2$ in $O(\sqrt{n+1})$ steps, where $n$ is the binary length of $x$ and is not supplied to the algorithm. For $x\in\{0,1\}$ the output is immediate. For $x>0$, repeated squaring finds a power of two $N$ with $n\le N<2n$ and $2^{N/2}\le x<2^N$. Choose the least power of two $b\ge2$ with $b^2\ge N$ and put $B=2^b$. Build the Thue--Morse lookup integer with $2^b$ indexed bit positions
+\[
+P_b=\sum_{j=0}^{2^b-1}(s_2(j)\bmod2)\,2^j
+\]
+in $5b$ steps by the recurrence $P_{k+1}=P_k+U_k(A_k-P_k)$, $U_{k+1}=U_k^2$, $A_{k+1}=U_{k+1}-1$, starting from $(P_0,U_0,A_0)=(0,2,1)$. Preprocess the S35 values for $J=B=2^b$ using Lemma~\ref{lem:s35}. Repeatedly write $c_i=\mathrm{cur}\bmod B$, replace $\mathrm{cur}$ by $\lfloor\mathrm{cur}/B\rfloor$, obtain $2^{c_i}$ from the S35 lookup, and read $(\lfloor P_b/2^{c_i}\rfloor\bmod2)$. The parity of the input is the sum modulo $2$ of these block parities.
+\item \emph{(Batch-Legendre carry cancellation; Lean~\texttt{batch\_legendre\_carry\_cancellation}.)} Attempting to batch $s_2(x)=x-\sum_{r=1}^{n-1}\lfloor x/2^r\rfloor$ into one floor fails identically because for all $1\le x<2^n$, $\lfloor x(2^n-1)/2^n\rfloor=x-1$: the cross-lane carry equals $s_2(x)-1$ and cancels $s_2(x)$ back to $x-1$.
 \end{enumerate}
 \end{theorem}
 
 \begin{proof}
-\emph{(1)} Repeated squaring of $2$ finds $N=2^r \in [n,2n)$ in $O(\log n)$ steps, and doubling $b=2^t$ until $b^2 \ge N$ gives $b=\Theta(\sqrt{n})$ while maintaining $B=2^b$. The Thue--Morse recurrence $P_{k+1}=P_k+2^{2^k}((2^{2^k}-1)-P_k)$ satisfies $(P_b / 2^j)\bmod 2 = s_2(j)\bmod 2$ for all $0\le j < 2^b$ (Lean~\texttt{tmTable\_bit}) in $5b$ steps. Batched polynomial evaluation of $P_a(z,w)=\sum_{k=0}^{J-1} a^k\binom{H}{Lk}z^{Lk}w^{H-Lk}$ ($J=B$, $L=128J^3$, $H=LJ$) via modular reduction mod $(Z-j)$ and $(W-(J-j))$ recovers $2^j$ in $O(1)$ steps after $O(\log J)=O(b)$ preprocessing. Scanning the $\lceil n/b\rceil$ blocks $c_i = \mathrm{cur}\bmod B$ costs $O(b + n/b) = O(\sqrt{n})$ steps total.
+For $x\ge2$, let $n=\lfloor\log_2x\rfloor+1$. Repeatedly square $2$ until the current power $2^N$ exceeds $x$, doubling $N$ at each iteration. At termination $N$ is a power of two, $n\le N<2n$, and $2^{N/2}\le x<2^N$. Doubling $b$ and squaring $B=2^b$ until $b^2\ge N$ gives $b=\Theta(\sqrt n)$ and $B=2^b$; these setup loops take $O(\log n)$ steps.
 
-\emph{(2)} Writing $x(2^n-1) = (x-1)2^n + (2^n-x)$ with $0 < 2^n-x < 2^n$ immediately gives $\lfloor x(2^n-1)/2^n\rfloor = x-1$ (Lean~\texttt{batch\_legendre\_carry\_cancellation}).
+The recurrence for $P_k$ has five arithmetic operations per stage and the induction in Lean~\texttt{tmTable\_bit} proves that its $j$-th bit is $s_2(j)\bmod2$ for every $j<2^k$. Lemma~\ref{lem:s35} constructs the S35 lookup in $O(\log B)=O(b)$ preprocessing steps and returns $2^{c_i}$ in $O(1)$ steps for each block. Each block extraction, lookup, table-bit read, and parity accumulation costs $O(1)$ steps. There are at most $\lceil n/b\rceil$ blocks, so the total is
+\[
+O(\log n+b+n/b)=O(\sqrt n).
+\]
+
+For (2), writing $x(2^n-1)=(x-1)2^n+(2^n-x)$ with $0<2^n-x<2^n$ immediately gives $\lfloor x(2^n-1)/2^n\rfloor=x-1$.
 \end{proof}
 
-\begin{theorem}[Razborov--Rudich-Style Pseudorandomness and Spectral Walls]\label{thm:pr-wall}
-In $\MB$, standard pseudorandomness-based lower-bound frameworks fail before $O(\sqrt{\log n})$:
-\begin{enumerate}
-\item Two-input $3$-step $\MB$ ($\lfloor x/y\rfloor \bmod 2$) already embeds $\mathrm{IP}_m$ ($m=\Omega(n/\log n)$) and saturates $2$-party discrepancy $O(2^{-n/2})$ and Forster sign-rank $\Omega(2^{n/2})$.
-\item On a single $n$-bit input $x$, even $2$-layer balanced remainders ($r_2 = x^3 \bmod (x^4 \bmod (3x+1))$) and $3$-layer Theorem~\ref{thm:barrier}(1) gadgets are \emph{strictly more pseudorandom than $\mathrm{PARITY}_n$} in Fourier $L^\infty$ flatness ($0.043$--$0.056$ vs.\ $0.174$ at $n=12$), Gowers~$U^2/U^3$ norms ($0.149$--$0.151$ vs.\ $0.283$), and matrix rank across both contiguous and even/odd bit partitions ($64/64$ vs.\ $1$). Moreover, Gowers~$U^{D+1}$ degenerate cubes force $\|f\|_{U^s} \ge 2^{-n/2^s}$ (failing at $T=\log_2\log_2 n$), $2$-layer variable denominators amplify $\theta_1$-frequency sensitivity by $2^{6n} \gg 2^n$, and semi-algebraic cell bounds fail once $f \ge 1$ integer variables of $n^{1+o(1)}$ bits are present.
-\end{enumerate}
+\begin{remark}[Verification scope of the parity upper-bound construction]
+The current Python suite verifies the Thue--Morse table recurrence for $b\le12$, one exact-integer S35 coefficient-extraction instance with $J=4$ (using Python high-level arithmetic, not a Model~B operation trace), and floating-point checks of the proposed S35 parameter inequalities for $b=2,\ldots,20$. In the large-$n$ cost loop, however, the harness uses host-language $1\ll c$ values for S35 outputs and calls Python's \texttt{bit\_count} parity oracle when $b>12$; it charges the proposed Model~B operation budget rather than executing the complete Model~B lookup path. Thus CI checks components and a cost model, not an end-to-end literal execution of the $O(\sqrt n)$ algorithm. The all-$J$ S35 no-carry bounds, exact coefficient extraction, and $O(\log J)$ preprocessing/$O(1)$ query operation counts are proved analytically in Lemma~\ref{lem:s35}; this proof is not formalized in Lean and is not executed end-to-end by the Python harness.
+\end{remark}
+
+\begin{theorem}[Gowers degeneracy lower bound]\label{thm:pr-wall}
+For every function $f:\mathbb Z/2^n\mathbb Z\to\mathbb C$ with $|f(x)|=1$ and every integer $s\ge2$, the normalized Gowers norm satisfies
+\[
+\|f\|_{U^s}\ge 2^{-n/2^s}.
+\]
+In particular, when $s=2^T+1$ and $T=\lceil\log_2\log_2 n\rceil$, this degeneracy lower bound is bounded away from zero.
 \end{theorem}
 
 \begin{proof}
-\emph{(1)} Packing $m$ bits $x_i,y_i$ into separated powers of a prime base $p$ turns $\lfloor X/Y\rfloor \bmod 2$ (or $X \cdot Y \bmod p$) into an $\mathrm{IP}_m$ threshold indicator, saturating $2$-party discrepancy and Forster sign-rank in $O(1)$ $\MB$ steps. \emph{(2)} Direct FFT, SVD, and Gowers-norm evaluation on $[2^{12}, 2^{13})$ confirms that $r_2\bmod 2$ and the $3$-layer Theorem~\ref{thm:barrier}(1) gadget achieve near-uniform spectrum ($L^\infty \le 0.056$, $U^2 \le 0.151$, effective rank $64/64$, stable rank $17.1$, max rank-$1$ correlation $\le 0.242$, and dyadic autocorrelations $|\Delta_k|\le 0.05$), strictly below $\mathrm{PARITY}_n$ ($L^\infty=0.174$, $U^2=0.283$, rank $1$, $\Delta_k\equiv -1$). The degenerate-cube bound $\|f\|_{U^s[2^n]}\ge 2^{-n/2^s}$ follows from taking $h_1=\dots=h_s=0$ (trivializing at $s=2^T+1 \approx n$); and along a $1/\theta_1$ pole, $\partial/\partial\theta_1$ amplifies frequencies by $Q_1^2 \sim 2^{6n}$.
+Use the recursive Gowers identity
+\[
+\|f\|_{U^s}^{2^s}
+=\mathbb E_{h\in G}\|\Delta_h f\|_{U^{s-1}}^{2^{s-1}},
+\qquad
+\Delta_h f(x):=f(x+h)\overline{f(x)},
+\]
+where $G=\mathbb Z/2^n\mathbb Z$. Every summand is nonnegative. The $h=0$ summand equals $\|1\|_{U^{s-1}}^{2^{s-1}}=1$ and occurs with probability $|G|^{-1}=2^{-n}$. Therefore $\|f\|_{U^s}^{2^s}\ge2^{-n}$ and $\|f\|_{U^s}\ge2^{-n/2^s}$. The restriction $s\ge2$ matters: for $s=1$, $\|f\|_{U^1}=|\mathbb E f|$ can vanish for a balanced function.
 \end{proof}
+
+\begin{lemma}[Base-digit packing of inner-product parity]\label{lem:ip-packing}
+For $m\ge1$, choose an even integer $B\ge2m+2$. For
+$x,y\in\{0,1\}^m$, define the injective integer encodings
+\[
+X(x)=\sum_{i=0}^{m-1}x_iB^i,\qquad
+Y(y)=\sum_{i=0}^{m-1}y_iB^{m-i}.
+\]
+Then
+\[
+\left\lfloor\frac{X(x)Y(y)}{B^m}\right\rfloor
+\equiv\sum_{i=0}^{m-1}x_iy_i\pmod2.
+\]
+\end{lemma}
+\begin{proof}
+Expanding the product and dividing by $B^m$ gives
+\[
+\frac{X(x)Y(y)}{B^m}
+=\underbrace{\sum_{i>j}x_iy_jB^{i-j}}_{\in B\mathbb Z}
++\underbrace{\sum_i x_iy_i}_{S}
++\underbrace{\sum_{i<j}x_iy_jB^{-(j-i)}}_{F}.
+\]
+We have $0\le S\le m<B$ and
+\[
+0\le F\le\sum_{k=1}^{m-1}(m-k)B^{-k}
+<\frac{m}{B-1}<1.
+\]
+Thus the floor is the sum of the first two terms. The first is a
+multiple of the even integer $B$, so reducing modulo $2$ leaves
+exactly $S\bmod2$.
+\end{proof}
+
+\begin{remark}[Sign-rank and uniformity scope of the IP packing]
+The sign matrix of the quotient in Lemma~\ref{lem:ip-packing}, on
+the encoded row and column sets, is the order-$2^m$ Walsh--Hadamard
+matrix. Its spectral norm is $2^{m/2}$, so Forster's theorem gives
+sign-rank at least $2^{m/2}$~\cite{Forster02}. Taking
+$B=2^{\lceil\log_2(2m+2)\rceil}$ gives input bit-length
+$n=\Theta(m\log m)$, hence $m=\Theta(n/\log n)$.
+With $B^m$ supplied as a parameter-dependent constant, quotient
+evaluation uses one multiplication and one floor division (plus a
+constant number of operations to take parity). If the only free
+constants are $0,1$, constructing $B^m$ from a supplied parameter
+$m$ takes $O(\log m)$ arithmetic steps; the parameter $m$ is not
+available to a uniform algorithm whose input length is unknown.
+Accordingly, this proves a parameterized/nonuniform IP packing, not
+the earlier claimed uniform constant-step Model~B construction.
+\end{remark}
+
+\begin{remark}[Finite spectral experiments and heuristic obstructions]
+For $n=12$, direct FFT, SVD, and Gowers-norm calculations in \texttt{verification/verify\_step1\_parity\_master.py} report that the selected two-layer remainder and three-layer stabilization examples have smaller Fourier $L^\infty$ and $U^2$ values, and higher matrix rank, than $\mathrm{PARITY}_n$. These are finite-size measurements, not an asymptotic theorem that all two- or three-layer floor outputs are more pseudorandom than parity.
+
+The same script also records dyadic autocorrelation measurements. The proposed $1/\theta_1$ frequency-amplification estimate and the claim that semi-algebraic cell bounds fail in the presence of very large integer variables remain heuristic; they do not establish a general lower-bound barrier for $\MB$.
+\end{remark}
 
 % ==============================================================================
 \section{Machine Verification in Lean~4 and Open Frontier}\label{sec:lean}
 % ==============================================================================
 
-To eliminate algebraic and edge-case errors, we formalized $36$ core theorems across $8$ modules in Lean~4.36.0 (\texttt{b05\_lean4}) with \emph{zero external dependencies} (compiling from scratch via \texttt{lake build} in $\sim 5$s) and \emph{zero \texttt{sorry}s} (audited via \texttt{\#print axioms}):
+The repository contains $8$ Lean~4.36.0 modules with \emph{zero external dependencies}; the current CI builds the library and checks for \texttt{sorryAx}. It runs \texttt{\#print axioms} on a selected list of $11$ declarations, not on every theorem in the repository. These formalizations verify the specific algebraic identities listed below; they do not formalize Conjecture~\ref{conj:nested}, the quantitative prefix-selection claim, or the full same-$N$ separation statement (which is withdrawn).
 
 \begin{center}
 \begin{tabular}{@{}lll@{}}
@@ -357,19 +2486,19 @@ To eliminate algebraic and edge-case errors, we formalized $36$ core theorems ac
 Lean~4 Module & Key Verified Theorems & Paper Reference \\
 \midrule
 \texttt{PrimitiveIdem.lean} & \texttt{idem\_identity}, \texttt{primitive\_content}, \texttt{unique\_primitive\_factorization} & Lemma~\ref{lem:unique} \\
-\texttt{RRingNormalForm.lean} & \texttt{RElemVal.eval\_mul}, \texttt{even\_odd\_monomial\_disjoint} & Definition~\ref{def:Rring} \\
-\texttt{SandwichAndB02Filter.lean} & \texttt{sandwich\_det\_one}, \texttt{b02\_filter\_S1}, \texttt{b02\_filter\_S2} & Thm.~\ref{thm:barrier}(2), Def.~\ref{def:sandwich} \\
+\texttt{RRingNormalForm.lean} & Pair-evaluator multiplication identity and elementary parity facts & Partial algebraic helper only \\
+\texttt{SandwichAndB02Filter.lean} & Matrix determinant, one entry decomposition, B-02 inequalities & Partial matrix/filter identities only \\
 \texttt{PadicNewtonWindow.lean} & \texttt{vpRat\_normalize}, \texttt{newton\_window\_lemma}, \texttt{s234\_ultrametric\_Ck\_dominance} & Lemma~\ref{lem:newton}, Thm.~\ref{thm:barrier}(1) \\
 \texttt{PolyaAndS234Barrier.lean} & \texttt{polya\_factorial\_mul\_lead\_int}, \texttt{polya\_progression\_p\_val}, \texttt{s234\_superexp\_tower} & Lemmas~\ref{lem:polya}--\ref{lem:tower} \\
-\texttt{TwinDichotomy.lean} & \texttt{s237\_twin\_identity}, \texttt{v3\_pell6\_exact}, \texttt{v3\_sameN\_cube\_bound} & Theorem~\ref{thm:twins} \\
+\texttt{TwinDichotomy.lean} & Exact twin identity, Pell--6 identities, conditional product inequality & Selected algebraic identities only \\
 \texttt{S227\_BarrierInvariants.lean} & \texttt{s225\_line1009\_counterexample}, \texttt{s227\_consecutive\_gcd}, \texttt{s202\_exact\_freeze} & Theorem~\ref{thm:upper} \\
-\texttt{Step1ParityAndCarry.lean} & \texttt{batch\_legendre\_carry\_cancellation}, \texttt{tmTable\_bit}, \texttt{mul\_free\_affine\_tail\_freeze} & Thms.~\ref{thm:parity-lb}--\ref{thm:parity-ub} \\
+\texttt{Step1ParityAndCarry.lean} & \texttt{batch\_legendre\_carry\_cancellation}, \texttt{tmTable\_bit}, \texttt{mul\_free\_affine\_tail\_freeze} & Selected parity lemmas only; not the full lower/upper-bound theorems \\
 \bottomrule
 \end{tabular}
 \end{center}
 
 \paragraph{Open Frontier.}
-Theorems~\ref{thm:barrier} and~\ref{thm:pr-wall} prove that surpassing $\Omega(\sqrt{\log n})$ in unrestricted $\MB$ requires an invariant that is simultaneously \emph{non-stabilizing} and \emph{anti-pseudorandom}. Combining Theorems~\ref{thm:parity-lb}(2) and~\ref{thm:pr-wall}(2) highlights a sharp structural contrast: $\mathrm{PARITY}_n$ has tensor rank~$1$ across every bit partition and exact dyadic functional equations $t(2x)=t(x)$, $t(2x+1)=-t(x)$ ($|\Delta_k|\equiv 1$), whereas $2$--$3$-layer remainder gadgets inject near-full-rank ($2^{\Omega(n)}$) phase entanglement ($\Delta_k \approx 0$). However, two obstructions still block a naive anti-entanglement proof: (i)~balanced huge chunking floors such as $\lfloor x/2^{n/2}\rfloor$ satisfy $\log_2|v_1|,\log_2|q_1|=\Theta(n)$ while retaining tensor rank~$1$; and (ii)~rank-$1$ rigidity of the output alone does not forbid downstream arithmetic steps from algebraically cancelling correlated high-rank intermediates. Closing the unrestricted gap beyond $\Omega(\sqrt{\log n})$ on $\mathrm{PARITY}_n$ and $\mathcal{F}_{\{1,2\}}^{(t)}$ therefore awaits a method capable of ruling out both multi-scale rank-$1$ chunking and downstream high-rank cancellation simultaneously without congruence stabilization.
+Theorem~\ref{thm:barrier} and the experiments in~\ref{thm:pr-wall} indicate that surpassing $\Omega(\sqrt{\log n})$ in unrestricted $\MB$ requires an invariant that is simultaneously \emph{non-stabilizing} and \emph{anti-pseudorandom}. Combining the restricted lower bound in Theorem~\ref{thm:parity-lb}(2), the exact dyadic identities for parity, and the general degeneracy bound in Theorem~\ref{thm:pr-wall} suggests a structural contrast: $\mathrm{PARITY}_n$ has tensor rank~$1$ across every bit partition and exact dyadic functional equations $t(2x)=t(x)$, $t(2x+1)=-t(x)$ ($|\Delta_k|\equiv 1$), whereas the selected $2$--$3$-layer remainder examples show near-full rank and small dyadic autocorrelation in the finite $n=12$ experiments only. No uniform near-full-rank theorem for all such gadgets is claimed. However, two obstructions still block a naive anti-entanglement proof: (i)~balanced huge chunking floors such as $\lfloor x/2^{n/2}\rfloor$ satisfy $\log_2|v_1|,\log_2|q_1|=\Theta(n)$ while retaining tensor rank~$1$; and (ii)~rank-$1$ rigidity of the output alone does not forbid downstream arithmetic steps from algebraically cancelling correlated high-rank intermediates. Closing the unrestricted gap beyond $\Omega(\sqrt{\log n})$ on $\mathrm{PARITY}_n$ and $\mathcal{F}_{\{1,2\}}^{(t)}$ therefore awaits a method capable of ruling out both multi-scale rank-$1$ chunking and downstream high-rank cancellation simultaneously without congruence stabilization.
 
 \bibliographystyle{plain}
 \bibliography{references}

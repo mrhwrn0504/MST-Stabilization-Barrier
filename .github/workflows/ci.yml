@@ -48,6 +48,8 @@ jobs:
           python-version: "3.12"
       - name: Install numpy
         run: pip install numpy
+      - name: Check LaTeX structure and references
+        run: python verification/check_latex_structure.py
       - name: Run all verification suites
         run: |
           python verification/verify_b05_s226_s229.py
@@ -55,3 +57,4 @@ jobs:
           python verification/verify_s237_s238_sandwich.py
           python verification/verify_step1_parity_master.py
           python verification/probe_step1_round2_rigidity.py
+          python verification/test_repair_regressions.py

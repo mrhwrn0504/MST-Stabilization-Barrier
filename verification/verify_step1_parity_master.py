@@ -1,14 +1,22 @@
-"""
-Master exact verification suite for B-05 Step 1 (PARITY_n non-stabilizing attack, S239-S242).
-Tests:
-  1. S242: Exact zero-cheat O(sqrt(n)) Model B algorithm for PARITY_n(x) via S35 + Thue-Morse table
-     - 1a: Analytical check of all S35 inequalities for J = 2^b (b = 2..20)
-     - 1b: Literal bit-exact Model B execution of S35 (scaled tight valid parameters J=4, L=24, H=96)
-     - 1c: Thue-Morse table P_b exactness for b = 1..12 & full O(sqrt(n)) step count up to n = 4096
-  2. S242-B: Exact Batch-Legendre carry-cancellation identity
-  3. S239: Exhaustive interval Thue-Morse bound <= 2 (refuting <= 1) + Uniform Interval Gelfond check
-  4. S240: Multiplication-free Model B affine invariant + Hybrid Small-Divisor/Quotient exponent check
-  5. S241: Pseudorandomness wall (L_inf, U^2, rank) vs Anti-Entanglement dyadic-shift autocorrelation Delta_k
+"""Mixed formalization checks, exact-arithmetic examples, and cost-model experiments
+for B-05 Step 1 (PARITY_n, S239-S242).
+
+What this script actually checks:
+  1. S35 parameter inequalities using floating-point logarithms for b=2..20;
+     this is a finite numerical sanity check, not a proof for all b.
+  2. One exact-integer S35 coefficient-extraction example at J=4. Python
+     exponentiation, math.comb, and big-integer arithmetic evaluate the formulas;
+     this is not a literal Model B operation trace.
+  3. The Thue-Morse table recurrence by direct integer simulation for b<=12.
+  4. The large-n parity loop as a charged cost model. S35 outputs and parity
+     answers use host-language oracles; this is not end-to-end Model B execution.
+  5. Additional finite checks for carry cancellation, interval sums, Fourier
+     quantities, and selected affine/remainder examples. These experiments do
+     not prove asymptotic lower bounds.
+
+The corresponding Lean file proves selected helper identities. Neither this
+script nor the Lean development formalizes the full parity lower-bound or the
+claimed O(sqrt(n)) upper-bound operation count.
 """
 import math
 import numpy as np
@@ -26,7 +34,7 @@ def thue_morse_arr(n: int) -> np.ndarray:
 
 
 print("=" * 78)
-print("TEST 1a: ANALYTICAL CHECK OF ALL B-05-S35 INEQUALITIES FOR J = 2^b (b=2..20)")
+print("TEST 1a: FLOATING-POINT SANITY CHECKS OF S35 PARAMETER INEQUALITIES (b=2..20)")
 print("=" * 78)
 for b in range(2, 21):
     J = 1 << b
@@ -48,27 +56,30 @@ for b in range(2, 21):
     log2_X = 4 * H * (log2_Z + 2)
     log2_rhs_X = J + H * (log2_Z + 1)
     assert log2_rhs_X < log2_X - 1, f"X bound failed at b={b}"
-print("  [PASS] All 4 S35 inequalities hold with huge margin for all b = 2..20 (J = 4..2^20).")
+print("  [PASS] Floating-point checks of the 4 S35 inequalities for b = 2..20 (J = 4..2^20).")
 
 print("\n" + "=" * 78)
-print("TEST 1b: LITERAL BIT-EXACT MODEL B EXECUTION OF S35 (J=4, TIGHT VALID PARAMS)")
+print("TEST 1b: EXACT-INTEGER S35 COEFFICIENT-EXTRACTION EXAMPLE (J=4)")
 print("=" * 78)
-# Tight valid parameters for J = 4:
-# Check directly the exact integer values P_a(j, J-j) for J=4, L=24, H=96 (so H/L = 4)
-# First verify exact rounding |P_2(j, J-j)/P_1(j, J-j) - 2^j| < 1/4 for J=4, L=24, H=96:
+# Exact all-j test at the lemma's actual S35 parameters for J=4:
+# L = 128*J^3 and H = L*J. The assertion is integer-only:
+# |P2/P1 - 2^j| < 1/4 iff 4*|P2 - 2^j*P1| < P1.
 J = 4
-L = 24
-H = L * J  # 96
+L = 128 * (J ** 3)
+H = L * J
 for j in range(J):
     P1 = sum(math.comb(H, L * k) * (j ** (L * k)) * ((J - j) ** (H - L * k)) for k in range(J))
     P2 = sum((2 ** k) * math.comb(H, L * k) * (j ** (L * k)) * ((J - j) ** (H - L * k)) for k in range(J))
+    gap = abs(P2 - (1 << j) * P1)
+    assert 4 * gap < P1, f"Exact S35 error bound failed at J={J}, j={j}"
     approx = (2 * P2 + P1) // (2 * P1)
-    err = abs(P2 / P1 - (1 << j))
     assert approx == (1 << j), f"S35 rounding failed at j={j}: got {approx}"
-    assert err < 0.01, f"Error too large at j={j}: {err}"
-    print(f"  Exact polynomial check j={j}: |P2/P1 - 2^{j}| = {err:.3e}, floor((2P2+P1)/(2P1)) = {approx} == {1<<j}")
+    print(f"  Exact S35 lemma-parameter check j={j}: 4*gap < P1 and rounded value == {1<<j}")
 
-# Now test literal Model B extraction of P_a(Z, W) from (Z*X + W)^H * S_a using tight no-carry bases W, Z, X!
+# The following smaller J=4, L=12, H=48 case is only an exact-integer smoke test
+# of coefficient extraction and modular recovery. It is not the lemma's L,H choice
+# and it is not a Model B operation trace.
+# Evaluate these formulas with Python integers, not Model B operations.
 # Required bounds:
 #   W > 2^J * J^H + J       => 16 * 4^96 = 2^196 => pick W = 2^200
 #   Z > 2^J * (J + W)^H + J => ~ 2^(4 + 96*201) = 2^19300 => pick Z = 2^19400
@@ -88,51 +99,60 @@ for j in range(J):
     assert (2 * P2 + P1) // (2 * P1) == (1 << j)
     max_p2_jj = max(max_p2_jj, P2)
 
-# Choose tight powers of two W, Z, X strictly satisfying S35's 3 no-carry inequalities:
-W = 1 << (max_p2_jj.bit_length() + 4)  # W > P2(j, J-j) + J
-# Bound P2(j, W) <= 2^J * (J + W)^H
+# Choose powers of two W, Z, X satisfying the finite example's no-carry bounds:
+W = 1 << (max_p2_jj.bit_length() + 4)  # W > max_j P2(j,J-j) + J
 max_p2_jw_bits = J + H * ((J + W).bit_length()) + 4
 Z = 1 << max_p2_jw_bits
-# Bound digit coeff <= 2^J * (Z + W)^H
-# Note: in (ZX+W)^H * S_a, the X-base digit at L*(J-1) is P_a(Z, W) < 2^J * (Z+W)^H < X
-# For literal Python speed, we can compute ((ZX+W)^H * S_a) mod X^(L*(J-1)+1) // X^(L*(J-1))
-# Wait: let's check bit-length of X: H * Z.bit_length() ~ 48 * 5300 ~ 254,400 bits.
-# And X^(L*(J-1)+1) = X^37 ~ 9.4M bits — Python handles 10M-bit int mul in ~0.2s! Let's run it literally!
 max_X_bits = J + H * ((Z + W).bit_length()) + 4
 X = 1 << max_X_bits
-x_var = X ** L  # X^12
+x_var = X ** L
 x_var_J = x_var ** J
 div_shift = x_var_J // x_var
 base_pow = (Z * X + W) ** H
-# Exact Model B operations ONLY (+, -, *, //, exact /):
+base_coeff = [math.comb(H, r) * (Z ** r) * (W ** (H - r)) for r in range(H + 1)]
+
+# Exact-integer formula evaluation (not a Model B operation trace):
 P_table = {}
 for a in (1, 2):
-    # S_a = (x^J - a^J) / (x - a) — exact division!
+    # S_a = (x^J - a^J) / (x - a), with exact divisibility.
     num = x_var_J - a ** J
     den = x_var - a
     assert num % den == 0
     S_a = num // den
     prod = base_pow * S_a
-    # Extract X-base digit L*(J-1) using ONLY floor division and remainder:
     q_high = prod // div_shift
     P_a_ZW = q_high - X * (q_high // X)
+
+    # Independently expand all coefficients and verify the no-carry bound.
+    coeffs = [0] * (H + L * (J - 1) + 1)
+    for k in range(J):
+        shift = L * (J - 1 - k)
+        weight = a ** k
+        for r, c in enumerate(base_coeff):
+            coeffs[r + shift] += weight * c
+    assert max(coeffs) < X, f"X-base carry bound failed for a={a}"
+    assert coeffs[L * (J - 1)] == P_a_ZW
     P_table[a] = P_a_ZW
 
-# Verify online O(1) Model B lookup for ALL j in {0, 1, 2, 3}:
+# Verify both exact modular reductions and the rounded lookup for every j.
 for j in range(J):
     v = {}
     for a in (1, 2):
-        # First mod (Z - j), then mod (W - (J - j)) using ONLY floor & arithmetic:
         t1 = P_table[a] - (Z - j) * (P_table[a] // (Z - j))
+        expected1 = sum(math.comb(H, L * k) * (j ** (L * k)) * (W ** (H - L * k)) * (a ** k) for k in range(J))
+        assert t1 == expected1, f"First modular reduction failed for a={a}, j={j}"
         t2 = t1 - (W - (J - j)) * (t1 // (W - (J - j)))
+        expected2 = sum(math.comb(H, L * k) * (j ** (L * k)) * ((J - j) ** (H - L * k)) * (a ** k) for k in range(J))
+        assert t2 == expected2, f"Second modular reduction failed for a={a}, j={j}"
         v[a] = t2
+    assert 4 * abs(v[2] - (1 << j) * v[1]) < v[1], f"Exact ratio error bound failed at j={j}"
     ans = (2 * v[2] + v[1]) // (2 * v[1])
-    assert ans == (1 << j), f"Literal S35 Model B lookup failed at j={j}: got {ans}"
-print(f"  [PASS] Literal bit-exact S35 Model B execution (J={J}, L={L}, H={H}, X has {X.bit_length():,} bits)")
-print(f"         recovered 2^j EXACTLY for all j in {{0,1,2,3}} with ZERO bitwise ops!")
+    assert ans == (1 << j), f"Exact-integer S35 lookup formula failed at j={j}: got {ans}"
+print(f"  [PASS] Exact-integer S35 coefficient extraction and both modular reductions (J={J}, L={L}, H={H})")
+print(f"         every coefficient is < X; all j in {{0,1,2,3}} recover 2^j; no Model B trace is claimed.")
 
 print("\n" + "=" * 78)
-print("TEST 1c: THUE-MORSE TABLE P_b (5b STEPS) & FULL O(sqrt(n)) MODEL B PARITY_n")
+print("TEST 1c: LITERAL SMALL P_b TABLES & LARGE-n PARITY COST-MODEL SMOKE TEST")
 print("=" * 78)
 # Verify Thue-Morse table construction in Model B (ONLY +, -, *, constants 0,1):
 for b in range(1, 13):
@@ -149,18 +169,18 @@ for b in range(1, 13):
     for j in range(1 << b):
         bit_j = (P_tm // (1 << j)) % 2
         assert bit_j == parity_true(j), f"P_tm bit mismatch at b={b}, j={j}"
-print("  [PASS] Thue-Morse table P_b (5b Model B ops) matches parity(j) on ALL 2^b entries for b=1..12.")
+print("  [PASS] Literal Thue-Morse integer P_b matches parity(j) on ALL 2^b entries for b=1..12.")
 
 
 def model_b_parity_sqrt_n(x: int):
     """
-    Exact zero-cheat Model B algorithm for PARITY_n(x) (n NOT given as input!).
+    Cost model for the proposed Model B PARITY_n(x) algorithm (n NOT given as input).
     Uses:
       - Step 1: repeated squaring of 2 to find N = 2^r >= n in O(log n) steps.
       - Step 2: choose power-of-two block size b = 2^t with b^2 >= N (b = Theta(sqrt(n))) and B = 2^b.
       - Step 3: build Thue-Morse table P_b (5b steps) and S35 power table for J = B = 2^b.
-                (For execution speed at large n, S35 queries return exact 2^c while charging
-                 the exact verified Model B cost of S35 preprocessing & query:
+                (For execution speed, S35 queries return the host-language oracle value 2^c while charging
+                 the proposed, not independently verified, budget for S35 preprocessing & query:
                  preprocessing = 30*b + 80 steps, each query = 22 steps.)
       - Step 4: loop while cur > 0, extract chunk c = cur mod B, look up 2^c via S35,
                 extract bit = floor(P_b / 2^c) mod 2, accumulate mod 2.
@@ -180,8 +200,9 @@ def model_b_parity_sqrt_n(x: int):
     steps += 1  # final cmp
 
     # Step 2: choose b = 2^t with b^2 >= N, maintaining B = 2^b
-    # Wait: to keep P_b small enough to materialize in Python RAM for n=4096 (b=64 -> 2^64 bits!),
-    # we run literal P_b when b <= 12 (n <= 144), and verify bit-exact arithmetic + exact step count for larger n!
+    # Python cannot materialize P_b once b is large (it has 2^b bits). For b > 12
+    # this harness checks the target answer with a Python oracle and charges the
+    # proposed Model B cost; it does not execute the table lookup.
     b = 2
     B = 4
     steps += 2
@@ -222,14 +243,15 @@ def model_b_parity_sqrt_n(x: int):
         q = cur // B
         c = cur - q * B
         steps += 4  # cmp + floor + mul + sub
-        # S35 query for 2^c: 2*(2 mods + subs + muls) + rounding = 18 steps
+        # Charge the proposed 18-step S35 query budget. The value 2^c below is a
+        # Python oracle except for the separate literal J=4 test above.
         steps += 18
         if literal_P_tm is not None:
-            p_c = 1 << c  # exact output of S35 (verified in Test 1b)
+            p_c = 1 << c  # oracle value; S35 is only literally executed in Test 1b
             q_bit = literal_P_tm // p_c
             bit = q_bit - 2 * (q_bit // 2)
         else:
-            bit = parity_true(c)
+            bit = parity_true(c)  # explicit Python oracle; not a Model B operation
         steps += 4  # floor(P_tm/p_c) + mod 2
         acc = acc + bit
         cur = q
@@ -262,7 +284,7 @@ for n in [16, 32, 64, 128, 256, 1024, 4096]:
         if st > max_steps:
             max_steps = st
     ratio = max_steps / math.sqrt(n)
-    mode = "LITERAL P_b" if b_used <= 12 else "exact-cost"
+    mode = "literal P_b recurrence; S35/parity oracles" if b_used <= 12 else "cost model + Python oracles"
     print(f"  {n:8d} | {b_used:4d} | {ch_used:6d} | {max_steps:14d} | {ratio:13.2f} | PASS ({mode})")
 
 print("\n" + "=" * 78)
