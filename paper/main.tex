@@ -184,7 +184,48 @@ v_p([N^{k-1-\ell}]R_k)
 =-m^*a^*/b^*
 \le-\frac{D-k+1}{k}e.
 \]
-Ultrametric dominance on $m_k$ (Lean~\texttt{s234\_ultrametric\_Ck\_dominance}) then forces $k\,v_p(C_k)\ge(D-2k+1)e$ regardless of $\beta_k$. Multiplying over all $p \mid a_{k-1}$ gives $C_k^k \ge a_{k-1}^{D-2k+1}$, and $2^k a_k \ge 3 C_k$ yields $(2^k a_k)^k \ge 3^k a_{k-1}^{D-2k+1}$, so Lemma~\ref{lem:tower} gives $a_t \ge 2^{2^{t(\lfloor t/2\rfloor-1)}}$. Finally, applying Lemma~\ref{lem:newton} to $P_{t-1}(c+x)$ and Lemma~\ref{lem:polya} to $S_t(c+Lu)$ yields $t\log_2 L \ge \frac{D-2t}{t}\log_2 a_{t-1} - t - D\log_2 D = 2^{\Omega(t^2)}$.
+Ultrametric dominance on $m_k$ (Lean~\texttt{s234\_ultrametric\_Ck\_dominance}) then forces $k\,v_p(C_k)\ge(D-2k+1)e$ regardless of $\beta_k$. Multiplying over all $p \mid a_{k-1}$ gives $C_k^k \ge a_{k-1}^{D-2k+1}$, and $2^k a_k \ge 3 C_k$ yields $(2^k a_k)^k \ge 3^k a_{k-1}^{D-2k+1}$, so Lemma~\ref{lem:tower} gives $a_t \ge 2^{2^{t(\lfloor t/2\rfloor-1)}}$. For the final modulus bound, put $k=t$ and apply Lemma~\ref{lem:newton} to the primitive polynomial $P_{t-1}(c+x)$; translation preserves its content and its leading coefficient $a_{t-1}$. Choose an equality index
+\[
+m^*\in[D-2k,D-k-1],\qquad
+r:=D-k-m^*\in[1,k],
+\]
+which exists by the length-$k$ window assertion. Let $s_m$ be the inverse-series coefficients for $P_{t-1}(c+x)$, and let $\widehat S(x)$ be the polynomial part of $(c+x)^D/P_{t-1}(c+x)$. Its coefficient of $x^r$ is
+\[
+[x^r]\widehat S
+=\sum_{m=0}^{m^*}
+\binom{D}{k+r+m}c^{m^*-m}s_m.
+\]
+The last term is exactly $s_{m^*}$, since $k+r+m^*=D$. For every $m<m^*$, the global Newton-window inequality gives
+$v_p(s_m)\ge-ma^*/b^*-e>-m^*a^*/b^*-e=v_p(s_{m^*})$.
+All other factors in the sum are integers, so the $s_{m^*}$ term is the unique term of minimum $p$-adic valuation. Therefore
+\[
+v_p([x^r]\widehat S)=-m^*a^*/b^*-e
+\le-\frac{D-k}{k}e.
+\]
+Since $Q_{t-1}=P_{t-1}/C_{t-1}$, the quotient polynomial satisfies
+$S_t(c+x)=C_{t-1}\widehat S(x)$. The floor stabilization gives a rational constant $\delta$ for which
+$S_t(c+Lu)+\delta=y_t(c+Lu)\in\mathbb Z$ for all sufficiently large integers $u$. A rational polynomial integer-valued on a tail is integer-valued on all integers (translate the tail and use its finite-difference/Newton expansion). Applying Lemma~\ref{lem:polya}, and enlarging its factorial to $D!$, to the coefficient of $u^r$ gives
+\[
+D!\,L^r C_{t-1}[x^r]\widehat S\in\mathbb Z.
+\]
+Thus, for every prime $p\mid a_{t-1}$,
+\[
+k\,v_p(L)\ge r\,v_p(L)
+\ge\frac{D-k}{k}v_p(a_{t-1})
+-v_p(C_{t-1})-v_p(D!).
+\]
+Summing over these primes and using
+$C_{t-1}\le2^{k-1}a_{t-1}/3$ (from
+$3/2^{k-1}\le a_{t-1}/C_{t-1}$) yields
+\[
+k\log_2L
+\ge\frac{D-2k}{k}\log_2a_{t-1}
+-k-\log_2(D!)
+\ge\frac{D-2t}{t}\log_2a_{t-1}
+-t-D\log_2D
+=2^{\Omega(t^2)}.
+\]
+
 
 \emph{Part (2).} On $M_0 S_1(K)$, $h'=2X_0 K+g_0$ and $g'=2X_0 K-h_0$ satisfy $h'-g'=X_0$, hence $(h'+g')^2 - 4N = X_0^2 > 0$. For $4K > X_0$, $2(h'+g')-1 > X_0^2$, so $(h'+g'-1)^2 < 4N < (h'+g')^2$. The proof for $M_0 S_2(K)$ is identical with $h_2 - 4g_2 = X_0$ and $16N_2$.
 \end{proof}
