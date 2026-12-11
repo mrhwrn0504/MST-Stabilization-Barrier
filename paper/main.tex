@@ -630,15 +630,48 @@ P_0^{(0)}=S(1),\quad P_0^{(1)}=S(2),\qquad
 P_{k+1}^{(0)}=P_k^{(0)}P_k^{(1)},\quad
 P_{k+1}^{(1)}=P_k^{(1)}P_k^{(0)}.
 \]
-Consequently, for any known shift $s\ge0$ and length $m\ge1$,
+Consequently, for any fixed known shift $s\ge0$ and length $m\ge1$,
 the continuant matrix
 \[
 P_{s,m}=\prod_{j=0}^{m-1}S(1+t_{s+j})
 \]
-can be computed using $O(\log(m+1))$ integer $2\times2$ matrix
-multiplications. The inverse matrix batches the corresponding
-Euclidean remainder block at the same arithmetic-operation cost.
+can be computed using $O_s(\log(m+1))$ integer $2\times2$ matrix
+multiplications. Its inverse batches the corresponding Euclidean
+remainder block at the same arithmetic-operation cost.
 \end{lemma}
+\begin{proof}
+The binary digit-sum parity satisfies
+$t_{2^k+j}=1-t_j$ for $0\le j<2^k$, which gives the two recurrences.
+For an unshifted prefix of length $M$, write
+\[
+M=2^{k_1}+\cdots+2^{k_r},\qquad
+k_1>\cdots>k_r.
+\]
+The prefix splits into aligned blocks of these lengths. The start of
+block $i$ is the sum of the preceding $i-1$ distinct powers of two,
+so it is divisible by $2^{k_i}$ and has exactly $i-1$ binary ones.
+On that block the Thue--Morse word is therefore $t_j$ or its
+complement according as $i-1$ is even or odd. Its matrix product
+is $P_{k_i}^{(i-1\bmod2)}$. Precomputing the two matrices at each
+scale and multiplying the at most $\lfloor\log_2M\rfloor+1$
+block products computes the unshifted prefix matrix in
+$O(\log(M+1))$ matrix multiplications.
+
+Let $P(M)=\prod_{j=0}^{M-1}S(1+t_j)$. The shifted product satisfies
+\[
+P_{s,m}=P(s)^{-1}P(s+m).
+\]
+For fixed $s$, the first factor is constant and the second is
+computed by the preceding prefix algorithm, so the cost is
+$O_s(\log(m+1))$. Each $2\times2$ matrix multiplication uses a
+constant number of Model-B arithmetic operations. Finally, a
+Euclidean step with quotient $q$ maps the remainder column by
+$S(q)^{-1}=\begin{psmallmatrix}0&1\\1&-q\end{psmallmatrix}$.
+For a block with quotients $q_0,\ldots,q_{m-1}$, the composed
+remainder map is
+$S(q_{m-1})^{-1}\cdots S(q_0)^{-1}=P_{s,m}^{-1}$.
+Since $\det P_{s,m}\in\{1,-1\}$, this inverse has integer entries.
+\end{proof}
 \begin{proof}
 The binary digit-sum parity satisfies
 $t_{2^k+j}=1-t_j$ for $0\le j<2^k$. Splitting the length-$2^{k+1}$
