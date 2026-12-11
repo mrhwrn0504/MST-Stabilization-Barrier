@@ -855,17 +855,37 @@ W:=\frac{d_1d_2}{E}=UV
 \]
 recovers the product of the two row sums of $C_{t_2}^{(1000)}$.
 
-For $t\ge0$, let $U_t,V_t$ be the row sums of $C_t^{(1000)}$.
-They satisfy
+Write
 \[
-U_0=V_0=1,\qquad
-U_{t+1}=\omega_{1000+t}U_t+V_t,\qquad V_{t+1}=U_t.
+C_t^{(1000)}=
+\begin{pmatrix}H_t&G_t\\A_t&B_t\end{pmatrix},
+\qquad U_t=H_t+G_t,\quad V_t=A_t+B_t,
 \]
-Thus $U_t\ge V_t>0$ and
+so $U_t,V_t$ are its row sums. With $q_t=\omega_{1000+t}$,
+right multiplication by $S(q_t)$ gives
 \[
-U_{t+1}V_{t+1}
-=\omega_{1000+t}U_t^2+U_tV_t
->U_tV_t,\qquad U_tV_t\ge2^t.
+H_{t+1}=q_tH_t+G_t,\quad G_{t+1}=H_t,\qquad
+A_{t+1}=q_tA_t+B_t,\quad B_{t+1}=A_t,
+\]
+and hence
+\[
+U_{t+1}=U_t+q_tH_t,\qquad
+V_{t+1}=V_t+q_tA_t.
+\]
+Since $q_t\ge1$, induction from
+$C_1^{(1000)}=S(q_0)$ gives
+$H_t\ge G_t\ge0$ and $A_t\ge B_t\ge0$ for every $t\ge1$.
+Thus $H_t\ge U_t/2$ and $A_t\ge V_t/2$, and
+\[
+U_{t+1}\ge\tfrac32U_t,\qquad
+V_{t+1}\ge\tfrac32V_t
+\qquad(t\ge1).
+\]
+As $U_0V_0=1$ and $U_1V_1=q_0+1\ge2$, it follows that
+\[
+U_{t+1}V_{t+1}>U_tV_t,\qquad
+U_tV_t\ge2\,(9/4)^{t-1}\ge2^t
+\quad(t\ge1).
 \]
 The target $W=U_{t_2}V_{t_2}$ therefore identifies $t_2$
 uniquely.
