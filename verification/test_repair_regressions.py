@@ -940,6 +940,9 @@ def test_fixed_shift_tm_sandwich_is_logarithmically_recoverable():
         (50, 40, 33),
         (100, 60, 17),
         (256, 128, 2),
+        (2, 512, 3),
+        (512, 2, 17),
+        (512, 512, 31),
     )
     for t1, t2, K in cases:
         C1 = _tm_prefix_matrix(t1)
