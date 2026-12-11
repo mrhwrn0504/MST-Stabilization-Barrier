@@ -140,4 +140,17 @@ The next useful experiment is to strengthen the generator-lift induction under t
 \[
 u_{i+1}\mid u_i(u_i-1).
 \]
-The target is not a generic bound for arbitrary nested floors. It is a bound for the restricted generator chains that preserve this divisibility invariant, ideally replacing the high-power lift by a lower-growth transformation. If that fails, record a counterexample and stop pursuing this route.
+The target is not a generic bound for arbitrary nested floors. It is a bound for the restricted generator chains that preserve this divisibility invariant.
+
+One concrete candidate is a **linear lift** \(x=\lambda y+z\), rather than \(x=\lambda y^\delta+z\). For \(P,Q\in\mathbb Z[x,y]\) of total degree at most \(D\), choose \(\lambda\) among \(D+1\) positive multiples of the current congruence modulus so that the leading coefficient \(c=Q_d(\lambda,1)\) is nonzero. After substitution, \(\widetilde Q(y,z)=Q(\lambda y+z,y)\) has leading coefficient \(c\) as a polynomial in \(y\), independent of \(z\). Polynomial division in \(y\) gives
+\[
+\widetilde P=\widetilde Q\,S+R,\qquad \deg_y R<d.
+\]
+The total degree of \(R\) is at most \(D\). On a region \(y>z^A\) with \(A>D+1\), the remainder-to-denominator ratio is bounded in the shape
+\[
+\left|\frac{R(y,z)}{\widetilde Q(y,z)}\right|
+\le C_1\,y^{-1+(D-d+1)/A},
+\]
+once \(y\) is sufficiently large. Thus it tends to zero. Clearing the rational coefficients of \(S\) and fixing a residue class can make its fractional part constant; a sign cell handles the case where that fractional part is zero.
+
+This is only a candidate lemma, not yet a valid replacement for the thesis path construction. Three issues remain: (i) the coefficient-height and modulus growth after repeated polynomial divisions may still be too large; (ii) the sign cell must retain both gcd witnesses; and (iii) the old path sets require a power-separation condition on the top pair, which a linear lift does not automatically preserve. The decisive experiment is to redesign the nested path sets so that the lower generator retains \(y>z^A\) while the top input only needs a weaker linear separation. If that redesign fails, do not force the linear-lift route.
