@@ -125,9 +125,9 @@ Under the path lemma's bounds \(\alpha_i\le2^{2^{O(h)}}\), this is \(2^{2^{O(h)}
 
 ## 4. What this does and does not establish
 
-The exact IDEM embedding and the divisibility-preservation identity are independent algebraic facts. The many-point root-count argument is a candidate strengthening of the final witness step in the two-variable GCD path method.
+The exact IDEM embedding and the divisibility-preservation identity are independent algebraic facts. Together with the two-witness construction, they give a direct way to import the two-variable GCD path argument to this restricted IDEM subfamily.
 
-It does **not** currently improve the repository's \(\Omega(\sqrt{\log n})\) lower bound. The known two-variable path construction controls the size of the top inputs by repeatedly lifting generators with powers \(\delta_i\). The growth of those lift exponents, rather than the final two-witness occupancy argument, remains the limiting quantitative step. The two-witness construction handles occupancy directly, but does not reduce the cumulative lift growth.
+This does **not** currently improve the repository's \(\Omega(\sqrt{\log n})\) lower bound. The imported GCD argument yields only an \(\Omega(\log\log n)\)-scale obstruction, which is weaker than the existing square-root lower bound. The known two-variable path construction controls the size of the top inputs by repeatedly lifting generators with powers \(\delta_i\). The growth of those lift exponents remains the limiting quantitative step if this route is to be strengthened.
 
 The separate Just--Meyer auf der Heide--Wigderson geometry-of-numbers route should not be treated as a ready-made solution: their 1989 paper's lower-bound result is for the restricted constant-division model \(\{+,-,\mathrm{DIV}_c\}\), not the full multiplication plus variable-division model used here. It remains a possible source of ideas, not a theorem that can be directly imported.
 
