@@ -657,8 +657,16 @@ $d\le D$ and coefficient height at most $H$ satisfies
 \[
 |F(X_m,Y_m)|\ge\frac{\lambda}{2}Y_m^d.
 \]
-The word $w$ can be chosen with length
-$O(D\log H+D^2)$.
+To justify the rational-cylinder choice explicitly, let $J$ be
+the middle half of $I$, which has length $\varepsilon$. Choose a
+prime $q$ with $2/\varepsilon<q<4/\varepsilon+2$, using Bertrand's
+postulate with $n=\lceil2/\varepsilon\rceil$. The interval $qJ$
+has length greater than $2$, so it contains an integer $p$ with
+$p/q\in J$. Since $J\subset(1,2)$, we have $q<p<2q$ and therefore
+$\gcd(p,q)=1$. The cylinder of this reduced fraction has length
+less than $q^{-2}<\varepsilon/4$, so its closure is contained in
+$I$. The word $w$ can be chosen as this finite continued-fraction
+word, with length $O(\log q)=O(D\log H+D^2)$.
 \end{lemma}
 \begin{proof}
 Let $P(z)=F(z,1)$. Since $F$ is nonzero and homogeneous, $P$ is
