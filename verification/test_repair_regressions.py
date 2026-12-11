@@ -1089,6 +1089,42 @@ def test_two_sided_prefix_transfer_for_arbitrary_positive_right_matrix():
 
 
 
+def test_two_sided_transfer_all_small_positive_sl2_right_matrices():
+    # Exhaust all positive SL_2(Z) matrices with entries at most 8.
+    right_matrices = [
+        ((a, b), (c, d))
+        for a, b, c, d in product(range(1, 9), repeat=4)
+        if a * d - b * c == 1
+    ]
+    assert right_matrices
+    for L in (2, 4, 6, 10, 16, 32):
+        M1 = _tm_prefix_matrix(L)
+        X = M1[0][0] + M1[0][1]
+        Y = M1[1][0] + M1[1][1]
+        word = [1 + (j.bit_count() & 1) for j in range(L)]
+        for M2 in right_matrices:
+            U = M2[0][0] + M2[1][0]
+            V = M2[0][1] + M2[1][1]
+            for K in (2, 7):
+                S1 = ((2 * K, 2 * K - 1), (2 * K + 1, 2 * K))
+                M = _matmul2(_matmul2(M1, S1), M2)
+                h, g = M[0]
+                a, b = M[1]
+                assert h * b - g * a == 1
+                assert b > (2 * K - 1) * Y * V
+                assert a > (2 * K - 1) * Y * U
+                for A, B in ((g * h, h * b), (h * b, a * b)):
+                    x, y = A, B
+                    quotients = []
+                    while y:
+                        q, rem = divmod(x, y)
+                        quotients.append(q)
+                        x, y = y, rem
+                    assert quotients[:L - 1] == word[:L - 1]
+                    assert quotients[L - 1] == word[L - 1] + 1
+
+
+
 def test_unknown_thue_morse_shift_prefix_ambiguity_bound():
     q = 127
     candidate_shifts = range(2, 2 * (q + 1) + 1, 2)
@@ -1259,6 +1295,7 @@ if __name__ == "__main__":
     test_thue_morse_cf_blocks_are_logarithmically_matrix_compressible()
     test_coupled_unknown_shift_tm_sandwich_is_logarithmically_recoverable()
     test_two_sided_prefix_transfer_for_arbitrary_positive_right_matrix()
+    test_two_sided_transfer_all_small_positive_sl2_right_matrices()
     test_unknown_thue_morse_shift_prefix_ambiguity_bound()
     test_fixed_shift_tm_sandwich_is_logarithmically_recoverable()
     print("PASS: prefix matrix invariants, prefix-scale selection, negative-offset sandwich bounds, Case-B residue freezing, exact Case-A denominator identity, RRT small-value counterexample, counterexamples, homogeneous GCD, pseudo-division identities, Case-A gcd regression, and aligned-shift resultant bound, one-call pseudo-division height bound, prime-separated uniform Case-A family with actual Euclidean-tail transfer, nested-floor stabilized-height blow-up, exact-division AP stabilization examples, repeated-quotient matrix powering, Thue-Morse block matrix compression, unknown-shift Thue-Morse prefix ambiguity, logarithmic fixed-shift sandwich recovery, and logarithmic coupled unknown-shift sandwich recovery, and arbitrary-positive-SL2 prefix transfer")
