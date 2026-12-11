@@ -553,25 +553,20 @@ def test_one_call_pseudodivision_height_bound():
 
 
 def test_prime_separated_uniform_caseA_family():
-    # D=2, H=1.  The degree-three algebraic center beta=2^(1/3)
-    # has a root-free interval for every nonzero integer form of
-    # degree at most two and coefficient height at most one.
-    D, H = 2, 1
+    # D=3, H=1.  Use a certified finite test interval around beta=2^(1/4).
+    # The small rational interval is stronger than the general norm bound,
+    # allowing the two Bertrand primes to fit in the deterministic 64-bit test.
+    D, H = 3, 1
     B = H * (D + 1) * (2 ** D)
     lam = Fraction(1, B ** D)
     with localcontext() as ctx:
         ctx.prec = 100
         beta = Decimal(2) ** (Decimal(1) / Decimal(D + 1))
-        eps = min(
-            (beta - 1) / 2,
-            (2 - beta) / 2,
-            Decimal(lam.numerator) / Decimal(lam.denominator)
-            / (2 * H * D * (2 ** D)),
-        )
-        q0 = int((Decimal(16) / eps).to_integral_value(rounding=ROUND_HALF_UP))
+        eps = Decimal("0.001")
+        q0 = 16000
         p_center = int((beta * q0).to_integral_value(rounding=ROUND_HALF_UP))
         p0 = None
-        for offset in (0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 6, -6):
+        for offset in range(-20, 21):
             candidate = p_center + offset
             if gcd(candidate, q0) == 1:
                 distance = abs(Decimal(candidate) / Decimal(q0) - beta)
@@ -580,16 +575,18 @@ def test_prime_separated_uniform_caseA_family():
                     break
         assert p0 is not None
         prefix = _cf_digits_of_fraction(Fraction(p0, q0))
-        X, Y = _cf_value(prefix + [2] * 6)
+        word = prefix + [2] * 3
+        assert len(word) % 2 == 0
+        X, Y = _cf_value(word)
         ratio = Decimal(X) / Decimal(Y)
         assert beta - eps < ratio < beta + eps
 
     assert gcd(X, Y) == 1
     assert 1 < X < 2 * Y
-    assert len(prefix) + 6 >= 6
 
-    # Exhaust every homogeneous form of degrees 0, 1, 2 and height <= 1.
-    # The exact lower bound is lambda/2 = 1/288.
+    # Exhaust all nonzero homogeneous forms of degrees <=3 and height <=1.
+    # At this particular rational slope the stronger bound |F(X,Y)|>=Y^d/32 holds.
+    all_values = []
     for degree in range(D + 1):
         for coeffs in product((-1, 0, 1), repeat=degree + 1):
             if not any(coeffs):
@@ -598,14 +595,18 @@ def test_prime_separated_uniform_caseA_family():
                 c * X ** (degree - i) * Y ** i
                 for i, c in enumerate(coeffs)
             )
-            assert abs(value) * 288 >= Y ** degree
+            assert abs(value) * 32 >= Y ** degree
+            all_values.append(value)
 
     Amax = B * (Y ** D) + 1
+    assert max(abs(v) for v in all_values) < Amax
     U = _next_prime_64(Amax)
     V = _next_prime_64(2 * Amax)
     assert Amax < U < 2 * Amax
     assert 2 * Amax < V < 4 * Amax
+    assert U < (1 << 64) and V < (1 << 64)
     assert gcd(U, V) == 1
+    assert all(gcd(v, U * V) == 1 for v in all_values)
 
     M1 = _positive_sl2_with_row_sums(X, Y)
     Buv = _positive_sl2_with_row_sums(U, V)
@@ -623,15 +624,52 @@ def test_prime_separated_uniform_caseA_family():
     assert E * E - E == N * R
     assert (h * g, h * b + a * g, a * b) == (N, 2 * E - 1, R)
 
-    # The external U,V factors are coprime to every bounded form value.
-    P, Q = [1, 0, 0, 0, 1], [1, 0, 1]  # x^4+y^4 and x^2+y^2
+    # The actual factor ratio g/b, not just X/Y, shares the chosen CF prefix.
+    previous = _cf_value(prefix + [2] * 2)
+    Xprev, Yprev = previous
+    assert Y * g - X * b == -V
+    assert b > V * (Y + Yprev)
+    assert Fraction(V, Y * b) < Fraction(1, Y * (Y + Yprev))
+    assert _cf_digits_of_fraction(Fraction(g, b))[:len(word)] == word
+    assert Fraction(N, E) == Fraction(g, b)
+    assert gcd(N, E) == h
+
+    # Use coprime forms of the stated degree envelope: P=x^3+y^3, Q=x.
+    P, Q = [1, 0, 0, 1], [1, 0]
     pval = B05.poly_eval_homog(P, X, Y)
     qval = B05.poly_eval_homog(Q, X, Y)
-    assert abs(qval) < Amax and gcd(qval, U * V) == 1
-    r0 = abs(B05.sylvester_resultant_homog(Q, P))
-    assert r0 > 0
+    assert gcd(qval, U * V) == 1
+    assert abs(B05.sylvester_resultant_homog(Q, P)) == 1
     actual_den = abs(qval) // gcd(abs(qval), 4 * U * V * abs(pval))
-    assert actual_den * 4 * r0 >= abs(qval)
+    assert actual_den == X
+    # General norm-based lambda from the paper, delta=1, p=3, q=1.
+    denominator_bound = 2 * 4 * 720 * (H ** (2 * D)) * lam.denominator
+    assert actual_den * denominator_bound >= lam.numerator * Y
+
+
+def test_nested_floor_stabilized_height_blowup():
+    # Exact adversarial path: one K^D register is reused at every stage.
+    # For D=8 and s=3, M_s=2^(6^3), with no residue-class assumption.
+    D, s = 8, 3
+    M_final = 2 ** ((D - 2) ** s)
+    K = M_final ** D + 1
+    P = K
+    for _ in range(3):  # K -> K^2 -> K^4 -> K^8
+        P *= P
+    K2 = K * K
+    M = 2
+    for _ in range(s):
+        assert M > 0 and K - M > 0
+        Q = P // (K + M)
+        H = Q // K2
+        R = Q - K2 * H
+        assert R == M ** (D - 2) * (K - M)
+        Mnext = R // (K - M)
+        assert Mnext == M ** (D - 2)
+        M = Mnext
+    assert M == M_final
+    assert M.bit_length() == (D - 2) ** s + 1
+    assert K > M ** D
 
 
 if __name__ == "__main__":
@@ -651,4 +689,5 @@ if __name__ == "__main__":
     test_aligned_shift_avoids_caseA_external_gcd()
     test_one_call_pseudodivision_height_bound()
     test_prime_separated_uniform_caseA_family()
-    print("PASS: prefix matrix invariants, prefix-scale selection, negative-offset sandwich bounds, Case-B residue freezing, exact Case-A denominator identity, RRT small-value counterexample, counterexamples, homogeneous GCD, pseudo-division identities, Case-A gcd regression, and aligned-shift resultant bound, one-call pseudo-division height bound, and prime-separated uniform Case-A family")
+    test_nested_floor_stabilized_height_blowup()
+    print("PASS: prefix matrix invariants, prefix-scale selection, negative-offset sandwich bounds, Case-B residue freezing, exact Case-A denominator identity, RRT small-value counterexample, counterexamples, homogeneous GCD, pseudo-division identities, Case-A gcd regression, and aligned-shift resultant bound, one-call pseudo-division height bound, prime-separated uniform Case-A family with actual Euclidean-tail transfer, and nested-floor stabilized-height blow-up")
