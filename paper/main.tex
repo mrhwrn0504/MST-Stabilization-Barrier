@@ -960,8 +960,10 @@ aligned-block recognizer from Theorem~\ref{thm:tm-sandwich-log-recovery}
 to both pairs. The exact prefix certificate
 (Lemma~\ref{lem:cf-prefix-certificate}) and the two-state block
 recurrence show that both recognizers return $\ell=L-1$ and the
-same prefix matrix $P(\ell)$. The next quotient determines
-$\omega_{L-1}$, so we recover
+same prefix matrix $P(\ell)$: the next actual quotient is
+$\omega_{L-1}+1$, so it differs from the expected
+$\omega_{L-1}$. Subtracting one from that observed quotient recovers
+$\omega_{L-1}$, and we obtain
 \[
 M_1=P(\ell)S(\omega_{L-1})=C_L^{(0)}.
 \]
