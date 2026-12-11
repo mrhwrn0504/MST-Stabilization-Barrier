@@ -1484,35 +1484,6 @@ def test_structured_gcd_idem_embedding_and_generator_witnesses():
             assert a > b**alpha1
             assert b % alpha3 == 1 % alpha3
             assert b > alpha2
-        assert check_embedding(a_non_coprime, b) == b
-        assert check_embedding(a_coprime, b) == 1
-
-        # The GCD-preserving generator lift keeps v | u(u-1).
-        for lam in (alpha3, 2 * alpha3, 5 * alpha3):
-            for delta in (max(1, alpha1), max(1, alpha1) + 1):
-                for a in (a_non_coprime, a_coprime):
-                    upper, lower = lam * a**delta + b, a
-                    assert lower | upper * (upper - 1)
-                    assert gcd(upper, lower) == gcd(a, b)
-                    assert upper % alpha3 == 1 % alpha3
-
-    # The actual GCD base set requires u0 > u1**alpha1 and
-    # both coordinates congruent to 1 modulo alpha3.
-    for alpha1, alpha2, alpha3 in (
-        (1, 1, 1), (3, 5, 2), (7, 20, 3), (20, 100, 1), (1, 100, 10)
-    ):
-        q0 = 1 + alpha3
-        e = 1
-        while q0**e <= alpha2:
-            e += 1
-        b = q0**e
-        a_non_coprime = b**(alpha1 + 1)
-        a_coprime = 1 + alpha3 * b**alpha1
-        for a in (a_non_coprime, a_coprime):
-            assert a > b**alpha1
-            assert b > alpha2
-            assert a % alpha3 == 1 % alpha3
-            assert b % alpha3 == 1 % alpha3
             assert a * (a - 1) % b == 0
         assert check_embedding(a_non_coprime, b) == b
         assert check_embedding(a_coprime, b) == 1
@@ -1525,6 +1496,7 @@ def test_structured_gcd_idem_embedding_and_generator_witnesses():
                     assert lower | upper * (upper - 1)
                     assert gcd(upper, lower) == gcd(a, b)
                     assert upper % alpha3 == 1 % alpha3
+
 
 
 if __name__ == "__main__":
