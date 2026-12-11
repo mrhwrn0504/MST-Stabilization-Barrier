@@ -949,19 +949,58 @@ family is therefore a stronger test instance, not yet a
 shortcut-resistant lower-bound family.
 \end{remark}
 
-\begin{lemma}[Exact-division stabilization on arithmetic progressions]\label{lem:exact-div-stabilization}
-Let $A,B\in\mathbb Z[t]$ with $B\not\equiv0$, and define
+\begin{lemma}[Exact-division stabilization with a height-bounded modulus]\label{lem:exact-div-stabilization}
+Let $A,B\in\mathbb Z[t]$ with $B\not\equiv0$, and let
+$H(B)$ denote the maximum absolute coefficient of $B$. Define
 \[
 \mathcal D=\{t\in\mathbb Z_{\ge0}:B(t)\ne0,\ B(t)\mid A(t)\}.
 \]
 Up to finitely many exceptional values, $\mathcal D$ is a finite
-union of arithmetic progressions. On each such progression, the
+union of arithmetic progressions. If $A\not\equiv0$ and
+$\mathcal D$ is infinite, the progression modulus can be chosen
+as an integer $d\le H(B)$; on each accepted residue class, the
 exact quotient $A(t)/B(t)$ is a polynomial with integer
-coefficients in the progression parameter. The same conclusion
+coefficients in the progression parameter. The conclusion also
 holds for rational-polynomial registers that are integer-valued on
 the current progression, after clearing a common coefficient
 denominator.
 \end{lemma}
+\begin{proof}
+If $\deg B\ge1$, divide in $\mathbb Q[t]$:
+\[
+A=QB+R,\qquad \deg R<\deg B.
+\]
+For all sufficiently large $t$, $B(t)\ne0$ and
+$|R(t)|<|B(t)|$. If $B(t)\mid A(t)$, then $B(t)\mid R(t)$, hence
+$R(t)=0$. If $R$ is nonzero this occurs for only finitely many
+integers, so $\mathcal D$ is finite up to a finite set. If
+$\deg B=0$, the remainder is already zero. Thus an infinite
+domain forces $A=QB$ in $\mathbb Q[t]$ (the case $A=0$ is
+immediate, with quotient zero and modulus $1$).
+
+Assume $A\ne0$. Write $A=c_AA_0$ and $B=c_BB_0$, where
+$c_A,c_B>0$ are the contents and $A_0,B_0$ are primitive
+integer polynomials. By Gauss's lemma, $A_0=B_0C$ for some
+$C\in\mathbb Z[t]$, so
+\[
+\frac AB=\frac{c_A}{c_B}C=\frac cd C,\qquad
+c=\frac{c_A}{g},\quad d=\frac{c_B}{g},\quad
+g=\gcd(c_A,c_B).
+\]
+Since $\gcd(c,d)=1$, exactness is equivalent to $d\mid C(t)$.
+This condition depends only on $t\bmod d$, and
+$d\le c_B\le H(B)$. On a residue $t=i+du$ with $d\mid C(i)$,
+\[
+\frac{A(i+du)}{B(i+du)}
+=c\,\frac{C(i+du)}d
+\]
+is an integer polynomial in $u$. This proves the claim.
+Finally, if the operands are rational polynomials but take integer
+values on the current progression, multiply both by a common
+positive denominator $L$. This preserves their quotient and
+preserves exact divisibility because $B\mid A$ if and only if
+$LB\mid LA$.
+\end{proof}
 \begin{proof}
 First suppose $\deg B\ge1$. Divide in $\mathbb Q[t]$:
 \[
