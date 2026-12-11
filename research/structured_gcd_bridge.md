@@ -45,6 +45,8 @@ H^2=\gcd(a,b)^2.
 \]
 This is a constant-size algebraic postprocessing of any valid factorization output.
 
+The GCD path lemma is stated for a model with rational division, which is stronger than Model B's exact-division operation. Along the valid IDEM inputs constructed here, each exact-division node can be simulated by rational division with the same value. Thus a lower bound in that stronger model transfers to Model B.
+
 The map from \((a,b)\) to the quadratic input can be implemented on all positive pairs by setting
 \[
 R=\left\lfloor\frac{a(a-1)}b\right\rfloor.
@@ -56,8 +58,8 @@ On the restricted set \(b\mid a(a-1)\), this is the exact quotient and the resul
 The two-variable GCD path construction in the Mansour--Schieber--Tiwari thesis uses generator chains of the form
 \[
 u_i=\lambda_i u_{i+1}^{\delta_i}+u_{i+2},
-\qquad \delta_i\ge1.
-\]
+\qquad \delta_i\ge1,\quad \lambda_i\equiv0\pmod{\alpha_3}.
+]
 Consequently
 \[
 u_i\equiv u_{i+2}\pmod{u_{i+1}}.
