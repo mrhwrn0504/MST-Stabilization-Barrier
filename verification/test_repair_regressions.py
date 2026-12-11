@@ -1341,6 +1341,8 @@ def test_mul_free_variable_divisor_tail_and_exact_exception_bounds():
         for u in range(threshold, threshold + 20):
             denominator = c * u + d
             assert denominator != 0
+            assert abs(denominator) >= u / 2
+            assert abs(Fraction(a * u + b, denominator) - Fraction(a, c)) < Fraction(1, 2 * M)
             floor_values.append((a * u + b) // denominator)
         assert len(set(floor_values)) == 1
 
