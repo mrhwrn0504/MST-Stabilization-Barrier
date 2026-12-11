@@ -78,40 +78,39 @@ Thus a base generator pair satisfying \(v\mid u(u-1)\) yields a top pair \((a,b)
 
 ## 3. Many-point branch-occupancy construction
 
-A stronger replacement for the usual two-witness coprime/non-coprime argument is available at the generator level.
-
-Fix the base-set parameters \(\alpha_1,\alpha_2,\alpha_3\), with \(\alpha_3\ge1\). Choose a prime \(p>\alpha_3\), and distinct primes
+The base set in the two-variable GCD path lemma is more restrictive than merely requiring a large ratio. Its conditions are
 \[
-q_1,\ldots,q_k>\max\{\alpha_2,p,\alpha_3\}.
+u>v^{\alpha_1},\qquad v>\alpha_2,\qquad
+u\equiv v\equiv1\pmod{\alpha_3}.
 \]
-Let \(Q=\prod_{i=1}^k q_i\). By the Chinese remainder theorem, choose \(U\) such that
+The construction below respects all three conditions.
+
+Let \(p=1+\alpha_3\), and let \(e=\varphi(\alpha_3)\), with \(e=1\) when \(\alpha_3=1\). Choose distinct primes \(r_1,\ldots,r_k\) larger than \(\max\{\alpha_2,p,\alpha_3\}\), and put
+\[
+q_i=r_i^e,\qquad Q=\prod_{i=1}^k q_i.
+\]
+Euler's theorem gives \(q_i\equiv1\pmod{\alpha_3}\). The \(q_i\) are pairwise coprime and coprime to \(p\). By CRT choose \(U\) such that
 \[
 U\equiv0\pmod p,\qquad
 U\equiv1\pmod{\alpha_3Q},
-\qquad U>\alpha_1pQ.
+\qquad U>(pQ)^{\alpha_1}.
 \]
-For every nonempty divisor \(d\mid Q\), the pairs
+For every nonempty subset product \(d\mid Q\), we have
 \[
-(U,d)\quad\hbox{and}\quad(U,pd)
+d\equiv pd\equiv U\equiv1\pmod{\alpha_3},
+\qquad d>\alpha_2,\quad pd>\alpha_2,
 \]
-belong to the base generator set:
+and
 \[
-U/v>\alpha_1,\qquad v>\alpha_2,\qquad
-U\equiv1\pmod{\alpha_3}.
+U>(pQ)^{\alpha_1}\ge (pd)^{\alpha_1}\ge d^{\alpha_1}.
 \]
-Moreover,
-\[
-d\mid U-1,\qquad p\mid U,\qquad \gcd(p,d)=1.
-\]
-Hence both pairs satisfy the divisibility condition:
-\[
-v\mid U(U-1),
-\]
-but their gcds differ:
+Thus both pairs \((U,d)\) and \((U,pd)\) lie in the actual base set \(S(0,\alpha_1,\alpha_2,\alpha_3)\).
+
+Moreover, \(d\mid U-1\), \(p\mid U\), and \(\gcd(p,d)=1\). Hence both pairs satisfy the divisibility condition \(v\mid U(U-1)\), but
 \[
 \gcd(U,d)=1,\qquad \gcd(U,pd)=p.
 \]
-There are \(2^k-1\) distinct pairs of each type.
+Because the \(q_i\) are pairwise coprime, there are \(2^k-1\) distinct pairs of each type.
 
 Now suppose a fixed path gives a rational expression \(F(u,v)=P(u,v)/Q_0(u,v)\) for the postprocessed output \(H^2\), with numerator and denominator degree at most \(D\), and with \(Q_0\ne0\) on the selected generator set. Choose \(k\) so that \(2^k-1>D\). Fixing \(u=U\), the polynomial
 \[
@@ -121,16 +120,20 @@ has more than \(D\) distinct roots \(v=d\), so it vanishes identically. It follo
 
 This is a many-point version of the GCD witness argument. It can eliminate a separate final branch-occupancy step once the relevant path lemma has supplied a common rational expression in generator coordinates.
 
-A size estimate is also available. Choosing the primes successively by Bertrand's postulate gives
+For size, let \(M=\max\{2,\alpha_1,\alpha_2,\alpha_3\}\). Bertrand's postulate lets us choose the \(r_i\) with \(\log r_i=O(\log M+i)\), so
 \[
-\log Q=O\!\left(k(\log M+k)\right),
-\quad M=\max\{2,\alpha_1,\alpha_2,\alpha_3\},
+\log Q=O\!\left(\alpha_3 k(\log M+k)\right).
 \]
-and the least CRT representative adjusted by multiples of \(p\alpha_3Q\) can be chosen with
+Choosing the least CRT representative above \((pQ)^{\alpha_1}\) gives
 \[
-\log U=O\!\left(k(\log M+k)+\log M\right).
+\log U=O\!\left(\alpha_1\alpha_3 k(\log M+k)+\log M\right)
+=O\!\left(M^2 k(\log M+k)\right).
 \]
-Thus if \(D,M\le 2^{2^{O(t)}}\), taking \(k=O(2^{O(t)})\) still gives generator bitlength \(2^{O(t)}\), not \(D\) bits.
+If the path lemma gives \(D,M\le2^{2^{4h}}\), then \(k=O(2^{4h})\) and
+\[
+\log U\le 2^{\,2\cdot2^{4h}+O(h)}.
+\]
+For \(h<c\log\log n\) with sufficiently small absolute \(c\), this is \(n^{o(1)}\), so the many-point generator set still fits within the original theorem's generator-size allowance. This repairs the size issue without changing the limiting depth scale.
 
 ## 4. What this does and does not establish
 
