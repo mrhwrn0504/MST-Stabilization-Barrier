@@ -1463,14 +1463,23 @@ If $\deg B\ge1$, divide in $\mathbb Q[t]$:
 \[
 A=QB+R,\qquad \deg R<\deg B.
 \]
-For all sufficiently large $t$, $B(t)\ne0$ and
-$|R(t)|<|B(t)|$. If $B(t)\mid A(t)$, then $B(t)\mid R(t)$, hence
-$R(t)=0$. If $R$ is nonzero this occurs for only finitely many
-integers, so $\mathcal D$ is finite up to a finite set. If
-$\deg B=0$, the remainder is already zero. Thus an infinite
-domain forces $A=QB$ in $\mathbb Q[t]$ (the case $A=0$ is
-immediate, with quotient zero and modulus $1$).
-
+Choose an integer $d\ge1$ clearing the coefficient denominators
+of $Q$, so $dQ\in\mathbb Z[t]$. Since $R(t)/B(t)\to0$, for all
+sufficiently large $t$ we have $B(t)\ne0$ and
+\[
+\left|\frac{R(t)}{B(t)}\right|<\frac1{2d}.
+\]
+If such a $t$ belongs to $\mathcal D$, then
+$A(t)/B(t)=Q(t)+R(t)/B(t)$ is an integer, while
+$Q(t)\in\frac1d\mathbb Z$. If $Q(t)\notin\mathbb Z$, its distance
+from every integer is at least $1/d$, contradicting the displayed
+strict bound. Hence $Q(t)\in\mathbb Z$. It follows that
+$R(t)/B(t)$ is also an integer; its absolute value is less than
+$1/(2d)\le1/2$, so $R(t)=0$. Thus every sufficiently large
+$t\in\mathcal D$ is a root of $R$. If $R$ is nonzero this gives
+only finitely many such $t$, so an infinite $\mathcal D$ forces
+$R\equiv0$. If $\deg B=0$, the remainder is already zero. The
+case $A=0$ is immediate, with quotient zero and modulus $1$.
 Assume $A\ne0$. Write $A=c_AA_0$ and $B=c_BB_0$, where
 $c_A,c_B>0$ are the contents and $A_0,B_0$ are primitive
 integer polynomials. By Gauss's lemma, $A_0=B_0C$ for some
