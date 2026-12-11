@@ -134,6 +134,46 @@ def _matpow2(A, exponent):
 
 
 
+def _tm_prefix_matrix(length):
+    if length == 0:
+        return ((1, 0), (0, 1))
+    p, q = ((1, 1), (1, 0)), ((2, 1), (1, 0))
+    products = [(p, q)]
+    for _ in range(length.bit_length() - 1):
+        p_next = _matmul2(p, q)
+        q_next = _matmul2(q, p)
+        p, q = p_next, q_next
+        products.append((p, q))
+
+    result = ((1, 0), (0, 1))
+    block_index = 0
+    for k in range(length.bit_length() - 1, -1, -1):
+        if (length >> k) & 1:
+            p_k, q_k = products[k]
+            block = p_k if block_index % 2 == 0 else q_k
+            result = _matmul2(result, block)
+            block_index += 1
+    return result
+
+
+def _inv_sl2(M):
+    a, b = M[0]
+    c, d = M[1]
+    determinant = a * d - b * c
+    assert determinant in (-1, 1)
+    return (
+        (determinant * d, -determinant * b),
+        (-determinant * c, determinant * a),
+    )
+
+
+def _tm_interval_matrix(start, length):
+    prefix_start = _tm_prefix_matrix(start)
+    prefix_end = _tm_prefix_matrix(start + length)
+    return _matmul2(_inv_sl2(prefix_start), prefix_end)
+
+
+
 def test_prefix_matrix_invariants_for_all_binary_partial_quotients():
     # Exhaustively checks the matrix inequalities used in the prefix-scale proof
     # for every q-word of lengths 2..9, not just the Thue-Morse shifts.
@@ -717,6 +757,31 @@ def test_nested_floor_stabilized_height_blowup():
     assert K > M ** D
 
 
+def test_thue_morse_cf_blocks_are_logarithmically_matrix_compressible():
+    # Compare the recursive two-state block products with direct products.
+    for k in range(1, 11):
+        p, q = _tm_prefix_matrix(1 << k), _tm_interval_matrix(1 << k, 1 << k)
+        direct_p = ((1, 0), (0, 1))
+        direct_q = ((1, 0), (0, 1))
+        for j in range(1 << k):
+            q0 = 1 + (j.bit_count() & 1)
+            q1 = 1 + (((1 << k) + j).bit_count() & 1)
+            direct_p = _matmul2(direct_p, ((q0, 1), (1, 0)))
+            direct_q = _matmul2(direct_q, ((q1, 1), (1, 0)))
+        assert p == direct_p
+        assert q == direct_q
+
+    # Every shifted interval is the quotient of two prefix matrices.
+    for start in range(20):
+        for length in range(1, 40):
+            got = _tm_interval_matrix(start, length)
+            direct = ((1, 0), (0, 1))
+            for j in range(start, start + length):
+                q = 1 + (j.bit_count() & 1)
+                direct = _matmul2(direct, ((q, 1), (1, 0)))
+            assert got == direct
+
+
 def test_exact_division_progression_stabilization_examples():
     # Constant divisor: exactness is a residue-class condition.
     for u in range(100):
@@ -800,4 +865,5 @@ if __name__ == "__main__":
     test_nested_floor_stabilized_height_blowup()
     test_exact_division_progression_stabilization_examples()
     test_repeated_two_quotient_block_is_matrix_powerable()
-    print("PASS: prefix matrix invariants, prefix-scale selection, negative-offset sandwich bounds, Case-B residue freezing, exact Case-A denominator identity, RRT small-value counterexample, counterexamples, homogeneous GCD, pseudo-division identities, Case-A gcd regression, and aligned-shift resultant bound, one-call pseudo-division height bound, prime-separated uniform Case-A family with actual Euclidean-tail transfer, nested-floor stabilized-height blow-up, exact-division AP stabilization examples, and repeated-quotient matrix powering")
+    test_thue_morse_cf_blocks_are_logarithmically_matrix_compressible()
+    print("PASS: prefix matrix invariants, prefix-scale selection, negative-offset sandwich bounds, Case-B residue freezing, exact Case-A denominator identity, RRT small-value counterexample, counterexamples, homogeneous GCD, pseudo-division identities, Case-A gcd regression, and aligned-shift resultant bound, one-call pseudo-division height bound, prime-separated uniform Case-A family with actual Euclidean-tail transfer, nested-floor stabilized-height blow-up, exact-division AP stabilization examples, repeated-quotient matrix powering, and Thue-Morse block matrix compression")
