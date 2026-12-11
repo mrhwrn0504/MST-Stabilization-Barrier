@@ -164,7 +164,17 @@ Set $s := \lfloor t/2\rfloor \ge 2$. Since $t \le 2^{s+1}$ for all $t\ge 1$, eve
 \end{proof}
 
 \begin{proof}[Proof of Theorem~\ref{thm:barrier}]
-\emph{Part (1).} Along any progression $N = c + Lu$ where $y_1,\dots,y_t$ stabilize to polynomials, write $Q_k(N) = P_k(N)/C_k$ in lowest terms ($C_k \in \Z_{>0}$, $P_k \in \Z[N]$) with leading coefficient $a_k/C_k$ ($a_k>0$). Writing $m_k = \tilde{m}_k/C_k$ in $Q_k = N m_k + 1$ gives $P_k(N) = N\tilde{m}_k(N) + C_k$, so $\cont(P_k) = \gcd(\cont(\tilde{m}_k), C_k) = 1$ identically (Lean~\texttt{s234\_primitivity\_invariant}). Moreover, $N^D = S_k Q_{k-1} + R_k$ ($\deg R_k < k$) gives $m_k = \beta_k Q_{k-1} + \varepsilon_k R_k$ with $\beta_k \in [\frac{1}{2},1]$ and $\varepsilon_k\in\{\pm 1\}$, locking $\deg Q_k = k+1$ and $3/2^k \le a_k/C_k \le 3$.
+\emph{Part (1).} Along any progression $N = c + Lu$ where $y_1,\dots,y_t$ stabilize to polynomials, write $Q_k(N) = P_k(N)/C_k$ in lowest terms ($C_k \in \Z_{>0}$, $P_k \in \Z[N]$) with leading coefficient $a_k/C_k$ ($a_k>0$). Writing $m_k = \tilde{m}_k/C_k$ in $Q_k = N m_k + 1$ gives $P_k(N) = N\tilde{m}_k(N) + C_k$, so $\cont(P_k) = \gcd(\cont(\tilde{m}_k), C_k) = 1$ identically (Lean~\texttt{s234\_primitivity\_invariant}). For the division $N^D=S_kQ_{k-1}+R_k$, $\deg R_k<k$, let $Y_k(u)$ be the stabilized polynomial for $y_k(c+Lu)$. As above, $Y_k(u)-S_k(c+Lu)=:\delta_k$ is constant, and the integer remainder is
+\[
+r_k(c+Lu)=R_k(c+Lu)-\delta_kQ_{k-1}(c+Lu),\qquad 0\le r_k<Q_{k-1}.
+\]
+Since $R_k/Q_{k-1}\to0$, this forces $-1\le\delta_k\le0$. The sign of
+$r_k-Q_{k-1}/2=R_k-(\delta_k+1/2)Q_{k-1}$ is eventually fixed (the difference is a polynomial on the progression). If $\delta_k<-1/2$, then eventually $m_k=r_k= (-\delta_k)Q_{k-1}+R_k$; if $\delta_k>-1/2$, then eventually $m_k=Q_{k-1}-r_k=(1+\delta_k)Q_{k-1}-R_k$. At $\delta_k=-1/2$ either expression applies according to the eventual sign of $R_k$, and if $R_k\equiv0$ both give $m_k=Q_{k-1}/2$. Thus in every case
+\[
+m_k=\beta_kQ_{k-1}+\varepsilon_kR_k,\qquad
+\frac12\le\beta_k\le1,\quad \varepsilon_k\in\{\pm1\}.
+\]
+This also gives $\deg Q_k=k+1$ and $3/2^k\le a_k/C_k\le3$.
 
 For any prime $p \mid a_{k-1}$ ($e = v_p(a_{k-1})\ge 1$), apply Lemma~\ref{lem:newton} to $P_{k-1}(N)=\sum_{j=0}^k P_jN^{k-j}$. Put $M_0=D-k+1$, and choose the least $m^*\in[M_0,D]$ at which the Newton-window expression is zero. Write $\ell=m^*-M_0$. Since $P_{k-1}=C_{k-1}Q_{k-1}$, division by $P_{k-1}$ has the same remainder $R_k$ as division by $Q_{k-1}$. Its Laurent expansion is
 \[
