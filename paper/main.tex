@@ -1262,11 +1262,15 @@ O\!\left(\log K+(D+1)\log Y+\log H+D\right).
 \]
 \end{lemma}
 \begin{proof}
-Lemma~\ref{lem:root-avoiding-slope} gives
-$|F(X,Y)|\le H(D+1)2^D Y^D=BY^D<A_m$
-for every form in the stated class. It also gives
-$|\widetilde Q(X,Y)|\ge\lambda Y^q/2>0$.
-Since $U,V>A_m$, neither prime divides any such value, proving
+Lemma~\ref{lem:root-avoiding-slope} gives, for every
+nonzero form $F$ in the stated class,
+\[
+0<\frac{\lambda}{2}Y^{\deg F}
+\le |F(X,Y)|\le H(D+1)2^D Y^D=BY^D<A_m.
+\]
+In particular, $\widetilde Q(X,Y)\ne0$. Since $U,V>A_m$ are
+primes larger than the absolute value of every such nonzero
+evaluation, neither divides $F(X,Y)$; hence
 $\gcd(F(X,Y),UV)=1$.
 
 The inverse of $y$ modulo $x$ exists because $\gcd(x,y)=1$.
