@@ -1199,6 +1199,118 @@ def test_fixed_shift_tm_sandwich_is_logarithmically_recoverable():
         assert got_C2 == C2
 
 
+def test_padic_newton_remainder_and_translated_polya_coefficients():
+    def vp_int(n, p):
+        assert n != 0
+        n = abs(n)
+        value = 0
+        while n % p == 0:
+            n //= p
+            value += 1
+        return value
+
+    def vp_fraction(value, p):
+        assert value != 0
+        return vp_int(value.numerator, p) - vp_int(value.denominator, p)
+
+    def inverse_series(coeffs, max_m):
+        k = len(coeffs) - 1
+        values = [Fraction(0) for _ in range(max_m + 1)]
+        values[0] = Fraction(1, coeffs[0])
+        for m in range(1, max_m + 1):
+            values[m] = -sum(
+                Fraction(coeffs[j]) * values[m - j]
+                for j in range(1, min(m, k) + 1)
+            ) / coeffs[0]
+        return values
+
+    def newton_slope(coeffs, p):
+        e = vp_int(coeffs[0], p)
+        candidates = [
+            (Fraction(e - vp_int(coeffs[j], p), j), j)
+            for j in range(1, len(coeffs))
+            if coeffs[j] != 0
+        ]
+        slope, j_star = max(candidates, key=lambda item: (item[0], item[1]))
+        return e - vp_int(coeffs[j_star], p), j_star, e
+
+    def divide_desc(numerator, denominator):
+        remainder = [Fraction(value) for value in numerator]
+        k = len(denominator) - 1
+        quotient = [Fraction(0)] * (len(numerator) - len(denominator) + 1)
+        for i in range(len(quotient)):
+            factor = remainder[i] / denominator[0]
+            quotient[i] = factor
+            for j, coefficient in enumerate(denominator):
+                remainder[i + j] -= factor * coefficient
+        return quotient, remainder
+
+    def translate_desc(coeffs, c):
+        k = len(coeffs) - 1
+        ascending = [0] * (k + 1)
+        for j, coefficient in enumerate(coeffs):
+            degree = k - j
+            for power in range(degree + 1):
+                ascending[power] += (
+                    coefficient * comb(degree, power) * c ** (degree - power)
+                )
+        return list(reversed(ascending))
+
+    D = 64
+    examples = [
+        ([-12, 1], 2, 3),
+        ([12, 5, 1], 2, -2),
+        ([9, 1, 4], 3, 4),
+        ([20, 3, 5, 1], 2, 0),
+        ([25, 2, 3, 1], 5, 1),
+    ]
+    for coeffs, p, c in examples:
+        k = len(coeffs) - 1
+        a_star, b_star, e = newton_slope(coeffs, p)
+        series = inverse_series(coeffs, D + 1)
+        first_window = range(D - k + 1, D + 1)
+        m_star = next(
+            m for m in first_window
+            if series[m] != 0
+            and b_star * vp_fraction(series[m], p) + m * a_star + b_star * e == 0
+        )
+        ell = m_star - (D - k + 1)
+        _, remainder = divide_desc([1] + [0] * D, coeffs)
+        remainder_coefficient = remainder[D - k + 1 + ell]
+        coefficient_formula = sum(
+            Fraction(coeffs[j]) * series[m_star - j]
+            for j in range(ell + 1)
+        )
+        assert remainder_coefficient == coefficient_formula
+        assert vp_fraction(remainder_coefficient, p) == Fraction(-m_star * a_star, b_star)
+
+        translated = translate_desc(coeffs, c)
+        a2, b2, e2 = newton_slope(translated, p)
+        translated_series = inverse_series(translated, D + 1)
+        final_window = range(D - 2 * k, D - k)
+        m2 = next(
+            m for m in final_window
+            if translated_series[m] != 0
+            and b2 * vp_fraction(translated_series[m], p) + m * a2 + b2 * e2 == 0
+        )
+        r = D - k - m2
+        numerator = [
+            comb(D, power) * c ** (D - power)
+            for power in range(D, -1, -1)
+        ]
+        quotient, _ = divide_desc(numerator, translated)
+        quotient_coefficient = quotient[D - k - r]
+        translated_formula = sum(
+            Fraction(comb(D, k + r + m) * c ** (m2 - m))
+            * translated_series[m]
+            for m in range(m2 + 1)
+        )
+        assert quotient_coefficient == translated_formula
+        assert vp_fraction(quotient_coefficient, p) == Fraction(-m2 * a2, b2) - e2
+        assert Fraction(-m2 * a2, b2) - e2 <= Fraction(-(D - k) * e2, k)
+
+
+
 def test_mul_free_variable_divisor_tail_and_exact_exception_bounds():
     # Exhaust all affine numerator/denominator coefficients in [-3,3].
     # The floor is constant beyond the explicit O(M^3) tail threshold;
@@ -1323,6 +1435,7 @@ if __name__ == "__main__":
     test_one_call_pseudodivision_height_bound()
     test_prime_separated_uniform_caseA_family()
     test_nested_floor_stabilized_height_blowup()
+    test_padic_newton_remainder_and_translated_polya_coefficients()
     test_mul_free_variable_divisor_tail_and_exact_exception_bounds()
     test_exact_division_progression_stabilization_examples()
     test_repeated_two_quotient_block_is_matrix_powerable()
