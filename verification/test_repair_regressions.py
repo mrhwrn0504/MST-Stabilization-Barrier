@@ -115,6 +115,17 @@ def _matmul2(A, B):
     )
 
 
+def _matpow2(A, exponent):
+    result = ((1, 0), (0, 1))
+    base = A
+    while exponent:
+        if exponent & 1:
+            result = _matmul2(result, base)
+        base = _matmul2(base, base)
+        exponent >>= 1
+    return result
+
+
 
 def test_prefix_matrix_invariants_for_all_binary_partial_quotients():
     # Exhaustively checks the matrix inequalities used in the prefix-scale proof
@@ -641,6 +652,12 @@ def test_prime_separated_uniform_caseA_family():
     assert Fraction(N, E) == Fraction(g, b)
     assert gcd(N, E) == h
 
+    # The second rational root gives the complementary gcd extraction.
+    assert E - 1 == a * g
+    assert Fraction(N, E - 1) == Fraction(h, a)
+    assert gcd(N, E - 1) == g
+    assert _cf_digits_of_fraction(Fraction(N, E - 1))[:len(word)] == word
+
     # Symmetric first-column transfer: E/R=h/a shares the same cylinder.
     assert X * a - Y * h == U
     assert a > U * (Y + Yprev)
@@ -648,6 +665,11 @@ def test_prime_separated_uniform_caseA_family():
     assert _cf_digits_of_fraction(Fraction(h, a))[:len(word)] == word
     assert Fraction(E, R) == Fraction(h, a)
     assert gcd(E, R) == b
+
+    # The fourth direct gcd is the other root reduced against R.
+    assert Fraction(E - 1, R) == Fraction(g, b)
+    assert gcd(E - 1, R) == a
+    assert _cf_digits_of_fraction(Fraction(E - 1, R))[:len(word)] == word
 
     # Use coprime forms inside the stated degree/height envelope: P=x^3+y^3, Q=x-y.
     P, Q = [1, 0, 0, 1], [1, -1]
@@ -688,6 +710,58 @@ def test_nested_floor_stabilized_height_blowup():
     assert K > M ** D
 
 
+def test_exact_division_progression_stabilization_examples():
+    # Constant divisor: exactness is a residue-class condition.
+    for u in range(100):
+        t = 2 * u
+        assert t % 2 == 0 and t // 2 == u
+        odd = t + 1
+        assert odd % 2 == 1
+
+    # Nonconstant divisor with rational quotient (3t+1)/2:
+    # exactness holds precisely on the odd progression t=2u+1.
+    for u in range(100):
+        t = 2 * u + 1
+        numerator = (t + 1) * (3 * t + 1)
+        denominator = 2 * (t + 1)
+        assert numerator % denominator == 0
+        assert numerator // denominator == 3 * u + 2
+        t_even = 2 * u
+        numerator_even = (t_even + 1) * (3 * t_even + 1)
+        denominator_even = 2 * (t_even + 1)
+        assert numerator_even % denominator_even != 0
+
+    # A nonzero polynomial remainder leaves only finitely many exact cases:
+    # (t^2+1) div (t+1) has remainder 2.
+    valid = []
+    for t in range(200):
+        if (t * t + 1) % (t + 1) == 0:
+            valid.append(t)
+    assert valid == [0, 1]
+
+    # Polynomial divisibility gives a polynomial quotient on a tail.
+    for t in range(1, 200):
+        assert (t * t - t) % t == 0
+        assert (t * t - t) // t == t - 1
+
+
+def test_repeated_two_quotient_block_is_matrix_powerable():
+    T = ((0, 1), (1, -2))
+    p, q = 2, 1
+    for m in range(1, 30):
+        r0, r1 = p, q
+        for _ in range(m):
+            assert r1 > 0 and r0 // r1 == 2
+            r0, r1 = r1, r0 - 2 * r1
+        assert (r0, r1) == (1, 0)
+        powered = _matpow2(T, m)
+        assert (
+            powered[0][0] * p + powered[0][1] * q,
+            powered[1][0] * p + powered[1][1] * q,
+        ) == (1, 0)
+        p, q = 2 * p + q, p
+
+
 if __name__ == "__main__":
     test_prefix_matrix_invariants_for_all_binary_partial_quotients()
     test_uniform_even_prefix_scale_selection()
@@ -706,4 +780,6 @@ if __name__ == "__main__":
     test_one_call_pseudodivision_height_bound()
     test_prime_separated_uniform_caseA_family()
     test_nested_floor_stabilized_height_blowup()
-    print("PASS: prefix matrix invariants, prefix-scale selection, negative-offset sandwich bounds, Case-B residue freezing, exact Case-A denominator identity, RRT small-value counterexample, counterexamples, homogeneous GCD, pseudo-division identities, Case-A gcd regression, and aligned-shift resultant bound, one-call pseudo-division height bound, prime-separated uniform Case-A family with actual Euclidean-tail transfer, and nested-floor stabilized-height blow-up")
+    test_exact_division_progression_stabilization_examples()
+    test_repeated_two_quotient_block_is_matrix_powerable()
+    print("PASS: prefix matrix invariants, prefix-scale selection, negative-offset sandwich bounds, Case-B residue freezing, exact Case-A denominator identity, RRT small-value counterexample, counterexamples, homogeneous GCD, pseudo-division identities, Case-A gcd regression, and aligned-shift resultant bound, one-call pseudo-division height bound, prime-separated uniform Case-A family with actual Euclidean-tail transfer, nested-floor stabilized-height blow-up, exact-division AP stabilization examples, and repeated-quotient matrix powering")
