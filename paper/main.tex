@@ -164,7 +164,12 @@ Set $s := \lfloor t/2\rfloor \ge 2$. Since $t \le 2^{s+1}$ for all $t\ge 1$, eve
 \end{proof}
 
 \begin{proof}[Proof of Theorem~\ref{thm:barrier}]
-\emph{Part (1).} Along any progression $N = c + Lu$ where $y_1,\dots,y_t$ stabilize to polynomials, write $Q_k(N) = P_k(N)/C_k$ in lowest terms ($C_k \in \Z_{>0}$, $P_k \in \Z[N]$) with leading coefficient $a_k/C_k$ ($a_k>0$). Writing $m_k = \tilde{m}_k/C_k$ in $Q_k = N m_k + 1$ gives $P_k(N) = N\tilde{m}_k(N) + C_k$, so $\cont(P_k) = \gcd(\cont(\tilde{m}_k), C_k) = 1$ identically (Lean~\texttt{s234\_primitivity\_invariant}). For the division $N^D=S_kQ_{k-1}+R_k$, $\deg R_k<k$, let $Y_k(u)$ be the stabilized polynomial for $y_k(c+Lu)$. As above, $Y_k(u)-S_k(c+Lu)=:\delta_k$ is constant, and the integer remainder is
+\emph{Part (1).} Along any progression $N = c + Lu$ where $y_1,\dots,y_t$ stabilize to polynomials, write $Q_k(N) = P_k(N)/C_k$ in lowest terms ($C_k \in \Z_{>0}$, $P_k \in \Z[N]$) with leading coefficient $a_k/C_k$ ($a_k>0$). Writing $m_k = \tilde{m}_k/C_k$ in $Q_k = N m_k + 1$ gives $P_k(N) = N\tilde{m}_k(N) + C_k$, so $\cont(P_k) = \gcd(\cont(\tilde{m}_k), C_k) = 1$ identically (Lean~\texttt{s234\_primitivity\_invariant}). For the division $N^D=S_kQ_{k-1}+R_k$, $\deg R_k<k$, let $Y_k(u)$ be the stabilized polynomial for $y_k(c+Lu)$. The identity
+\[
+Y_k(u)-S_k(c+Lu)
+=\left\lfloor S_k(c+Lu)+\frac{R_k(c+Lu)}{Q_{k-1}(c+Lu)}\right\rfloor-S_k(c+Lu)
+\]
+shows that this rational polynomial is bounded on a tail, since $R_k/Q_{k-1}\to0$ and $\lfloor x\rfloor-x\in(-1,0]$. It is therefore a constant, say $\delta_k$, and the integer remainder is
 \[
 r_k(c+Lu)=R_k(c+Lu)-\delta_kQ_{k-1}(c+Lu),\qquad 0\le r_k<Q_{k-1}.
 \]
