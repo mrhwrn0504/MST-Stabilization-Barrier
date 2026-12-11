@@ -1484,19 +1484,19 @@ def test_structured_gcd_idem_embedding_and_many_divisor_occupancy():
         while q0**e <= alpha2:
             e += 1
         b = q0**e
-        scale = 1 + alpha3 * (alpha1 + 1)
-        a_non_coprime = scale * q0**(e + 1)
-        a_coprime = 1 + alpha3 * (alpha1 + 1) * b
+        a_non_coprime = b**(alpha1 + 1)
+        a_coprime = 1 + alpha3 * b**alpha1
         for a in (a_non_coprime, a_coprime):
             assert a % alpha3 == 1 % alpha3
-            assert a // b > alpha1
+            assert a > b**alpha1
+            assert b % alpha3 == 1 % alpha3
             assert b > alpha2
         assert check_embedding(a_non_coprime, b) == b
         assert check_embedding(a_coprime, b) == 1
 
         # The GCD-preserving generator lift keeps v | u(u-1).
         for lam in (alpha3, 2 * alpha3, 5 * alpha3):
-            for delta in (1, max(1, alpha1), max(1, alpha1) + 1):
+            for delta in (max(1, alpha1), max(1, alpha1) + 1):
                 for a in (a_non_coprime, a_coprime):
                     upper, lower = lam * a**delta + b, a
                     assert lower | upper * (upper - 1)
@@ -1504,36 +1504,43 @@ def test_structured_gcd_idem_embedding_and_many_divisor_occupancy():
                     assert upper % alpha3 == 1 % alpha3
 
     # A fixed first generator coordinate U supports many gcd-1 and gcd-p
-    # second coordinates, all satisfying v | U(U-1).
+    # second coordinates in the full base set, including both residue conditions.
     alpha1, alpha2, alpha3, k, degree_bound = 7, 20, 3, 5, 15
-    p = next_prime(alpha3 + 1)
+    p = 1 + alpha3
+    phi = sum(1 for value in range(1, alpha3 + 1) if gcd(value, alpha3) == 1)
     primes = []
     candidate = max(alpha2, p, alpha3) + 1
     while len(primes) < k:
         candidate = next_prime(candidate)
         primes.append(candidate)
         candidate += 1
+    q_values = [prime**phi for prime in primes]
     Q = 1
-    for prime in primes:
-        Q *= prime
+    for q_value in q_values:
+        Q *= q_value
+
     modulus = alpha3 * Q
     crt_multiplier = (-pow(modulus, -1, p)) % p
     U = 1 + modulus * crt_multiplier
     period = p * modulus
-    while U <= alpha1 * p * Q:
-        U += period
+    threshold = (p * Q)**alpha1
+    if U <= threshold:
+        U += ((threshold - U) // period + 1) * period
 
     assert U % p == 0
     assert (U - 1) % (alpha3 * Q) == 0
+    assert U % alpha3 == 1 % alpha3
     gcd_one = []
     gcd_p = []
     for mask in range(1, 1 << k):
         d = 1
-        for i, prime in enumerate(primes):
+        for i, q_value in enumerate(q_values):
             if mask & (1 << i):
-                d *= prime
+                d *= q_value
         assert d > alpha2
-        assert U > alpha1 * p * d
+        assert U > (p * d)**alpha1
+        assert d % alpha3 == 1 % alpha3
+        assert (p * d) % alpha3 == 1 % alpha3
         assert U % d == 1
         assert (U * (U - 1)) % d == 0
         assert (U * (U - 1)) % (p * d) == 0
