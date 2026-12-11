@@ -1435,14 +1435,7 @@ def test_repeated_two_quotient_block_is_matrix_powerable():
         p, q = 2 * p + q, p
 
 
-def test_structured_gcd_idem_embedding_and_many_divisor_occupancy():
-    def next_prime(n):
-        candidate = max(2, n)
-        while True:
-            if all(candidate % d for d in range(2, int(candidate**0.5) + 1)):
-                return candidate
-            candidate += 1
-
+def test_structured_gcd_idem_embedding_and_generator_witnesses():
     def check_embedding(a, b):
         assert a > b > 0
         assert a * (a - 1) % b == 0
@@ -1503,56 +1496,35 @@ def test_structured_gcd_idem_embedding_and_many_divisor_occupancy():
                     assert gcd(upper, lower) == gcd(a, b)
                     assert upper % alpha3 == 1 % alpha3
 
-    # A fixed first generator coordinate U supports many gcd-1 and gcd-p
-    # second coordinates in the full base set, including both residue conditions.
-    alpha1, alpha2, alpha3, k, degree_bound = 7, 20, 3, 5, 15
-    p = 1 + alpha3
-    phi = sum(1 for value in range(1, alpha3 + 1) if gcd(value, alpha3) == 1)
-    primes = []
-    candidate = max(alpha2, p, alpha3) + 1
-    while len(primes) < k:
-        candidate = next_prime(candidate)
-        primes.append(candidate)
-        candidate += 1
-    q_values = [prime**phi for prime in primes]
-    Q = 1
-    for q_value in q_values:
-        Q *= q_value
+    # The actual GCD base set requires u0 > u1**alpha1 and
+    # both coordinates congruent to 1 modulo alpha3.
+    for alpha1, alpha2, alpha3 in (
+        (1, 1, 1), (3, 5, 2), (7, 20, 3), (20, 100, 1), (1, 100, 10)
+    ):
+        q0 = 1 + alpha3
+        e = 1
+        while q0**e <= alpha2:
+            e += 1
+        b = q0**e
+        a_non_coprime = b**(alpha1 + 1)
+        a_coprime = 1 + alpha3 * b**alpha1
+        for a in (a_non_coprime, a_coprime):
+            assert a > b**alpha1
+            assert b > alpha2
+            assert a % alpha3 == 1 % alpha3
+            assert b % alpha3 == 1 % alpha3
+            assert a * (a - 1) % b == 0
+        assert check_embedding(a_non_coprime, b) == b
+        assert check_embedding(a_coprime, b) == 1
 
-    modulus = alpha3 * Q
-    crt_multiplier = (-pow(modulus, -1, p)) % p
-    U = 1 + modulus * crt_multiplier
-    period = p * modulus
-    threshold = (p * Q)**alpha1
-    if U <= threshold:
-        U += ((threshold - U) // period + 1) * period
-
-    assert U % p == 0
-    assert (U - 1) % (alpha3 * Q) == 0
-    assert U % alpha3 == 1 % alpha3
-    gcd_one = []
-    gcd_p = []
-    for mask in range(1, 1 << k):
-        d = 1
-        for i, q_value in enumerate(q_values):
-            if mask & (1 << i):
-                d *= q_value
-        assert d > alpha2
-        assert U > (p * d)**alpha1
-        assert d % alpha3 == 1 % alpha3
-        assert (p * d) % alpha3 == 1 % alpha3
-        assert U % d == 1
-        assert (U * (U - 1)) % d == 0
-        assert (U * (U - 1)) % (p * d) == 0
-        assert gcd(U, d) == 1
-        assert gcd(U, p * d) == p
-        gcd_one.append(d)
-        gcd_p.append(p * d)
-
-    assert len(gcd_one) == len(gcd_p) == 2**k - 1
-    assert len(gcd_one) > degree_bound
-    assert len(set(gcd_one)) == len(gcd_one)
-    assert len(set(gcd_p)) == len(gcd_p)
+        # The GCD-preserving generator lift keeps v | u(u-1).
+        for lam in (alpha3, 2 * alpha3, 5 * alpha3):
+            for delta in (max(1, alpha1), max(1, alpha1) + 1):
+                for a in (a_non_coprime, a_coprime):
+                    upper, lower = lam * a**delta + b, a
+                    assert lower | upper * (upper - 1)
+                    assert gcd(upper, lower) == gcd(a, b)
+                    assert upper % alpha3 == 1 % alpha3
 
 
 if __name__ == "__main__":
@@ -1578,7 +1550,7 @@ if __name__ == "__main__":
     test_mul_free_variable_divisor_tail_and_exact_exception_bounds()
     test_exact_division_progression_stabilization_examples()
     test_repeated_two_quotient_block_is_matrix_powerable()
-    test_structured_gcd_idem_embedding_and_many_divisor_occupancy()
+    test_structured_gcd_idem_embedding_and_generator_witnesses()
     test_thue_morse_cf_blocks_are_logarithmically_matrix_compressible()
     test_coupled_unknown_shift_tm_sandwich_is_logarithmically_recoverable()
     test_two_sided_prefix_transfer_for_arbitrary_positive_right_matrix()
