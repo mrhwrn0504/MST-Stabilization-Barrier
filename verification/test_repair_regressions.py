@@ -209,6 +209,20 @@ def _tm_greedy_prefix_from_zero(A, B, max_k):
     return length, (x, y), prefix, complement
 
 
+def _tm_recovery_level_bound(N, E, R, shift=1000):
+    """Mirror the paper's input-size-free level bound for both searches."""
+    threshold = 2  # 2 ** (2 ** J0), initially J0 = 0
+    J0 = 0
+    maximum = max(N, E, R)
+    while threshold <= maximum:
+        threshold *= threshold
+        J0 += 1
+    n = maximum.bit_length()
+    J = J0 + 12
+    assert (1 << J) > shift + 2 * n
+    return J
+
+
 def _tm_find_shifted_row_sum_product(target, shift, max_k):
     """Find t from U_t*V_t by binary lifting over the unshifted prefix."""
     blocks = _tm_block_matrices(max_k)
@@ -923,8 +937,9 @@ def test_fixed_shift_tm_sandwich_is_logarithmically_recoverable():
         a, b = M[1]
         N, E, R = g * h, h * b, a * b
 
+        max_k = _tm_recovery_level_bound(N, E, R)
         recovered, got_t1, got_t2, got_K, got_C2 = (
-            _recover_fixed_shift_tm_sandwich(N, E, R, max_k=12)
+            _recover_fixed_shift_tm_sandwich(N, E, R, max_k=max_k)
         )
         assert recovered == (h, g, a, b)
         assert (got_t1, got_t2, got_K) == (t1, t2, K)
