@@ -806,18 +806,90 @@ $O(KYA_m)$. Thus $N,E,R=O(K^2Y^2A_m^2)$, which gives the stated
 bit-length bound.
 \end{proof}
 
+
+
+\begin{lemma}[Transfer of the continued-fraction tail to the actual factor pair]\label{lem:prime-family-euclid}
+Use the construction of Lemma~\ref{lem:prime-separated-caseA}, and
+choose the finite continued-fraction word for $X/Y$ to have even
+length (by taking $m$ in the appropriate parity class). Let
+$X_-/Y_-$ be the preceding convergent, so $0<Y_-<Y$.
+For $K\ge2$, the second column of $M(K)$ satisfies
+\[
+Yg-Xb=-V,\qquad
+b=2KYV+b_1u_2-a_1v_2>(2K-1)YV.
+\]
+Consequently
+\[
+0<\frac XY-\frac gb=\frac{V}{Yb}
+<\frac{1}{Y(Y+Y_-)}.
+\]
+The continued-fraction cylinder of an even-length word extends to
+the left of its convergent $X/Y$ by exactly
+$1/(Y(Y+Y_-))$. Hence $g/b$ lies in that cylinder and shares the
+entire chosen prefix, including the $m$ terminal partial quotients
+equal to $2$. Since $N/E=g/b$ and $\gcd(g,b)=1$, the ordinary
+Euclidean algorithm on $(N,E)$ has the same quotient sequence as
+the Euclidean algorithm on $(g,b)$ and therefore has at least $m$
+terminal quotient steps equal to $2$.
+\end{lemma}
+\begin{proof}
+Let $z=S_1(K)(u_2,v_2)^{\mathsf T}=(2KV-v_2,2KV+u_2)^{\mathsf T}$.
+Writing the rows of $M_1$ as $(h_1,g_1)$ and $(a_1,b_1)$, direct
+expansion and $h_1b_1-g_1a_1=1$ give
+\[
+Yg-Xb=(z_1-z_2)=-V.
+\]
+The formula for $b$ follows from its second-row expansion. Since
+$0<a_1,b_1<Y$ and $0<u_2,v_2<V$, we have
+$b_1u_2-a_1v_2>-YV$, whence
+$b>(2K-1)YV\ge3YV$ for $K\ge2$.
+As $Y_-<Y$, this implies
+$b>V(Y+Y_-)$ and proves the displayed strict cylinder inequality.
+Finally, $hb-ga=1$ implies $\gcd(g,b)=1$, and
+$(N,E)=h(g,b)$, so Euclidean division has exactly the same
+quotients after scaling both inputs by $h$.
+\end{proof}
+
+\begin{remark}[What the prime-separated family does and does not rule out]\label{rem:prime-family-shortcut}
+The construction now proves that the \emph{actual} factor pair has a
+long Euclidean quotient prefix; this is stronger than merely proving
+that the hidden slope $X/Y$ has a long continued fraction. It still
+does not prove that every Model-B factorization algorithm must follow
+the Euclidean algorithm. In fact the matrix identities give
+\[
+Vh-Ug=X,\quad Va-Ub=Y,\quad Xb-Yg=V,\quad Xa-Yh=U,
+\]
+and therefore
+\[
+(Vh+Ug)^2=X^2+4UVN.
+\]
+If the construction parameters $X,U,V$ were available, a square-root
+calculation would recover $h$ from
+$Vh^2-Xh-UN=0$. They are not input coordinates, and no short method
+to recover them from $(N,E,R)$ is currently known; equally, no proof
+rules such a method out. The family is therefore a stronger test
+instance, not yet a shortcut-resistant lower-bound family.
+\end{remark}
+
 \begin{remark}[Qualitative stabilization of nested floors on a one-parameter family]\label{rem:JMW-stabilization}
 For a fixed finite-depth computation tree restricted to a polynomial
 one-parameter input family $K\mapsto(N(K),E(K),R(K))$, every floor
 operation can be replaced, after refining to finitely many arithmetic
 progressions and discarding finitely many initial values, by a rational
-polynomial in $K$. Indeed, for rational polynomials $p,q$, polynomial
-division gives $p=sq+r$ with $\deg r<\deg q$; on a suitable residue
-class, the fractional part of $s(K)$ is constant, while $r(K)/q(K)$
-tends to zero. If $\deg p<\deg q$, the quotient is eventually constant.
-Iterating this argument through the finite tree and then using eventual
-sign stability of nonzero rational polynomials fixes every branch.
-This is the univariate stabilization lemma of Just, Meyer auf der
+polynomial in $K$. Indeed, for rational polynomials $p,q$ with
+$\deg p\ge\deg q$, write $p=sq+r$ with $\deg r<\deg q$ and choose
+$\beta$ clearing the coefficient denominators of $s$. On each class
+$K\equiv i\pmod\beta$, the polynomial $s(K)$ has a constant fractional
+part: writing $K=\beta\ell+i$ makes its nonconstant part an integer
+polynomial in $\ell$. Since $r(K)/q(K)\to0$, its sign is eventually
+fixed and its magnitude is eventually smaller than the distance to
+the next integer; if the fractional part is zero, the eventual sign
+determines whether the floor is $s(K)$ or $s(K)-1$. Thus the floor is
+eventually a rational polynomial on that class. If $\deg p<\deg q$,
+the quotient is eventually constant. Iterating this argument through
+the finite tree, and then using eventual sign stability of nonzero
+rational polynomials for branch tests, fixes every branch. This is
+the univariate stabilization lemma of Just, Meyer auf der
 Heide, and Wigderson~\cite{JMW89}. It shows that Weyl or nilmanifold
 equidistribution is not intrinsically needed merely to obtain
 qualitative branch stabilization on a one-parameter family.
@@ -830,6 +902,77 @@ more than the relevant polynomial degree many inputs within the allowed
 input-size range. The cited paper itself notes the difficulty of lower
 bounds for computation trees with both multiplication and integer
 division.
+\end{remark}
+
+
+
+\begin{lemma}[Quadratic-in-depth blow-up of stabilized floor coefficients]\label{lem:floor-height-blowup}
+Let $r\ge2$, $D=2^r$, and $s\ge1$. On a positive integer input $K$,
+compute $P=K^D$ by $r$ repeated squarings, set $M_0=2$, and for
+$j=0,\ldots,s-1$ form
+\[
+Q_j=\left\lfloor\frac{P}{K+M_j}\right\rfloor,\qquad
+R_j=Q_j-K^2\left\lfloor\frac{Q_j}{K^2}\right\rfloor,\qquad
+M_{j+1}=\left\lfloor\frac{R_j}{K-M_j}\right\rfloor.
+\]
+For every $K>M_s^D$, all denominators are positive and
+\[
+Q_j=\sum_{i=0}^{D-1}(-M_j)^iK^{D-1-i},\qquad
+R_j=M_j^{D-2}(K-M_j),\qquad
+M_{j+1}=M_j^{D-2}.
+\]
+In particular,
+\[
+M_s=2^{(D-2)^s}.
+\]
+The computation path can be made total by guarding each stage with
+$M_j>0$ and $K-M_j>0$; it has depth at most $r+9s+O(1)$.
+Taking $r=s=\lfloor T/11\rfloor$ shows that a depth-$O(T)$
+nested-floor computation can stabilize a constant register whose
+coefficient bitlength satisfies
+\[
+\log_2 M_s=(D-2)^s=2^{\Omega(T^2)}.
+\]
+The tail threshold $K>M_s^D$ has bitlength
+$D\log_2M_s=2^{\Omega(T^2)}$ as well.
+\end{lemma}
+\begin{proof}
+For even $D$, polynomial division gives
+\[
+K^D=(K+M_j)\sum_{i=0}^{D-1}(-M_j)^iK^{D-1-i}+M_j^D.
+\]
+If $K>M_s^D\ge M_j^D$, the final fraction $M_j^D/(K+M_j)$
+lies strictly between $0$ and $1$, proving the formula for $Q_j$.
+Separating its terms of degree at least two gives
+\[
+Q_j=K^2S_j(K)+M_j^{D-2}K-M_j^{D-1}.
+\]
+Because $K>M_j^D>M_j^{D-2}$, the final two terms form an integer
+strictly between $0$ and $K^2$. Thus the Euclidean remainder modulo
+$K^2$ is exactly $R_j=M_j^{D-2}(K-M_j)$, and the last quotient is
+the integer $M_j^{D-2}$. Induction yields
+$M_s=2^{(D-2)^s}$. Each stage uses at most nine unit-cost operations
+(two guards, two additions/subtractions for $K\pm M_j$, three
+floors, one multiplication, and one subtraction); the initial
+power and $K^2$ are obtained in the $r$ squarings. Finally,
+$r=s=\lfloor T/11\rfloor$ gives
+$s\log_2(D-2)=\Theta(T^2)$, proving the bitlength and threshold
+claims.
+\end{proof}
+
+\begin{remark}[Scope of the floor-height blow-up]\label{rem:floor-height-scope}
+Lemma~\ref{lem:floor-height-blowup} refutes a uniform
+$\log H_{\rm stab}\le2^{O(T)}$ bound for \emph{arbitrary} nested
+univariate floor computations: even without any residue-class
+refinement, a constant register of bitlength $2^{\Omega(T^2)}$
+appears on a tail. It does not show that this gadget is generated
+by the specific $\mathcal R$-pseudo-division Case-B routine, nor
+that it is a necessary path in a factorization algorithm. Thus it
+does not refute the stated shallow-floor conjectures. It does show
+that a proof for the unbounded-depth remainder-chain case cannot
+rely on a generic JMW stabilization-height bound of this strength;
+it must exploit additional structure of the allowed chain or use a
+different invariant.
 \end{remark}
 
 \begin{lemma}[One-call height bound for $\mathcal R$-pseudo-division]\label{lem:R-pseudodiv-height}
@@ -1030,10 +1173,10 @@ These are conjectural restricted-class statements, not a theorem about unrestric
 \end{conjecture}
 
 \begin{remark}[Revised proof strategy; not a proof]
-The intended parity argument is that low-height nonzero elements of $\Rring$ have even $K$-degree, whereas the unique factor outputs $h(K)$ and $g(K)$ have degree one. The new prime-separated construction supplies a uniform Case-A denominator lower bound for any fixed degree/height envelope, and Lemma~\ref{rem:JMW-stabilization} supplies qualitative arithmetic-progression stabilization for every finite nested-floor tree on a one-parameter polynomial family. Thus neither Thue--Morse transcendence nor multidimensional Weyl/nilmanifold estimates is intrinsically required for this qualitative route. The remaining quantitative obligations are:
+The intended parity argument is that low-height nonzero elements of $\Rring$ have even $K$-degree, whereas the unique factor outputs $h(K)$ and $g(K)$ have degree one. The new prime-separated construction supplies a uniform Case-A denominator lower bound for any fixed degree/height envelope, and Remark~\ref{rem:JMW-stabilization} supplies qualitative arithmetic-progression stabilization for every finite nested-floor tree on a one-parameter polynomial family. Thus neither Thue--Morse transcendence nor multidimensional Weyl/nilmanifold estimates is intrinsically required for this qualitative route. The remaining quantitative obligations are:
 \begin{enumerate}
 \item prove degree and coefficient-height bounds for every reachable numerator and denominator after repeated Case-B specializations, including a uniform bound on all content multipliers $C$. Lemma~\ref{lem:R-pseudodiv-height} is a one-call bound and Lemma~\ref{lem:caseB-height} is a one-specialization bound; neither yet controls arbitrary iteration;
-\item bound the cumulative arithmetic-progression modulus and the stabilization threshold produced by iterating Lemma~\ref{rem:JMW-stabilization}, in terms of tree depth and input scale;
+\item bound the cumulative arithmetic-progression modulus and the stabilization threshold produced by iterating Remark~\ref{rem:JMW-stabilization}, in terms of tree depth and input scale;
 \item show that, inside the permitted input-size window, one branch and one resulting progression contain more than the relevant polynomial degree many values of $K$. The qualitative AP theorem alone gives no such occupancy bound; and
 \item rule out algorithmic shortcuts for the prime-separated family. Its long constant-2 continued-fraction tail gives a long Euclidean chain for the hidden slope, but this fact alone is not a lower bound for complete factorization and does not rule out a different algebraic or square-root filter.
 \end{enumerate}
