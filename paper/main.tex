@@ -933,6 +933,120 @@ The two block searches, matrix transformations, and final exact
 divisions together use $O(\log n)$ $\MB$ operations.
 \end{proof}
 
+\begin{theorem}[Logarithmic recovery with an unknown Thue--Morse shift]\label{thm:tm-unknown-shift-recovery}
+Let $s,t\ge2$ be even and $K\ge2$. Set
+\[
+M_1=C_{s+t}^{(0)},\qquad
+M_2=(C_t^{(s)})^{\mathsf T},\qquad
+M=M_1S_1(K)M_2
+=\begin{pmatrix}h&g\\a&b\end{pmatrix},
+\]
+and let $N=gh$, $E=hb$, $R=ab$. There is a deterministic
+$\MB$ algorithm which, from $(N,E,R)$ alone, recovers
+$(h,a,g,b)$ and the unknown parameters $s,t$ using
+$O(\log n)$ arithmetic operations, where $n$ is the input
+bitlength. In particular, the algorithm does not know the
+adversarially selected shift $s$ in advance.
+\end{theorem}
+\begin{proof}
+Put $L=s+t$, which is even. By
+Lemma~\ref{lem:tm-sandwich-prefix-transfer}, the two input ratios
+$N/E$ and $E/R$ share the first $L-1$ Thue--Morse quotients and
+their next quotient is $\omega_{L-1}+1$. Apply the greedy
+aligned-block recognizer from Theorem~\ref{thm:tm-sandwich-log-recovery}
+to both pairs. The exact prefix certificate
+(Lemma~\ref{lem:cf-prefix-certificate}) and the two-state block
+recurrence show that both recognizers return $\ell=L-1$ and the
+same prefix matrix $P(\ell)$. The next quotient determines
+$\omega_{L-1}$, so we recover
+\[
+M_1=P(\ell)S(\omega_{L-1})=C_L^{(0)}.
+\]
+As in the preceding theorem, the Euclidean step bound gives
+$L\le2n$. Find $J_0$ by repeated squaring until
+$2^{2^{J_0}}>\max(N,E,R)$; then $2^{J_0}\ge n$, and
+$J=J_0+2$ satisfies $2^J\ge4n>L$.
+
+Strip the recovered left matrix:
+\[
+(x_1,x_2)^{\mathsf T}=M_1^{-1}(N,E)^{\mathsf T},\qquad
+(y_1,y_2)^{\mathsf T}=M_1^{-1}(E,R)^{\mathsf T},
+\]
+and put $d_1=x_2-x_1$, $d_2=y_2-y_1$. Since
+$M_2=(C_t^{(s)})^{\mathsf T}$, its column sums are the row sums
+$U,V$ of $C_t^{(s)}$. The same column-difference calculation as
+in Lemma~\ref{lem:tm-sandwich-prefix-transfer} gives
+\[
+d_1=hV,\qquad d_2=bU,\qquad E=hb.
+\]
+Thus the exact quotient
+\[
+W:=\frac{d_1d_2}{E}=UV
+\]
+is known.
+
+For each integer $0\le r\le L$, define
+\[
+D_r:=P(r)^{-1}P(L)=C_{L-r}^{(r)},\qquad
+F_L(r):=
+(\text{first row sum of }D_r)
+(\text{second row sum of }D_r),
+\]
+where $P(r)=\prod_{j=0}^{r-1}S(\omega_j)$. Write
+$D_r=C_{L-r}^{(r)}$ and let its row sums be $U_r,V_r$.
+For $r<L$,
+\[
+D_r=S(\omega_r)D_{r+1},
+\]
+so
+\[
+U_r=\omega_rU_{r+1}+V_{r+1},\qquad
+V_r=U_{r+1}.
+\]
+Consequently
+\[
+F_L(r)=\omega_rU_{r+1}^2+F_L(r+1)>F_L(r+1).
+\]
+Hence $F_L$ is strictly decreasing. The actual shift satisfies
+$F_L(s)=UV=W$. Therefore $s$ is the largest even
+$r\in[0,L]$ for which $F_L(r)\ge W$; the strict inequality
+$t\ge2$ ensures $F_L(L)=1<W$.
+
+We find this largest even $r$ by binary lifting, without scanning
+the candidate shifts. Precompute the two block matrices
+$P_k^{(0)},P_k^{(1)}$ through level $J$ as in
+Theorem~\ref{thm:tm-sandwich-log-recovery}. Initialize
+$r=0$, $C=I$, and $\epsilon=0$. For $k=J-1,\ldots,0$, try
+\[
+r'=r+2^{k+1},\qquad C'=C P_{k+1}^{(\epsilon)}.
+\]
+If $r'\le L$, compute the suffix matrix
+$D'=(C')^{-1}M_1$ and its row-sum product $F_L(r')$.
+Accept the block exactly when $F_L(r')\ge W$; on acceptance
+replace $(r,C,\epsilon)$ by
+$(r',C',1-\epsilon)$. At stage $k$, the current $r$ is a sum
+of accepted higher powers of two times $2$, so it is divisible
+by $2^{k+1}$, and $\epsilon$ is the parity of its binary
+block count. Thus $P_{k+1}^{(\epsilon)}$ is exactly the next
+aligned block. Since $F_L$ is strictly decreasing, the final
+$r$ is the unique even shift $s$ with $F_L(s)=W$.
+The final suffix matrix $D_s=C^{-1}M_1=C_t^{(s)}$ gives its
+row sums $U,V$ and hence $t=L-s$.
+
+Finally recover
+\[
+h=d_1/V,\qquad b=d_2/U,\qquad
+g=N/h,\qquad a=R/b.
+\]
+All divisions are exact, and
+$N=gh$, $E=hb$, $R=ab$, $hb-ga=1$ verify the factorization.
+Each of the two prefix recognizers, the block precomputation,
+and the monotone shift search uses $O(J)=O(\log n)$ arithmetic
+operations; all matrix inverses are integral because the
+prefix matrices are unimodular. This proves the theorem.
+\end{proof}
+
+
 \begin{remark}[Scope of logarithmic recognition]\label{rem:tm-recognition-scope}
 The theorem resolves prefix recognition for the explicit fixed
 starts $0$ and $1000$ in Definition~\ref{def:sandwich}; it does
