@@ -173,6 +173,111 @@ def _tm_interval_matrix(start, length):
     return _matmul2(_inv_sl2(prefix_start), prefix_end)
 
 
+def _tm_block_matrices(max_k):
+    """Return aligned Thue--Morse block products for both complement states."""
+    blocks = [(((1, 1), (1, 0)), ((2, 1), (1, 0)))]
+    for _ in range(max_k):
+        p, q = blocks[-1]
+        blocks.append((_matmul2(p, q), _matmul2(q, p)))
+    return blocks
+
+
+def _matvec2(M, vector):
+    x, y = vector
+    return (
+        M[0][0] * x + M[0][1] * y,
+        M[1][0] * x + M[1][1] * y,
+    )
+
+
+def _tm_greedy_prefix_from_zero(A, B, max_k):
+    """Recognize the longest nonterminal TM quotient prefix in O(max_k)."""
+    blocks = _tm_block_matrices(max_k)
+    x, y = A, B
+    prefix = ((1, 0), (0, 1))
+    length = 0
+    complement = 0
+    for k in range(max_k, -1, -1):
+        block = blocks[k][complement]
+        candidate_tail = _matvec2(_inv_sl2(block), (x, y))
+        u, v = candidate_tail
+        if u > v > 0:
+            x, y = u, v
+            prefix = _matmul2(prefix, block)
+            length += 1 << k
+            complement ^= 1
+    return length, (x, y), prefix, complement
+
+
+def _tm_find_shifted_row_sum_product(target, shift, max_k):
+    """Find t from U_t*V_t by binary lifting over the unshifted prefix."""
+    blocks = _tm_block_matrices(max_k)
+    shift_prefix = _tm_prefix_matrix(shift)
+    inverse_shift_prefix = _inv_sl2(shift_prefix)
+    length = 0
+    prefix = ((1, 0), (0, 1))
+    complement = 0
+    for k in range(max_k, -1, -1):
+        candidate_length = length + (1 << k)
+        candidate_prefix = _matmul2(prefix, blocks[k][complement])
+        if candidate_length < shift:
+            accept = True
+        else:
+            shifted = _matmul2(inverse_shift_prefix, candidate_prefix)
+            u = shifted[0][0] + shifted[0][1]
+            v = shifted[1][0] + shifted[1][1]
+            accept = u * v <= target
+        if accept:
+            length = candidate_length
+            prefix = candidate_prefix
+            complement ^= 1
+
+    assert length >= shift
+    shifted = _matmul2(inverse_shift_prefix, prefix)
+    u = shifted[0][0] + shifted[0][1]
+    v = shifted[1][0] + shifted[1][1]
+    assert u * v == target
+    return length - shift, shifted, u, v
+
+
+def _recover_fixed_shift_tm_sandwich(N, E, R, max_k, shift=1000):
+    """Recover the factors of M1*S1(K)*transpose(C_t2^(shift))."""
+    l1, tail1, prefix1, parity1 = _tm_greedy_prefix_from_zero(N, E, max_k)
+    l2, tail2, prefix2, parity2 = _tm_greedy_prefix_from_zero(E, R, max_k)
+    assert (l1, parity1, prefix1) == (l2, parity2, prefix2)
+    q_last = 1 + parity1
+    assert tail1[0] // tail1[1] == q_last + 1
+    assert tail2[0] // tail2[1] == q_last + 1
+    assert tail1[0] % tail1[1] > 0
+    assert tail2[0] % tail2[1] > 0
+
+    M1 = _matmul2(prefix1, ((q_last, 1), (1, 0)))
+    assert M1[0][0] * M1[1][1] - M1[0][1] * M1[1][0] == 1
+    inverse_M1 = _inv_sl2(M1)
+    x1, x2 = _matvec2(inverse_M1, (N, E))
+    y1, y2 = _matvec2(inverse_M1, (E, R))
+    d1, d2 = x2 - x1, y2 - y1
+    assert d1 > 0 and d2 > 0
+    target, remainder = divmod(d1 * d2, E)
+    assert remainder == 0
+
+    t2, C2, U, V = _tm_find_shifted_row_sum_product(target, shift, max_k)
+    assert t2 >= 2 and t2 % 2 == 0
+    h, rh = divmod(d1, V)
+    b, rb = divmod(d2, U)
+    assert rh == 0 and rb == 0
+    g, rg = divmod(N, h)
+    a, ra = divmod(R, b)
+    assert rg == 0 and ra == 0
+    assert h * b == E and g * h == N and a * b == R
+    assert h * b - g * a == 1
+
+    recovered_k1 = x2 // (2 * d1)
+    recovered_k2 = y2 // (2 * d2)
+    assert recovered_k1 == recovered_k2
+    return (h, g, a, b), l1 + 1, t2, recovered_k1, C2
+
+
 
 def test_prefix_matrix_invariants_for_all_binary_partial_quotients():
     # Exhaustively checks the matrix inequalities used in the prefix-scale proof
@@ -782,6 +887,50 @@ def test_thue_morse_cf_blocks_are_logarithmically_matrix_compressible():
             assert got == direct
 
 
+def test_fixed_shift_tm_sandwich_is_logarithmically_recoverable():
+    # First validate the greedy block recognizer against direct Euclidean
+    # quotients on a deterministic grid of small positive rational pairs.
+    for A in range(2, 45):
+        for B in range(1, A):
+            expected = 0
+            x, y = A, B
+            while y > 0:
+                q, r = divmod(x, y)
+                if q != 1 + (expected.bit_count() & 1) or r == 0:
+                    break
+                x, y = y, r
+                expected += 1
+            got, _, _, _ = _tm_greedy_prefix_from_zero(A, B, max_k=6)
+            assert got == expected
+
+    # Exact end-to-end recovery for the actual two-sided sandwich family.
+    cases = (
+        (2, 2, 2),
+        (4, 8, 3),
+        (8, 10, 5),
+        (20, 18, 9),
+        (50, 40, 33),
+        (100, 60, 17),
+        (256, 128, 2),
+    )
+    for t1, t2, K in cases:
+        C1 = _tm_prefix_matrix(t1)
+        C2 = _tm_interval_matrix(1000, t2)
+        M2 = tuple(zip(*C2))
+        S1 = ((2 * K, 2 * K - 1), (2 * K + 1, 2 * K))
+        M = _matmul2(_matmul2(C1, S1), M2)
+        h, g = M[0]
+        a, b = M[1]
+        N, E, R = g * h, h * b, a * b
+
+        recovered, got_t1, got_t2, got_K, got_C2 = (
+            _recover_fixed_shift_tm_sandwich(N, E, R, max_k=12)
+        )
+        assert recovered == (h, g, a, b)
+        assert (got_t1, got_t2, got_K) == (t1, t2, K)
+        assert got_C2 == C2
+
+
 def test_exact_division_progression_stabilization_examples():
     # Constant divisor: exactness is a residue-class condition.
     for u in range(100):
@@ -866,4 +1015,5 @@ if __name__ == "__main__":
     test_exact_division_progression_stabilization_examples()
     test_repeated_two_quotient_block_is_matrix_powerable()
     test_thue_morse_cf_blocks_are_logarithmically_matrix_compressible()
-    print("PASS: prefix matrix invariants, prefix-scale selection, negative-offset sandwich bounds, Case-B residue freezing, exact Case-A denominator identity, RRT small-value counterexample, counterexamples, homogeneous GCD, pseudo-division identities, Case-A gcd regression, and aligned-shift resultant bound, one-call pseudo-division height bound, prime-separated uniform Case-A family with actual Euclidean-tail transfer, nested-floor stabilized-height blow-up, exact-division AP stabilization examples, repeated-quotient matrix powering, and Thue-Morse block matrix compression")
+    test_fixed_shift_tm_sandwich_is_logarithmically_recoverable()
+    print("PASS: prefix matrix invariants, prefix-scale selection, negative-offset sandwich bounds, Case-B residue freezing, exact Case-A denominator identity, RRT small-value counterexample, counterexamples, homogeneous GCD, pseudo-division identities, Case-A gcd regression, and aligned-shift resultant bound, one-call pseudo-division height bound, prime-separated uniform Case-A family with actual Euclidean-tail transfer, nested-floor stabilized-height blow-up, exact-division AP stabilization examples, repeated-quotient matrix powering, Thue-Morse block matrix compression, and logarithmic fixed-shift sandwich factor recovery")
