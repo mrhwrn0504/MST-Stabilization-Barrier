@@ -1991,7 +1991,7 @@ The exact-division statement is the same congruence with remainder zero.
 \begin{theorem}[Non-Stabilizing Lower Bounds for $\mathrm{PARITY}_n$]\label{thm:parity-lb}
 Let $\eta := \frac{1}{4}\log_2(27/16) \approx 0.188722$. On $[0,2^n)$:
 \begin{enumerate}
-\item \emph{(Parallel arbitrary-real linear floors; Lean helper scope: \texttt{tmSign\_pair\_cancel} proves adjacent-pair cancellation, while \texttt{tmSign\_interval\_witness} is only a tightness example. The all-interval bound is proved by the pairing argument below, not formalized in Lean.)} Every interval $[A,B)\subset\Z_{\ge 0}$ satisfies $|\sum_{x=A}^{B-1}(-1)^{s_2(x)}|\le 2$ (tight on $[1,3)$), and for every $\gamma\in\R$, $|\sum_{x=A}^{B-1}(-1)^{s_2(x)}e(\gamma x)| \le 5.4\,(B-A)^{1-\eta}$~\cite{Gelfond68,Newman69}. Consequently, floor-free $\MB$ requires $T \ge (n-1)/2 - O(\log n)$, and any boolean combination of $k$ parallel arbitrary-real linear floors $z_i = \lfloor \alpha_i x + \beta_i \rfloor \bmod 2$ ($\alpha_i,\beta_i \in \R$) achieving non-negligible correlation with $\mathrm{PARITY}_n$ requires $k = \Omega(n/\log n)$ (via simultaneous Dirichlet approximation, with no congruence stabilization).
+\item \emph{(Floor-free arithmetic trees and interval exponential sums; Lean helper scope: \texttt{tmSign\_pair\_cancel} proves adjacent-pair cancellation, while \texttt{tmSign\_interval\_witness} is only a tightness example. The all-interval bounds are proved below, not formalized in Lean.)} Every interval $[A,B)\subset\Z_{\ge 0}$ satisfies $|\sum_{x=A}^{B-1}(-1)^{s_2(x)}|\le 2$ (tight on $[1,3)$), and for every $\gamma\in\R$, $|\sum_{x=A}^{B-1}(-1)^{s_2(x)}e(\gamma x)| \le 5.4\,(B-A)^{1-\eta}$~\cite{Gelfond68,Newman69}. Consequently, floor-free $\MB$ requires $T \ge (n-1)/2 - O(\log n)$.
 \item \emph{(Branchwise adaptive small-divisor / small-quotient hybrid.)}
 Suppose every division gate on every root-to-leaf path is of one of
 two types: a small-quotient gate with $|q_t(x)|\le2^{B_Q}$, or a
@@ -2011,7 +2011,7 @@ $\varepsilon>0$, then $T=\Omega(n^\varepsilon)$.
 \end{theorem}
 
 \begin{proof}
-\emph{(1)} Since $(-1)^{s_2(2k)}+(-1)^{s_2(2k+1)}=0$, any interval sum cancels in pairs except at most two endpoints, giving $|\sum_{x=A}^{B-1}(-1)^{s_2(x)}|\le 2$. Floor-free $\MB$ partitions $[0,2^n)$ into $K \le T\cdot 2^{2T}+2^T$ constant intervals, so $2K \ge 2^n$ forces $T \ge (n-1)/2 - O(\log n)$. For $k$ parallel linear floors, simultaneous Dirichlet approximation yields a step $q\le Q$ with $\|q\alpha_i\| \le Q^{-1/k}$; Beurling--Selberg expansion plus the uniform interval Gel'fond bound on all nonzero harmonics forces $Q^{1/k} = 2^{\Omega(n)}$, i.e., $k = \Omega(n/\log n)$.
+\emph{(1)} Since $(-1)^{s_2(2k)}+(-1)^{s_2(2k+1)}=0$, any interval sum cancels in pairs except at most two endpoints, giving $|\sum_{x=A}^{B-1}(-1)^{s_2(x)}|\le 2$. Floor-free $\MB$ partitions $[0,2^n)$ into $K \le T\cdot 2^{2T}+2^T$ constant intervals, so $2K \ge 2^n$ forces $T \ge (n-1)/2 - O(\log n)$.
 
 \emph{(2)} Put $D=2^T$. Fix a computation-tree path and
 branch on each small-quotient output $q_t$, which has at most
@@ -2077,6 +2077,22 @@ Taking logarithms yields the asserted inequality.
 
 \emph{(3)} Inductively, each register stabilizes on residue classes to $(A_j x+B_j)/Q_t$: additions double coefficient height $M_t$, constant-divisor floors multiply $Q_t$ by $|B_v|\le M_t$, and variable-divisor floors $\lfloor(A_u x+B_u)/(A_v x+B_v)\rfloor$ ($A_v\neq 0$) freeze to a constant on $x\ge N_{t+1}$ (Lean~\texttt{mul\_free\_affine\_tail\_freeze}). Thus $\log_2 Q_T \le 2^T + O(1)$, and Gel'fond's theorem yields $T \ge \log_2 n - O(1)$.
 \end{proof}
+
+\begin{remark}[Parallel arbitrary-real linear floors remain open]\label{rem:parallel-linear-floor-open}
+The earlier draft asserted that every Boolean combination of
+$k$ parallel bits
+$\lfloor\alpha_i x+\beta_i\rfloor\bmod2$ with non-negligible
+correlation with $\mathrm{PARITY}_n$ must have
+$k=\Omega(n/\log n)$. The draft supplied only a simultaneous
+Dirichlet-approximation and Beurling--Selberg outline: it did not
+quantify the exceptional inputs near the floor discontinuities
+uniformly over arbitrary real $\alpha_i,\beta_i$, and it did not
+define the claimed correlation threshold. The outline is therefore
+not a proof. We withdraw that lower-bound claim. The interval
+Gel'fond estimate above is proved, but by itself it does not imply
+the parallel-linear-floor statement. No lower bound for this
+subclass is claimed here.
+\end{remark}
 
 \begin{remark}[Scope of the branchwise hybrid argument]
 The modulus is path-dependent and is used only to describe one
