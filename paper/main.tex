@@ -813,41 +813,62 @@ Use the construction of Lemma~\ref{lem:prime-separated-caseA}, and
 choose the finite continued-fraction word for $X/Y$ to have even
 length (by taking $m$ in the appropriate parity class). Let
 $X_-/Y_-$ be the preceding convergent, so $0<Y_-<Y$.
-For $K\ge2$, the second column of $M(K)$ satisfies
+For $K\ge2$, the two columns of $M(K)$ satisfy
 \[
-Yg-Xb=-V,\qquad
-b=2KYV+b_1u_2-a_1v_2>(2K-1)YV.
+Yg-Xb=-V,\qquad Xa-Yh=U,
 \]
-Consequently
+and their lower entries obey
+\[
+b=2KYV+b_1u_2-a_1v_2>(2K-1)YV,\qquad
+a=2KYU+b_1u_1-a_1v_1>(2K-1)YU.
+\]
+Consequently both factor ratios lie strictly to the left of $X/Y$:
 \[
 0<\frac XY-\frac gb=\frac{V}{Yb}
+<\frac{1}{Y(Y+Y_-)},\qquad
+0<\frac XY-\frac ha=\frac{U}{Ya}
 <\frac{1}{Y(Y+Y_-)}.
 \]
 The continued-fraction cylinder of an even-length word extends to
 the left of its convergent $X/Y$ by exactly
-$1/(Y(Y+Y_-))$. Hence $g/b$ lies in that cylinder and shares the
-entire chosen prefix, including the $m$ terminal partial quotients
-equal to $2$. Since $N/E=g/b$ and $\gcd(g,b)=1$, the ordinary
-Euclidean algorithm on $(N,E)$ has the same quotient sequence as
-the Euclidean algorithm on $(g,b)$ and therefore has at least $m$
-terminal quotient steps equal to $2$.
+$1/(Y(Y+Y_-))$. Hence both $g/b$ and $h/a$ lie in that cylinder
+and share the entire chosen prefix, including the $m$ terminal
+partial quotients equal to $2$. Since $N/E=g/b$ and $E/R=h/a$,
+and $\gcd(g,b)=\gcd(h,a)=1$, the ordinary Euclidean algorithms on
+both input pairs $(N,E)$ and $(E,R)$ have the corresponding long
+terminal quotient sequence.
 \end{lemma}
 \begin{proof}
-Let $z=S_1(K)(u_2,v_2)^{\mathsf T}=(2KV-v_2,2KV+u_2)^{\mathsf T}$.
-Writing the rows of $M_1$ as $(h_1,g_1)$ and $(a_1,b_1)$, direct
-expansion and $h_1b_1-g_1a_1=1$ give
+Let
 \[
-Yg-Xb=(z_1-z_2)=-V.
+z^{(2)}=S_1(K)(u_2,v_2)^{\mathsf T}
+=(2KV-v_2,2KV+u_2)^{\mathsf T},
+\quad
+z^{(1)}=S_1(K)(u_1,v_1)^{\mathsf T}
+=(2KU-v_1,2KU+u_1)^{\mathsf T}.
 \]
-The formula for $b$ follows from its second-row expansion. Since
-$0<a_1,b_1<Y$ and $0<u_2,v_2<V$, we have
-$b_1u_2-a_1v_2>-YV$, whence
-$b>(2K-1)YV\ge3YV$ for $K\ge2$.
-As $Y_-<Y$, this implies
-$b>V(Y+Y_-)$ and proves the displayed strict cylinder inequality.
-Finally, $hb-ga=1$ implies $\gcd(g,b)=1$, and
-$(N,E)=h(g,b)$, so Euclidean division has exactly the same
-quotients after scaling both inputs by $h$.
+Writing the rows of $M_1$ as $(h_1,g_1)$ and $(a_1,b_1)$,
+direct expansion and $h_1b_1-g_1a_1=1$ give
+\[
+Yg-Xb=z^{(2)}_1-z^{(2)}_2=-V,\qquad
+Xa-Yh=z^{(1)}_2-z^{(1)}_1=U.
+\]
+The lower entries are
+\[
+b=2KYV+b_1u_2-a_1v_2,\qquad
+a=2KYU+b_1u_1-a_1v_1.
+\]
+Since $0<a_1,b_1<Y$, $0<u_i,v_i<U$ for $i=1$ and
+$0<u_i,v_i<V$ for $i=2$, each offset is greater than the
+negative of the corresponding $YU$ or $YV$. Thus
+$a>(2K-1)YU\ge3YU$ and $b>(2K-1)YV\ge3YV$.
+As $Y_-<Y$, these imply
+$a>U(Y+Y_-)$ and $b>V(Y+Y_-)$, proving both strict cylinder
+inequalities.
+Finally, $hb-ga=1$ gives $\gcd(g,b)=\gcd(h,a)=1$.
+Since $(N,E)=h(g,b)$ and $(E,R)=b(h,a)$, Euclidean division
+has exactly the same quotients as the corresponding coprime
+factor pairs.
 \end{proof}
 
 \begin{remark}[What the prime-separated family does and does not rule out]\label{rem:prime-family-shortcut}
