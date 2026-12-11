@@ -1197,6 +1197,16 @@ def test_exact_division_progression_stabilization_examples():
             valid.append(t)
     assert valid == [0, 1]
 
+    # Rational polynomial quotient with a nonzero remainder:
+    # (t^2+1)/(2t) = t/2 + 1/(2t).  Clearing the denominator of
+    # Q=t/2 shows that no t>=2 can give an integer quotient; t=1
+    # is the sole small exceptional exact-division input.
+    assert (1 * 1 + 1) % (2 * 1) == 0
+    for t in range(2, 500):
+        numerator = t * t + 1
+        denominator = 2 * t
+        assert numerator % denominator != 0
+
     # Polynomial divisibility gives a polynomial quotient on a tail;
     # its content formula gives modulus one.
     A_coeffs, B_coeffs = [0, -1, 1], [0, 1]
