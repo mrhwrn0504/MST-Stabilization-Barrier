@@ -1,0 +1,47 @@
+{
+  "package": "MST Research Handoff Archive",
+  "version": "handoff-2026-12-11-r1",
+  "repository": "mrhwrn0504/MST-Stabilization-Barrier",
+  "branch": "handoff-2026-12-11",
+  "branch_base_commit": "6de7546279c72b890c5b8bb9b402ed95412ade94",
+  "research_baseline": {
+    "branch": "repair/theorem-4-2",
+    "head": "6de7546279c72b890c5b8bb9b402ed95412ade94"
+  },
+  "main_baseline": {
+    "branch": "main",
+    "head": "04ee1f3b232db149a589385f5b9f568fed94d3de"
+  },
+  "pull_request": {
+    "number": 1,
+    "state": "open",
+    "draft": true,
+    "merged": false
+  },
+  "contents": [
+    "README.md",
+    "00_README_FIRST.md",
+    "01_AI_HANDOFF_PROTOCOL.md",
+    "02_PROJECT_AND_MODEL.md",
+    "03_RESEARCH_LEDGER.md",
+    "04_WITHDRAWN_FAILURES_COUNTEREXAMPLES.md",
+    "05_OPEN_PROBLEMS_AND_STOP_RULES.md",
+    "06_REPO_MAP_REPRODUCIBILITY.md",
+    "07_BIBLIOGRAPHY.md",
+    "08_GCD_IDEM_BRIDGE.md",
+    "09_LINEAR_LIFT_CANDIDATE.md",
+    "10_CHANGELOG_AND_MILESTONES.md",
+    "11_AI_HANDOFF_PROMPT_EN.md",
+    "source_snapshot/structured_gcd_bridge.md"
+  ],
+  "evidence_labels": {
+    "P": "analytic proof in pinned paper source",
+    "L": "Lean checked, limited to audited declarations",
+    "T": "finite exact-arithmetic/regression test",
+    "E": "finite experiment",
+    "C": "conjecture/candidate",
+    "W": "withdrawn/refuted",
+    "U": "unverified"
+  },
+  "scope_note": "GitHub branch archive contains the full repository snapshot at the pinned research commit plus the handoff directory; it is not a standalone zip-only asset."
+}
