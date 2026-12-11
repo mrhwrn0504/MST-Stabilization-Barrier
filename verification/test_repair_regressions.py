@@ -901,6 +901,18 @@ def test_thue_morse_cf_blocks_are_logarithmically_matrix_compressible():
             assert got == direct
 
 
+def test_unknown_thue_morse_shift_prefix_ambiguity_bound():
+    q = 127
+    candidate_shifts = range(2, 2 * (q + 1) + 1, 2)
+    for m in (1, 2, 4, 8):
+        k = (m - 1).bit_length()
+        factors = {
+            tuple(((shift + j).bit_count() & 1) for j in range(m))
+            for shift in candidate_shifts
+        }
+        assert len(factors) <= 4 * (1 << k) <= 8 * m
+        assert len(factors) < q + 1  # two of the 128 shifts collide
+
 def test_fixed_shift_tm_sandwich_is_logarithmically_recoverable():
     # First validate the greedy block recognizer against direct Euclidean
     # quotients on a deterministic grid of small positive rational pairs.
@@ -1047,5 +1059,6 @@ if __name__ == "__main__":
     test_exact_division_progression_stabilization_examples()
     test_repeated_two_quotient_block_is_matrix_powerable()
     test_thue_morse_cf_blocks_are_logarithmically_matrix_compressible()
+    test_unknown_thue_morse_shift_prefix_ambiguity_bound()
     test_fixed_shift_tm_sandwich_is_logarithmically_recoverable()
-    print("PASS: prefix matrix invariants, prefix-scale selection, negative-offset sandwich bounds, Case-B residue freezing, exact Case-A denominator identity, RRT small-value counterexample, counterexamples, homogeneous GCD, pseudo-division identities, Case-A gcd regression, and aligned-shift resultant bound, one-call pseudo-division height bound, prime-separated uniform Case-A family with actual Euclidean-tail transfer, nested-floor stabilized-height blow-up, exact-division AP stabilization examples, repeated-quotient matrix powering, Thue-Morse block matrix compression, and logarithmic fixed-shift sandwich factor recovery")
+    print("PASS: prefix matrix invariants, prefix-scale selection, negative-offset sandwich bounds, Case-B residue freezing, exact Case-A denominator identity, RRT small-value counterexample, counterexamples, homogeneous GCD, pseudo-division identities, Case-A gcd regression, and aligned-shift resultant bound, one-call pseudo-division height bound, prime-separated uniform Case-A family with actual Euclidean-tail transfer, nested-floor stabilized-height blow-up, exact-division AP stabilization examples, repeated-quotient matrix powering, Thue-Morse block matrix compression, unknown-shift Thue-Morse prefix ambiguity, and logarithmic fixed-shift sandwich factor recovery")
