@@ -114,7 +114,7 @@ Moreover, \(d\mid U-1\), \(p\mid U\), and \(\gcd(p,d)=1\). Hence both pairs sati
 \]
 Because the \(q_i\) are pairwise coprime, there are \(2^k-1\) distinct pairs of each type.
 
-Now suppose a fixed path gives a rational expression \(F(u,v)=P(u,v)/Q_0(u,v)\) for the postprocessed output \(H^2\), with numerator and denominator degree at most \(D\), and with \(Q_0\ne0\) on the selected generator set. Choose \(k\) so that \(2^k-1>D\). Fixing \(u=U\), the polynomial
+Now apply the two-variable path lemma to the composed tree consisting of the factorization algorithm and the constant-size (H^2) postprocessing. Suppose its fixed path gives a rational expression \(F(u,v)=P(u,v)/Q_0(u,v)\) for the postprocessed output \(H^2\), with numerator and denominator degree at most \(D\), and with \(Q_0\ne0\) on the selected generator set. Choose \(k\) so that \(2^k-1>D\). Fixing \(u=U\), the polynomial
 \[
 P(U,v)-Q_0(U,v)
 \]
