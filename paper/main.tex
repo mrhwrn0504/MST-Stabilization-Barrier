@@ -166,12 +166,12 @@ Set $s := \lfloor t/2\rfloor \ge 2$. Since $t \le 2^{s+1}$ for all $t\ge 1$, eve
 \begin{proof}[Proof of Theorem~\ref{thm:barrier}]
 \emph{Part (1).} Along any progression $N = c + Lu$ where $y_1,\dots,y_t$ stabilize to polynomials, write $Q_k(N) = P_k(N)/C_k$ in lowest terms ($C_k \in \Z_{>0}$, $P_k \in \Z[N]$) with leading coefficient $a_k/C_k$ ($a_k>0$). Writing $m_k = \tilde{m}_k/C_k$ in $Q_k = N m_k + 1$ gives $P_k(N) = N\tilde{m}_k(N) + C_k$, so $\cont(P_k) = \gcd(\cont(\tilde{m}_k), C_k) = 1$ identically (Lean~\texttt{s234\_primitivity\_invariant}). Moreover, $N^D = S_k Q_{k-1} + R_k$ ($\deg R_k < k$) gives $m_k = \beta_k Q_{k-1} + \varepsilon_k R_k$ with $\beta_k \in [\frac{1}{2},1]$ and $\varepsilon_k\in\{\pm 1\}$, locking $\deg Q_k = k+1$ and $3/2^k \le a_k/C_k \le 3$.
 
-For any prime $p \mid a_{k-1}$ ($e = v_p(a_{k-1})\ge 1$), apply Lemma~\ref{lem:newton} to $P_{k-1}(N)=\sum_{j=0}^k P_jN^{k-j}$. Put $M_0=D-k+1$, and choose the least $m^*\in[M_0,D]$ at which the Newton-window expression is zero. Write $\ell=m^*-M_0$ and
+For any prime $p \mid a_{k-1}$ ($e = v_p(a_{k-1})\ge 1$), apply Lemma~\ref{lem:newton} to $P_{k-1}(N)=\sum_{j=0}^k P_jN^{k-j}$. Put $M_0=D-k+1$, and choose the least $m^*\in[M_0,D]$ at which the Newton-window expression is zero. Write $\ell=m^*-M_0$. Since $P_{k-1}=C_{k-1}Q_{k-1}$, division by $P_{k-1}$ has the same remainder $R_k$ as division by $Q_{k-1}$. Its Laurent expansion is
 \[
 \frac{N^D}{P_{k-1}(N)}
-=S_k(N)+\sum_{m\ge M_0}s_mN^{D-k-m},
+=\widehat S_k(N)+\sum_{m\ge M_0}s_mN^{D-k-m},
 \qquad
-N^D=S_k(N)P_{k-1}(N)+R_k(N).
+N^D=\widehat S_k(N)P_{k-1}(N)+R_k(N).
 \]
 Comparing the coefficient of $N^{k-1-\ell}$ in $R_k=P_{k-1}\sum_{m\ge M_0}s_mN^{D-k-m}$ gives
 \[
