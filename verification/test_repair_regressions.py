@@ -209,8 +209,8 @@ def _tm_greedy_prefix_from_zero(A, B, max_k):
     return length, (x, y), prefix, complement
 
 
-def _tm_recovery_level_bound(N, E, R, shift=1000):
-    """Mirror the paper's input-size-free level bound for both searches."""
+def _tm_recovery_level_bound(N, E, R, shift=1000, extra_levels=10):
+    """Mirror the paper's input-size-free level bound for the selected search."""
     threshold = 2  # 2 ** (2 ** J0), initially J0 = 0
     J0 = 0
     maximum = max(N, E, R)
@@ -218,7 +218,7 @@ def _tm_recovery_level_bound(N, E, R, shift=1000):
         threshold *= threshold
         J0 += 1
     n = maximum.bit_length()
-    J = J0 + 10
+    J = J0 + extra_levels
     assert (1 << J) > shift + 2 * n
     return J
 
@@ -290,6 +290,69 @@ def _recover_fixed_shift_tm_sandwich(N, E, R, max_k, shift=1000):
     recovered_k2 = y2 // (2 * d2)
     assert recovered_k1 == recovered_k2
     return (h, g, a, b), l1 + 1, t2, recovered_k1, C2
+
+
+
+def _recover_unknown_shift_tm_sandwich(N, E, R, max_k):
+    """Recover a coupled TM sandwich when both the prefix length and shift are unknown."""
+    l1, tail1, prefix1, parity1 = _tm_greedy_prefix_from_zero(N, E, max_k)
+    l2, tail2, prefix2, parity2 = _tm_greedy_prefix_from_zero(E, R, max_k)
+    assert (l1, parity1, prefix1) == (l2, parity2, prefix2)
+    q_last = 1 + parity1
+    assert tail1[0] // tail1[1] == q_last + 1
+    assert tail2[0] // tail2[1] == q_last + 1
+    assert tail1[0] % tail1[1] > 0 and tail2[0] % tail2[1] > 0
+
+    M1 = _matmul2(prefix1, ((q_last, 1), (1, 0)))
+    assert M1[0][0] * M1[1][1] - M1[0][1] * M1[1][0] == 1
+    inverse_M1 = _inv_sl2(M1)
+    x1, x2 = _matvec2(inverse_M1, (N, E))
+    y1, y2 = _matvec2(inverse_M1, (E, R))
+    d1, d2 = x2 - x1, y2 - y1
+    assert d1 > 0 and d2 > 0
+    target, remainder = divmod(d1 * d2, E)
+    assert remainder == 0
+    L = l1 + 1
+
+    # Search the even shift r by binary lifting.  The predicate is
+    # row_sum_product(P(r)^-1 P(L)) >= target and is monotone decreasing.
+    blocks = _tm_block_matrices(max_k)
+    r = 0
+    prefix = ((1, 0), (0, 1))
+    complement = 0
+    for k in range(max_k - 1, -1, -1):
+        candidate_r = r + (1 << (k + 1))
+        if candidate_r > L:
+            continue
+        candidate_prefix = _matmul2(prefix, blocks[k + 1][complement])
+        suffix = _matmul2(_inv_sl2(candidate_prefix), M1)
+        U = suffix[0][0] + suffix[0][1]
+        V = suffix[1][0] + suffix[1][1]
+        if U * V >= target:
+            r = candidate_r
+            prefix = candidate_prefix
+            complement ^= 1
+
+    suffix = _matmul2(_inv_sl2(prefix), M1)
+    U = suffix[0][0] + suffix[0][1]
+    V = suffix[1][0] + suffix[1][1]
+    assert r >= 2 and L - r >= 2 and r % 2 == 0 and (L - r) % 2 == 0
+    assert U * V == target
+    h, rh = divmod(d1, V)
+    b, rb = divmod(d2, U)
+    assert rh == 0 and rb == 0
+    g, rg = divmod(N, h)
+    a, ra = divmod(R, b)
+    assert rg == 0 and ra == 0
+    assert h * b == E and g * h == N and a * b == R
+    assert h * b - g * a == 1
+
+    recovered_k1 = x2 // (2 * d1)
+    recovered_k2 = y2 // (2 * d2)
+    assert recovered_k1 == recovered_k2
+    return (h, g, a, b), L, r, L - r, recovered_k1, suffix
+
+
 
 
 
