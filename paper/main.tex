@@ -818,7 +818,9 @@ exactly when it is the next quotient block. A rejected block cannot
 be part of any longer matching prefix, so the greedy procedure
 returns the longest matching prefix.
 
-For an $n$-bit input, the Euclidean algorithm has $O(n)$ divisions.
+For an $n$-bit input, the Euclidean algorithm has $O(n)$ divisions:
+if it has $r$ nonterminal steps, the initial maximum is at least
+$F_{r+2}\ge2^{r/2}$, where $F_j$ is the Fibonacci sequence.
 Since $n$ is not supplied, find $J_0$ by repeatedly squaring $2$
 until $2^{2^{J_0}}>\max(N,E,R)$; then $2^{J_0}\ge n$ and choosing
 $J=J_0+2$ covers every possible Euclidean prefix. This takes
@@ -870,6 +872,9 @@ C_t^{(1000)}=\mathcal P(1000)^{-1}\mathcal P(L).
 Use the same descending binary-block construction to search for
 the largest $L\ge1000$ for which the product of the two row sums
 of $\mathcal P(1000)^{-1}\mathcal P(L)$ is at most $W$.
+At each level, the current endpoint is a sum of accepted higher
+powers, and the complement state is the parity of their number;
+thus the next aligned block is again $P_k^{(\epsilon)}$.
 For candidate endpoints below $1000$, accept the block
 unconditionally. Above $1000$, accept exactly when the displayed
 row-sum product is at most $W$. Strict monotonicity implies that
@@ -880,8 +885,10 @@ multiplication and a constant number of arithmetic operations
 per binary digit.
 
 Finally, $U,V$ are column sums of $M_2$ and hence are at most
-the largest entry of $M_1S_1(K)M_2$. Every entry of this product
-is one of $h,g,a,b$, and each of these is at most
+the largest entry of $M_1S_1(K)M_2$: every entry of $M_1S_1(K)$
+is a positive integer, so each entry in column $j$ of the product
+is at least the sum of column $j$ of $M_2$. Every entry of this
+product is one of $h,g,a,b$, and each of these is at most
 $\max(N,E,R)<2^n$. Consequently $W<2^{2n}$ and
 $t_2\le\log_2 W<2n$. The binary search needs only $O(\log n)$
 levels; its upper bound can again be obtained by repeated
