@@ -2185,10 +2185,13 @@ M_{j+1}\le2M_j^2,\qquad L_{j+1}\le L_jM_j.
 \]
 It follows that $\log_2M_j\le2^j-1$ and $\log_2L_T\le\sum_{j<T}(2^j-1)<2^T$.
 
-For a variable-divisor floor, write the numerator and denominator as $au+b$ and $cu+d$, with $c\ne0$ and all four coefficients bounded by $M=M_j$. Put $\Delta=cb-ad$. For $u\ge 8M^3+2M+1$,
+For a variable-divisor floor, write the numerator and denominator as $au+b$ and $cu+d$, with $c\ne0$ and all four coefficients bounded by $M=M_j$. Put $\Delta=cb-ad$, so $|\Delta|\le2M^2$. For $u\ge 8M^3+2M+1$, we have
 \[
+|cu+d|\ge |c|u-|d|\ge u-M\ge u/2,
+\qquad
 \left|\frac{au+b}{cu+d}-\frac ac\right|
 =\frac{|\Delta|}{|c|\,|cu+d|}
+\le\frac{4M^2}{u}
 <\frac1{2M}.
 \]
 If $a/c$ is nonintegral, its distance from the nearest integer is at least $1/|c|\ge1/M$; if it is integral, the sign of the displayed perturbation is fixed. In either case the floor is constant on this tail. Isolate the at most $8M^3+2M+1$ initial parameter values as singleton exceptions. For a variable-divisor exact-division gate, the same notation shows that exactness is equivalent to
