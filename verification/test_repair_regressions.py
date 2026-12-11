@@ -1011,6 +1011,36 @@ def test_coupled_unknown_shift_tm_sandwich_is_logarithmically_recoverable():
             previous = value
 
 
+    # Dense small-grid stress: every even shift/tail combination below 64
+    # must recover the hidden split and factors, not just the hand-picked
+    # boundary cases above.
+    for shift in (2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 30, 62):
+        for tail_length in (2, 4, 6, 8, 10, 16, 30, 62):
+            for K in (2, 3, 11):
+                L = shift + tail_length
+                M1 = _tm_prefix_matrix(L)
+                C2 = _tm_interval_matrix(shift, tail_length)
+                M2 = tuple(zip(*C2))
+                S1 = ((2 * K, 2 * K - 1), (2 * K + 1, 2 * K))
+                M = _matmul2(_matmul2(M1, S1), M2)
+                h, g = M[0]
+                a, b = M[1]
+                N, E, R = g * h, h * b, a * b
+                max_k = _tm_recovery_level_bound(
+                    N, E, R, shift=0, extra_levels=2
+                )
+                recovered, got_L, got_shift, got_tail, got_K, got_C2 = (
+                    _recover_unknown_shift_tm_sandwich(
+                        N, E, R, max_k=max_k
+                    )
+                )
+                assert recovered == (h, g, a, b)
+                assert (got_L, got_shift, got_tail, got_K) == (
+                    L, shift, tail_length, K
+                )
+                assert got_C2 == C2
+
+
 def test_unknown_thue_morse_shift_prefix_ambiguity_bound():
     q = 127
     candidate_shifts = range(2, 2 * (q + 1) + 1, 2)
