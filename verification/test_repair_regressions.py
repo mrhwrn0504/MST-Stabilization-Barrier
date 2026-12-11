@@ -634,14 +634,15 @@ def test_prime_separated_uniform_caseA_family():
     assert Fraction(N, E) == Fraction(g, b)
     assert gcd(N, E) == h
 
-    # Use coprime forms of the stated degree envelope: P=x^3+y^3, Q=x.
-    P, Q = [1, 0, 0, 1], [1, 0]
+    # Use coprime forms of the stated degree envelope: P=x^3+y^3, Q=x+3y.
+    P, Q = [1, 0, 0, 1], [1, 3]
     pval = B05.poly_eval_homog(P, X, Y)
     qval = B05.poly_eval_homog(Q, X, Y)
     assert gcd(qval, U * V) == 1
-    assert abs(B05.sylvester_resultant_homog(Q, P)) == 1
+    r0 = abs(B05.sylvester_resultant_homog(Q, P))
+    assert r0 == 26
     actual_den = abs(qval) // gcd(abs(qval), 4 * U * V * abs(pval))
-    assert actual_den == X
+    assert actual_den * 4 * r0 >= abs(qval)
     # General norm-based lambda from the paper, delta=1, p=3, q=1.
     denominator_bound = 2 * 4 * 720 * (H ** (2 * D)) * lam.denominator
     assert actual_den * denominator_bound >= lam.numerator * Y
