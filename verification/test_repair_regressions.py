@@ -218,7 +218,7 @@ def _tm_recovery_level_bound(N, E, R, shift=1000):
         threshold *= threshold
         J0 += 1
     n = maximum.bit_length()
-    J = J0 + 12
+    J = J0 + 10
     assert (1 << J) > shift + 2 * n
     return J
 
