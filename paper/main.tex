@@ -672,30 +672,7 @@ remainder map is
 $S(q_{m-1})^{-1}\cdots S(q_0)^{-1}=P_{s,m}^{-1}$.
 Since $\det P_{s,m}\in\{1,-1\}$, this inverse has integer entries.
 \end{proof}
-\begin{proof}
-The binary digit-sum parity satisfies
-$t_{2^k+j}=1-t_j$ for $0\le j<2^k$. Splitting the length-$2^{k+1}$
-word into its first and second halves gives the two recurrences.
-More generally, if $r$ is divisible by $2^k$, then
-\[
-t_{r+j}=t_r\oplus t_j\qquad(0\le j<2^k),
-\]
-so the matrix product on the aligned block
-$[r,r+2^k)$ is $P_k^{(t_r)}$. Any interval of $m$ consecutive
-integers has a dyadic decomposition into at most
-$2\lceil\log_2(m+1)\rceil$ aligned blocks. Precompute the two
-matrices $P_k^{(0)},P_k^{(1)}$ for $k\le\lceil\log_2m\rceil$
-using the displayed recurrences, then multiply the corresponding
-block matrices in interval order. This takes $O(\log(m+1))$
-matrix multiplications. Each $2\times2$ matrix multiplication
-uses a constant number of Model-B arithmetic operations.
-Finally, a Euclidean step with quotient $q$ maps the remainder
-column by $S(q)^{-1}=\begin{psmallmatrix}0&1\\1&-q\end{psmallmatrix}$.
-For a block with quotients $q_0,\ldots,q_{m-1}$, the composed
-remainder map is
-$S(q_{m-1})^{-1}\cdots S(q_0)^{-1}=P_{s,m}^{-1}$.
-Since $\det P_{s,m}\in\{1,-1\}$, this inverse has integer entries.
-\end{proof}
+
 
 \begin{remark}[Scope of the shift-avoidance lemma]
 This result removes the external common-factor obstruction for each
