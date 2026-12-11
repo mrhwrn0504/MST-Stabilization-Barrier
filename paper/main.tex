@@ -207,7 +207,11 @@ The leading coefficient identity $a_k/C_k=\beta_k a_{k-1}/C_{k-1}$ and $a_k\in\m
 \[
 k\,v_p(C_k)\ge (D-2k+1)e.
 \]
-This is the content of the Lean~\texttt{s234\_ultrametric\_Ck\_dominance} inequality; in particular no lower bound on $v_p(\beta_k)$ is assumed. Multiplying over all $p \mid a_{k-1}$ gives $C_k^k \ge a_{k-1}^{D-2k+1}$, and $2^k a_k \ge 3 C_k$ yields $(2^k a_k)^k \ge 3^k a_{k-1}^{D-2k+1}$, so Lemma~\ref{lem:tower} gives $a_t \ge 2^{2^{t(\lfloor t/2\rfloor-1)}}$. For the final modulus bound, put $k=t$ and apply Lemma~\ref{lem:newton} to the primitive polynomial $P_{t-1}(c+x)$; translation preserves its content and its leading coefficient $a_{t-1}$. Choose an equality index
+This is the content of the Lean~\texttt{s234\_ultrametric\_Ck\_dominance} inequality; in particular no lower bound on $v_p(\beta_k)$ is assumed. Multiplying over all $p \mid a_{k-1}$ gives $C_k^k \ge a_{k-1}^{D-2k+1}$, and $2^k a_k \ge 3 C_k$ yields $(2^k a_k)^k \ge 3^k a_{k-1}^{D-2k+1}$, so Lemma~\ref{lem:tower} gives $a_t \ge 2^{2^{t(\lfloor t/2\rfloor-1)}}$. The induction in its proof in fact establishes the stronger intermediate bounds
+\[
+a_j\ge2^{2^{j(\lfloor t/2\rfloor-1)}}\qquad(0\le j\le t),
+\]
+which we will use at $j=t-1$. For the final modulus bound, put $k=t$ and apply Lemma~\ref{lem:newton} to the primitive polynomial $P_{t-1}(c+x)$; translation preserves its content and its leading coefficient $a_{t-1}$. Choose an equality index
 \[
 m^*\in[D-2k,D-k-1],\qquad
 r:=D-k-m^*\in[1,k],
