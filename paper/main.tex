@@ -2106,7 +2106,7 @@ In particular, if $k_D=0$, then
 $T\ge(\eta n-O(\log n))/(B_Q+6)$.
 If $B_Q,B_D\le n^{1-\varepsilon}$ for a fixed
 $\varepsilon>0$, then $T=\Omega(n^\varepsilon)$.
-\item \emph{(Multiplication-free $\MB$ with arbitrary variable divisors; Lean~\texttt{mul\_free\_affine\_tail\_freeze} formalizes the variable-divisor freezing sublemma only, not the full lower bound.)} Over $\{+,-,<,\lfloor u/v\rfloor,\mathrm{div}_{\mathrm{exact}}\}$ without $\times$ (allowing arbitrary $x$-dependent divisors), every register stabilizes on residue classes to an affine function $(A_j x + B_j)/Q_t$ with $\log_2 Q_t \le 2^T + O(1)$ (variable divisors $(A_u x+B_u)/(A_v x+B_v)$ freeze to a constant on the tail), yielding $T(\mathrm{PARITY}_n) \ge \log_2 n - O(1)$.
+\item \emph{(Multiplication-free $\MB$ with arbitrary variable divisors; Lean~\texttt{mul\_free\_affine\_tail\_freeze} formalizes the variable-floor freezing sublemma only, not the full lower bound.)} Over $\{+,-,<,\lfloor u/v\rfloor,\mathrm{div}_{\mathrm{exact}}\}$ without $\times$, the input domain can be partitioned into at most $2^{O(2^T)}$ cells, each a singleton or an interval intersected with a residue class, on which the parity output is constant. This yields $T(\mathrm{PARITY}_n)\ge\log_2 n-O(1).
 \end{enumerate}
 \end{theorem}
 
@@ -2175,7 +2175,27 @@ disjoint cells gives
 Taking logarithms yields the asserted inequality.
 
 
-\emph{(3)} Inductively, each register stabilizes on residue classes to $(A_j x+B_j)/Q_t$: additions double coefficient height $M_t$, constant-divisor floors multiply $Q_t$ by $|B_v|\le M_t$, and variable-divisor floors $\lfloor(A_u x+B_u)/(A_v x+B_v)\rfloor$ ($A_v\neq 0$) freeze to a constant on $x\ge N_{t+1}$ (Lean~\texttt{mul\_free\_affine\_tail\_freeze}). Thus $\log_2 Q_T \le 2^T + O(1)$, and Gel'fond's theorem yields $T \ge \log_2 n - O(1)$.
+\emph{(3)} Fix a root-to-leaf path and work in its current progression parameter $u\ge0$. By induction, every register is an integer affine function $Au+B$; let $M_j\ge1$ bound all coefficient magnitudes after $j$ gates, and let $L_j$ be the product of the residue moduli introduced so far. Initially $M_0=L_0=1$. Additions and subtractions at most double $M_j$. At a constant-divisor gate with nonzero value $d$, we have $|d|\le M_j$. Refine to the at most $|d|$ classes $u=r+|d|v$. Every other affine register then has coefficients bounded by $2M_j^2$, and the floor or exact quotient is an integer affine function of $v$ by Lemma~\ref{lem:constant-divisor-freeze}; for exact division retain only the residue classes on which the constant remainder is zero. Thus we may take
+\[
+M_{j+1}\le2M_j^2,\qquad L_{j+1}\le L_jM_j.
+\]
+It follows that $\log_2M_j\le2^j-1$ and $\log_2L_T\le\sum_{j<T}(2^j-1)<2^T$.
+
+For a variable-divisor floor, write the numerator and denominator as $au+b$ and $cu+d$, with $c\ne0$ and all four coefficients bounded by $M=M_j$. Put $\Delta=cb-ad$. For $u\ge 8M^3+2M+1$,
+\[
+\left|\frac{au+b}{cu+d}-\frac ac\right|
+=\frac{|\Delta|}{|c|\,|cu+d|}
+<\frac1{2M}.
+\]
+If $a/c$ is nonintegral, its distance from the nearest integer is at least $1/|c|\ge1/M$; if it is integral, the sign of the displayed perturbation is fixed. In either case the floor is constant on this tail. Isolate the at most $8M^3+2M+1$ initial parameter values as singleton exceptions. For a variable-divisor exact-division gate, the same notation shows that exactness is equivalent to
+$a/c+\Delta/(c(cu+d))\in\mathbb Z$. If $\Delta=0$, the gate is either always exact with a constant integer quotient or never exact. If $\Delta\ne0$, exactness forces $|cu+d|\le|\Delta|\le2M^2$, so there are at most $4M^2+1$ valid parameter values; isolate them as singletons. On every remaining regular tail, all variable-divisor gates either freeze to constants or have no valid inputs.
+
+There are at most $3^T$ comparison paths. On each refined residue class, comparison boundaries are roots of affine polynomials and contribute at most $T$ interval cuts. The output register is affine; if it is nonconstant, it can equal $0$ or $1$ at at most two integer inputs, which are also isolated. Since $M_T\le2^{2^T}$ and $L_T\le2^{2^T}$, the number of singleton exceptions per residue class is $O(T M_T^3)$, and the total number of interval/residue/singleton cells is
+\[
+K\le 3^T L_T\,O(T M_T^3),\qquad \log_2K=O(2^T).
+\]
+On every regular cell the output sign is constant and the cell is an interval intersected with one residue class modulo $L_T$. The additive-character identity in part~(2) and Lemma~\ref{lem:gelfond-interval} bound its parity sum by $5.4\,2^{n(1-\eta)}$; singleton cells satisfy the same bound trivially. Summing over the disjoint cells gives $2^n\le5.4K2^{n(1-\eta)}$, hence $\eta n\le\log_2K+O(1)=O(2^T)$ and $T\ge\log_2 n-O(1)$.
+
 \end{proof}
 
 \begin{remark}[Parallel arbitrary-real linear floors remain open]\label{rem:parallel-linear-floor-open}
