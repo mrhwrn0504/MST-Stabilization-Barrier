@@ -706,14 +706,15 @@ scalar multiples.
 \end{proof}
 
 \begin{lemma}[Two-sided transfer of the Thue--Morse prefix]\label{lem:tm-sandwich-prefix-transfer}
-Let $t_1,t_2\ge2$ be even, $K\ge2$, and write
+Let $L\ge2$ be even, $K\ge2$, and write
 \[
-M_1=C_{t_1}^{(0)}
+M_1=C_L^{(0)}
 =\begin{pmatrix}h_1&g_1\\a_1&b_1\end{pmatrix},
 \qquad
-M_2=(C_{t_2}^{(1000)})^{\mathsf T}
-=\begin{pmatrix}u_1&u_2\\v_1&v_2\end{pmatrix},
+M_2=\begin{pmatrix}u_1&u_2\\v_1&v_2\end{pmatrix}
+\in\SL_2(\Z_{>0})
 \]
+for an arbitrary positive unimodular matrix $M_2$. Set
 \[
 M_1S_1(K)M_2=
 \begin{pmatrix}h&g\\a&b\end{pmatrix},
@@ -733,12 +734,12 @@ b>(2K-1)YV,\qquad a>(2K-1)YU.
 Consequently both ratios $g/b=N/E$ and $h/a=E/R$ have the same
 continued-fraction prefix
 \[
-[\omega_0;\omega_1,\ldots,\omega_{t_1-2},
-  \omega_{t_1-1}+1].
+[\omega_0;\omega_1,\ldots,\omega_{L-2},
+  \omega_{L-1}+1].
 \]
-In particular, their first $t_1-1$ partial quotients are
-$\omega_0,\ldots,\omega_{t_1-2}$, and their next partial quotient
-is $\omega_{t_1-1}+1$.
+In particular, their first $L-1$ partial quotients are
+$\omega_0,\ldots,\omega_{L-2}$, and their next partial quotient
+is $\omega_{L-1}+1$.
 \end{lemma}
 \begin{proof}
 Put $z^{(2)}=S_1(K)(u_2,v_2)^{\mathsf T}
