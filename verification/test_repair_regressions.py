@@ -1199,6 +1199,39 @@ def test_fixed_shift_tm_sandwich_is_logarithmically_recoverable():
         assert got_C2 == C2
 
 
+def test_mul_free_variable_divisor_tail_and_exact_exception_bounds():
+    # Exhaust all affine numerator/denominator coefficients in [-3,3].
+    # The floor is constant beyond the explicit O(M^3) tail threshold;
+    # non-polynomial exact division has only O(M^2) valid inputs.
+    for a, b, c, d in product(range(-3, 4), repeat=4):
+        if c == 0:
+            continue
+        M = max(1, abs(a), abs(b), abs(c), abs(d))
+        delta = c * b - a * d
+        threshold = 8 * M**3 + 2 * M + 1
+        floor_values = []
+        for u in range(threshold, threshold + 20):
+            denominator = c * u + d
+            assert denominator != 0
+            floor_values.append((a * u + b) // denominator)
+        assert len(set(floor_values)) == 1
+
+        exact_inputs = []
+        for u in range(1000):
+            denominator = c * u + d
+            numerator = a * u + b
+            if denominator != 0 and numerator % denominator == 0:
+                exact_inputs.append(u)
+        if delta == 0:
+            if a % c == 0:
+                assert len(exact_inputs) >= 999
+            else:
+                assert not exact_inputs
+        else:
+            assert len(exact_inputs) <= 4 * M**2 + 1
+
+
+
 def test_exact_division_progression_stabilization_examples():
     # Constant divisor: exactness is a residue-class condition.
     for u in range(100):
@@ -1290,6 +1323,7 @@ if __name__ == "__main__":
     test_one_call_pseudodivision_height_bound()
     test_prime_separated_uniform_caseA_family()
     test_nested_floor_stabilized_height_blowup()
+    test_mul_free_variable_divisor_tail_and_exact_exception_bounds()
     test_exact_division_progression_stabilization_examples()
     test_repeated_two_quotient_block_is_matrix_powerable()
     test_thue_morse_cf_blocks_are_logarithmically_matrix_compressible()
