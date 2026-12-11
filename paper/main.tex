@@ -166,7 +166,25 @@ Set $s := \lfloor t/2\rfloor \ge 2$. Since $t \le 2^{s+1}$ for all $t\ge 1$, eve
 \begin{proof}[Proof of Theorem~\ref{thm:barrier}]
 \emph{Part (1).} Along any progression $N = c + Lu$ where $y_1,\dots,y_t$ stabilize to polynomials, write $Q_k(N) = P_k(N)/C_k$ in lowest terms ($C_k \in \Z_{>0}$, $P_k \in \Z[N]$) with leading coefficient $a_k/C_k$ ($a_k>0$). Writing $m_k = \tilde{m}_k/C_k$ in $Q_k = N m_k + 1$ gives $P_k(N) = N\tilde{m}_k(N) + C_k$, so $\cont(P_k) = \gcd(\cont(\tilde{m}_k), C_k) = 1$ identically (Lean~\texttt{s234\_primitivity\_invariant}). Moreover, $N^D = S_k Q_{k-1} + R_k$ ($\deg R_k < k$) gives $m_k = \beta_k Q_{k-1} + \varepsilon_k R_k$ with $\beta_k \in [\frac{1}{2},1]$ and $\varepsilon_k\in\{\pm 1\}$, locking $\deg Q_k = k+1$ and $3/2^k \le a_k/C_k \le 3$.
 
-For any prime $p \mid a_{k-1}$ ($e = v_p(a_{k-1})\ge 1$), Lemma~\ref{lem:newton} applied to $P_{k-1}$ yields a remainder coefficient $R_{k,D-m^*}$ ($m^*\in[D-k+1,D]$) with $v_p(R_{k,D-m^*}) \le -\frac{D-k+1}{k}e$. Ultrametric dominance on $m_k$ (Lean~\texttt{s234\_ultrametric\_Ck\_dominance}) forces $k\, v_p(C_k) \ge (D-2k+1)\, e$ regardless of $\beta_k$. Multiplying over all $p \mid a_{k-1}$ gives $C_k^k \ge a_{k-1}^{D-2k+1}$, and $2^k a_k \ge 3 C_k$ yields $(2^k a_k)^k \ge 3^k a_{k-1}^{D-2k+1}$, so Lemma~\ref{lem:tower} gives $a_t \ge 2^{2^{t(\lfloor t/2\rfloor-1)}}$. Finally, applying Lemma~\ref{lem:newton} to $P_{t-1}(c+x)$ and Lemma~\ref{lem:polya} to $S_t(c+Lu)$ yields $t\log_2 L \ge \frac{D-2t}{t}\log_2 a_{t-1} - t - D\log_2 D = 2^{\Omega(t^2)}$.
+For any prime $p \mid a_{k-1}$ ($e = v_p(a_{k-1})\ge 1$), apply Lemma~\ref{lem:newton} to $P_{k-1}(N)=\sum_{j=0}^k P_jN^{k-j}$. Put $M_0=D-k+1$, and choose the least $m^*\in[M_0,D]$ at which the Newton-window expression is zero. Write $\ell=m^*-M_0$ and
+\[
+\frac{N^D}{P_{k-1}(N)}
+=S_k(N)+\sum_{m\ge M_0}s_mN^{D-k-m},
+\qquad
+N^D=S_k(N)P_{k-1}(N)+R_k(N).
+\]
+Comparing the coefficient of $N^{k-1-\ell}$ in $R_k=P_{k-1}\sum_{m\ge M_0}s_mN^{D-k-m}$ gives
+\[
+[N^{k-1-\ell}]R_k
+=\sum_{j=0}^{\ell}P_js_{m^*-j}.
+\]
+The $j=0$ term has valuation $v_p(P_0s_{m^*})=-m^*a^*/b^*$. For every $1\le j\le\ell$, minimality of $m^*$ makes the Newton-window inequality strict at $m^*-j$, while the maximal-slope choice gives $b^*v_p(P_j)+ja^*\ge b^*e$. Thus every nonzero $j\ge1$ term has strictly larger valuation. The ultrametric inequality therefore gives
+\[
+v_p([N^{k-1-\ell}]R_k)
+=-m^*a^*/b^*
+\le-\frac{D-k+1}{k}e.
+\]
+Ultrametric dominance on $m_k$ (Lean~\texttt{s234\_ultrametric\_Ck\_dominance}) then forces $k\,v_p(C_k)\ge(D-2k+1)e$ regardless of $\beta_k$. Multiplying over all $p \mid a_{k-1}$ gives $C_k^k \ge a_{k-1}^{D-2k+1}$, and $2^k a_k \ge 3 C_k$ yields $(2^k a_k)^k \ge 3^k a_{k-1}^{D-2k+1}$, so Lemma~\ref{lem:tower} gives $a_t \ge 2^{2^{t(\lfloor t/2\rfloor-1)}}$. Finally, applying Lemma~\ref{lem:newton} to $P_{t-1}(c+x)$ and Lemma~\ref{lem:polya} to $S_t(c+Lu)$ yields $t\log_2 L \ge \frac{D-2t}{t}\log_2 a_{t-1} - t - D\log_2 D = 2^{\Omega(t^2)}$.
 
 \emph{Part (2).} On $M_0 S_1(K)$, $h'=2X_0 K+g_0$ and $g'=2X_0 K-h_0$ satisfy $h'-g'=X_0$, hence $(h'+g')^2 - 4N = X_0^2 > 0$. For $4K > X_0$, $2(h'+g')-1 > X_0^2$, so $(h'+g'-1)^2 < 4N < (h'+g')^2$. The proof for $M_0 S_2(K)$ is identical with $h_2 - 4g_2 = X_0$ and $16N_2$.
 \end{proof}
