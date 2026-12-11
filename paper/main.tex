@@ -38,7 +38,7 @@
 \begin{document}
 \maketitle
 \begin{abstract}
-We study the worst-case deterministic arithmetic step complexity $T_B(n)$ of complete integer linear factorization of quadratic polynomials $aX^2+bX+c$ ($|a|,|b|,|c|<2^n$, $n$ unknown) and bit-parity $\mathrm{PARITY}_n(x)$ in the unit-cost integer computation-tree model $\MB$ over $\{+,-,\times,<,=,>,\lfloor u/v\rfloor,\mathrm{div}_{\mathrm{exact}}\}$ with free constants $\{0,1\}$. The unrestricted quadratic-factorization complexity remains open within $\Omega(\sqrt{\log n}) \le T_B(n) \le O(\sqrt{n})$. We establish: (1) an explicit $2^{\Omega(T^2)}$ modulus obstruction for one congruence-stabilization gadget, paired with square-root filters for two fixed matrix families; (2) an algebraic $\Rring$-pseudo-division procedure, a uniform prime-separated Case-A denominator construction for bounded-degree/bounded-height forms, and qualitative arithmetic-progression stabilization for finite nested floor and exact-division computations. We also give an explicit depth-$O(T)$ nested-floor gadget whose stabilized constant has bitlength $2^{\Omega(T^2)}$, showing that a generic $\log H_{\rm stab}\le2^{O(T)}$ bound is false for arbitrary nested floors. Both actual input ratios $N/E=g/b$ and $E/R=h/a$ in the prime-separated family inherit the long continued-fraction quotient prefix; all four direct gcd extractions from the two rational roots reduce to these ratios. Repeated-quotient blocks and known shifted Thue--Morse quotient blocks can be matrix-powered in logarithmically many steps, so Euclidean length alone is not a lower bound. The proposed restricted $\Omega(\log n)$ bounds remain conjectural: Case-B-specific repeated-specialization bounds, quantitative branch occupancy, and shortcut resistance remain open; (3) twin identities, a Pell--6 example, parameterized algorithms, a proved $O(\sqrt n)$ parity upper bound via a uniform S35 power-lookup lemma, and restricted parity lower-bound investigations; and (4) eight Lean~4.36.0 modules that compile without \texttt{sorry}, with selected declarations axiom-audited by CI. The Lean development does not formalize the new analytic lemmas.
+We study the worst-case deterministic arithmetic step complexity $T_B(n)$ of complete integer linear factorization of quadratic polynomials $aX^2+bX+c$ ($|a|,|b|,|c|<2^n$, $n$ unknown) and bit-parity $\mathrm{PARITY}_n(x)$ in the unit-cost integer computation-tree model $\MB$ over $\{+,-,\times,<,=,>,\lfloor u/v\rfloor,\mathrm{div}_{\mathrm{exact}}\}$ with free constants $\{0,1\}$. The unrestricted quadratic-factorization complexity remains open within $\Omega(\sqrt{\log n}) \le T_B(n) \le O(\sqrt{n})$. We establish: (1) an explicit $2^{\Omega(T^2)}$ modulus obstruction for one congruence-stabilization gadget, paired with square-root filters for two fixed matrix families; (2) an algebraic $\Rring$-pseudo-division procedure, a uniform prime-separated Case-A denominator construction for bounded-degree/bounded-height forms, and qualitative arithmetic-progression stabilization for finite nested floor and exact-division computations. We also give an explicit depth-$O(T)$ nested-floor gadget whose stabilized constant has bitlength $2^{\Omega(T^2)}$, showing that a generic $\log H_{\rm stab}\le2^{O(T)}$ bound is false for arbitrary nested floors. Both actual input ratios $N/E=g/b$ and $E/R=h/a$ in the prime-separated family inherit the long continued-fraction quotient prefix; all four direct gcd extractions from the two rational roots reduce to these ratios. Repeated-quotient blocks and known shifted Thue--Morse quotient blocks can be matrix-powered in logarithmically many steps. More strongly, the explicit fixed-shift two-sided Thue--Morse sandwich family admits an $O(\log n)$ factor-recovery algorithm from $(N,E,R)$ alone, by greedy prefix recognition and a monotone row-sum-product search; arbitrary unknown-shift recognition remains open. Thus Euclidean length alone is not a lower bound. The proposed restricted $\Omega(\log n)$ bounds remain conjectural: Case-B-specific repeated-specialization bounds, quantitative branch occupancy, and shortcut resistance remain open; (3) twin identities, a Pell--6 example, parameterized algorithms, a proved $O(\sqrt n)$ parity upper bound via a uniform S35 power-lookup lemma, and restricted parity lower-bound investigations; and (4) eight Lean~4.36.0 modules that compile without \texttt{sorry}, with selected declarations axiom-audited by CI. The Lean development does not formalize the new analytic lemmas.
 \end{abstract}
 
 % ==============================================================================
@@ -672,6 +672,245 @@ remainder map is
 $S(q_{m-1})^{-1}\cdots S(q_0)^{-1}=P_{s,m}^{-1}$.
 Since $\det P_{s,m}\in\{1,-1\}$, this inverse has integer entries.
 \end{proof}
+
+\begin{lemma}[Exact certificate for a proposed Euclidean quotient prefix]\label{lem:cf-prefix-certificate}
+Let $q_0,\ldots,q_{m-1}\in\Z_{>0}$, put
+$S(q)=\begin{psmallmatrix}q&1\\1&0\end{psmallmatrix}$, and set
+$W=S(q_0)\cdots S(q_{m-1})\in\GL_2(\Z)$.
+For positive integers $A>B$, write
+\[
+W^{-1}\binom AB=\binom uv.
+\]
+Then the ordinary Euclidean quotient sequence of $(A,B)$ begins
+with $q_0,\ldots,q_{m-1}$ if and only if $u>v>0$.
+The criterion is unchanged if $(A,B)$ is multiplied by a common
+positive integer.
+\end{lemma}
+\begin{proof}
+For $u>v>0$,
+\[
+S(q)\binom uv=\binom{qu+v}{u},
+\qquad
+q<\frac{qu+v}{u}<q+1.
+\]
+Thus one Euclidean division has quotient $q$ and positive remainder
+$v$. Applying this observation successively from the rightmost
+factor of $W$ to the left proves the forward implication from
+$u>v>0$. Conversely, if the first $m$ Euclidean quotients are the
+specified $q_i$, the pair remaining after those divisions is a
+positive descending pair $(u,v)$ and the division identities give
+$(A,B)^{\mathsf T}=W(u,v)^{\mathsf T}$. The common-scaling assertion
+follows because $W^{-1}$ is an integer matrix and preserves positive
+scalar multiples.
+\end{proof}
+
+\begin{lemma}[Two-sided transfer of the Thue--Morse prefix]\label{lem:tm-sandwich-prefix-transfer}
+Let $t_1,t_2\ge2$ be even, $K\ge2$, and write
+\[
+M_1=C_{t_1}^{(0)}
+=\begin{pmatrix}h_1&g_1\\a_1&b_1\end{pmatrix},
+\qquad
+M_2=(C_{t_2}^{(1000)})^{\mathsf T}
+=\begin{pmatrix}u_1&u_2\\v_1&v_2\end{pmatrix},
+\]
+\[
+M_1S_1(K)M_2=
+\begin{pmatrix}h&g\\a&b\end{pmatrix},
+\quad
+X=h_1+g_1,\quad Y=a_1+b_1,\quad
+U=u_1+v_1,\quad V=u_2+v_2.
+\]
+Let $Y_-$ be the denominator of the convergent immediately preceding
+$X/Y$. Then
+\[
+Yg-Xb=-V,\qquad Xa-Yh=U,
+\]
+and
+\[
+b>(2K-1)YV,\qquad a>(2K-1)YU.
+\]
+Consequently both ratios $g/b=N/E$ and $h/a=E/R$ have the same
+continued-fraction prefix
+\[
+[\omega_0;\omega_1,\ldots,\omega_{t_1-2},
+  \omega_{t_1-1}+1].
+\]
+In particular, their first $t_1-1$ partial quotients are
+$\omega_0,\ldots,\omega_{t_1-2}$, and their next partial quotient
+is $\omega_{t_1-1}+1$.
+\end{lemma}
+\begin{proof}
+Put $z^{(2)}=S_1(K)(u_2,v_2)^{\mathsf T}
+=(2KV-v_2,2KV+u_2)^{\mathsf T}$ and
+$z^{(1)}=S_1(K)(u_1,v_1)^{\mathsf T}
+=(2KU-v_1,2KU+u_1)^{\mathsf T}$.
+Since $\det M_1=1$, direct expansion gives
+\[
+Yg-Xb=z^{(2)}_1-z^{(2)}_2=-V,\qquad
+Xa-Yh=z^{(1)}_2-z^{(1)}_1=U.
+\]
+The lower entries are
+\[
+b=2KYV+b_1u_2-a_1v_2,\qquad
+a=2KYU+b_1u_1-a_1v_1.
+\]
+All entries are positive, $a_1,b_1<Y$, $u_2,v_2<V$,
+and $u_1,v_1<U$, so the stated strict lower bounds follow.
+Therefore
+\[
+0<\frac XY-\frac gb=\frac{V}{Yb}
+ <\frac1{Y(Y+Y_-)},\qquad
+0<\frac XY-\frac ha=\frac{U}{Ya}
+ <\frac1{Y(Y+Y_-)}.
+\]
+The row-sum ratio $X/Y$ is the even-length convergent
+$[\omega_0;\ldots,\omega_{t_1-2},\omega_{t_1-1}+1]$.
+Its continued-fraction cylinder extends to the left of this
+convergent by $1/(Y(Y+Y_-))$. Both ratios therefore lie in that
+cylinder and have the asserted common prefix.
+\end{proof}
+
+\begin{theorem}[Logarithmic recognition and factor recovery for the fixed-shift Thue--Morse sandwich]\label{thm:tm-sandwich-log-recovery}
+For every member of the family in Definition~\ref{def:sandwich},
+with even $t_1,t_2\ge2$ and $K\ge2$, there is a deterministic
+$\MB$ algorithm which, from $(N,E,R)$ alone, recovers
+$(h,a,g,b)$ and hence the complete factorization
+\[
+NX^2+(2E-1)X+R=(hX+a)(gX+b)
+\]
+using $O(\log n)$ arithmetic operations, where $n$ is the input
+bitlength. The algorithm does not know $t_1,t_2$, or $K$ in advance.
+\end{theorem}
+\begin{proof}
+We describe the algorithm and count its operations. Write
+\[
+\mathcal P(L)=\prod_{j=0}^{L-1}S(\omega_j),\qquad
+P_k^{(e)}=\prod_{j=0}^{2^k-1}S(1+(t_j\mathbin{\oplus}e)),
+\]
+where $t_j=s_2(j)\bmod2$. The two block matrices satisfy
+$P_0^{(0)}=S(1)$, $P_0^{(1)}=S(2)$ and
+\[
+P_{k+1}^{(0)}=P_k^{(0)}P_k^{(1)},\qquad
+P_{k+1}^{(1)}=P_k^{(1)}P_k^{(0)}.
+\]
+They are therefore built in $O(J)$ operations up to level $J$.
+
+\emph{Recovering $t_1$.}
+Apply the following greedy block recognizer separately to $(N,E)$
+and $(E,R)$. Start with the current pair $(x,y)=(A,B)$, prefix
+length $\ell=0$, prefix matrix $C=I$, and state $\epsilon=0$.
+For $k=J,J-1,\ldots,0$, form
+\[
+(z_1,z_2)^{\mathsf T}
+=(P_k^{(\epsilon)})^{-1}(x,y)^{\mathsf T}.
+\]
+If $z_1>z_2>0$, accept the block: replace $(x,y)$ by
+$(z_1,z_2)$, $C$ by $CP_k^{(\epsilon)}$, $\ell$ by
+$\ell+2^k$, and $\epsilon$ by $1-\epsilon$. Otherwise leave
+these registers unchanged. At stage $k$, the current $\ell$ is a
+sum of already accepted powers larger than $2^k$, so it is
+divisible by $2^k$ and $\epsilon$ is the parity of the number of
+its nonzero binary digits after division by $2^k$. Hence
+$P_k^{(\epsilon)}$ is exactly the next aligned Thue--Morse block.
+Lemma~\ref{lem:cf-prefix-certificate} shows that a block is accepted
+exactly when it is the next quotient block. A rejected block cannot
+be part of any longer matching prefix, so the greedy procedure
+returns the longest matching prefix.
+
+For an $n$-bit input, the Euclidean algorithm has $O(n)$ divisions.
+Since $n$ is not supplied, find $J_0$ by repeatedly squaring $2$
+until $2^{2^{J_0}}>\max(N,E,R)$; then $2^{J_0}\ge n$ and choosing
+$J=J_0+2$ covers every possible Euclidean prefix. This takes
+$O(\log n)$ operations. Thus both recognizers use $O(\log n)$
+operations and, by Lemma~\ref{lem:tm-sandwich-prefix-transfer},
+return the same $\ell=t_1-1$. Their final residual pairs have next
+quotient $\omega_\ell+1=2+\epsilon$. We recover
+\[
+M_1=C\,S(1+\epsilon)
+=\mathcal P(\ell)S(1+\epsilon).
+\]
+
+\emph{Recovering $t_2$.}
+Compute, using exact integer matrix operations,
+\[
+(x_1,x_2)^{\mathsf T}=M_1^{-1}(N,E)^{\mathsf T},\qquad
+(y_1,y_2)^{\mathsf T}=M_1^{-1}(E,R)^{\mathsf T},
+\]
+and put $d_1=x_2-x_1$, $d_2=y_2-y_1$. The factorization
+$M_1S_1(K)M_2$ gives
+\[
+d_1=hV,\qquad d_2=bU,\qquad E=hb,
+\]
+so the exact division
+\[
+W:=\frac{d_1d_2}{E}=UV
+\]
+recovers the product of the two row sums of $C_{t_2}^{(1000)}$.
+
+For $t\ge0$, let $U_t,V_t$ be the row sums of $C_t^{(1000)}$.
+They satisfy
+\[
+U_0=V_0=1,\qquad
+U_{t+1}=\omega_{1000+t}U_t+V_t,\qquad V_{t+1}=U_t.
+\]
+Thus $U_t\ge V_t>0$ and
+\[
+U_{t+1}V_{t+1}
+=\omega_{1000+t}U_t^2+U_tV_t
+>U_tV_t,\qquad U_tV_t\ge2^t.
+\]
+The target $W=U_{t_2}V_{t_2}$ therefore identifies $t_2$
+uniquely.
+
+We find it without scanning $t$. Let $L=1000+t$ and observe
+\[
+C_t^{(1000)}=\mathcal P(1000)^{-1}\mathcal P(L).
+\]
+Use the same descending binary-block construction to search for
+the largest $L\ge1000$ for which the product of the two row sums
+of $\mathcal P(1000)^{-1}\mathcal P(L)$ is at most $W$.
+For candidate endpoints below $1000$, accept the block
+unconditionally. Above $1000$, accept exactly when the displayed
+row-sum product is at most $W$. Strict monotonicity implies that
+the final endpoint is $L=1000+t_2$, where equality holds.
+Each candidate prefix matrix is obtained by appending one
+precomputed aligned block, so this search uses one matrix
+multiplication and a constant number of arithmetic operations
+per binary digit.
+
+Finally, $U,V$ are column sums of $M_2$ and hence are at most
+the largest entry of $M_1S_1(K)M_2$. Every entry of this product
+is one of $h,g,a,b$, and each of these is at most
+$\max(N,E,R)<2^n$. Consequently $W<2^{2n}$ and
+$t_2\le\log_2 W<2n$. The binary search needs only $O(\log n)$
+levels; its upper bound can again be obtained by repeated
+squaring, without being given $n$. The fixed offset $1000$ adds
+only a constant number of levels.
+
+With $C_2=C_{t_2}^{(1000)}$ now known, read its row sums $U,V$
+and recover
+\[
+h=d_1/V,\qquad b=d_2/U,\qquad
+g=N/h,\qquad a=R/b.
+\]
+All four divisions are exact. The identities
+$N=gh$, $E=hb$, $R=ab$, and $hb-ga=1$ verify the output.
+The two block searches, matrix transformations, and final exact
+divisions together use $O(\log n)$ $\MB$ operations.
+\end{proof}
+
+\begin{remark}[Scope of logarithmic recognition]\label{rem:tm-recognition-scope}
+The theorem resolves prefix recognition for the explicit fixed
+starts $0$ and $1000$ in Definition~\ref{def:sandwich}; it does
+not solve the general problem of locating an arbitrary unknown
+shift in an unrestricted Euclidean quotient sequence. It does,
+however, show that the long two-sided Thue--Morse tracks in this
+particular family are algorithmically recognizable and removable
+in $O(\log n)$ operations. This matches, rather than contradicts,
+a possible $\Omega(\log n)$ lower bound, but this family cannot
+support a claim that its long Euclidean trajectories alone force
+superlogarithmic factorization complexity.
+\end{remark}
 
 
 \begin{remark}[Scope of the shift-avoidance lemma]
