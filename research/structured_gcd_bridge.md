@@ -138,6 +138,8 @@ The exact IDEM embedding and the divisibility-preservation identity are independ
 
 It does **not** currently improve the repository's \(\Omega(\sqrt{\log n})\) lower bound. The known two-variable path construction controls the size of the top inputs by repeatedly lifting generators with powers \(\delta_i\). The growth of those lift exponents, rather than the final two-witness occupancy argument, remains the limiting quantitative step. The many-point argument replaces the last occupancy lemma but does not by itself reduce the cumulative lift growth.
 
+The separate Just--Meyer auf der Heide--Wigderson geometry-of-numbers route should not be treated as a ready-made solution: their 1989 paper's lower-bound result is for the restricted constant-division model \(\{+,-,\mathrm{DIV}_c\}\), not the full multiplication plus variable-division model used here. It remains a possible source of ideas, not a theorem that can be directly imported.
+
 The reference method is the two-variable GCD path construction in Mansour's MIT thesis, Chapter 4, especially its generator sets, path lemma, and GCD witness argument:
 https://bitsavers.trailing-edge.com/pdf/mit/lcs/tr/MIT-LCS-TR-0481.pdf
 
