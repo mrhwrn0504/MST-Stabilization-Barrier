@@ -184,7 +184,15 @@ v_p([N^{k-1-\ell}]R_k)
 =-m^*a^*/b^*
 \le-\frac{D-k+1}{k}e.
 \]
-Ultrametric dominance on $m_k$ (Lean~\texttt{s234\_ultrametric\_Ck\_dominance}) then forces $k\,v_p(C_k)\ge(D-2k+1)e$ regardless of $\beta_k$. Multiplying over all $p \mid a_{k-1}$ gives $C_k^k \ge a_{k-1}^{D-2k+1}$, and $2^k a_k \ge 3 C_k$ yields $(2^k a_k)^k \ge 3^k a_{k-1}^{D-2k+1}$, so Lemma~\ref{lem:tower} gives $a_t \ge 2^{2^{t(\lfloor t/2\rfloor-1)}}$. For the final modulus bound, put $k=t$ and apply Lemma~\ref{lem:newton} to the primitive polynomial $P_{t-1}(c+x)$; translation preserves its content and its leading coefficient $a_{t-1}$. Choose an equality index
+Here is the coefficient comparison that invokes the ultrametric dominance step. Put $c_{k-1}=v_p(C_{k-1})$, $c_k=v_p(C_k)$, and let $j=\ell+1$. The coefficient of $N^{k-1-\ell}$ in $Q_{k-1}$ is $P_j/C_{k-1}$; if $P_j=0$, the corresponding coefficient of $m_k=\beta_kQ_{k-1}+\varepsilon_kR_k$ is just $\varepsilon_k[N^{k-1-\ell}]R_k$, so integrality of $C_km_k$ gives $c_k\ge-v_p([N^{k-1-\ell}]R_k)$. Otherwise put $v_\beta=v_p(\beta_k)$, $v_j=v_p(P_j)\ge0$, and $v_R=v_p([N^{k-1-\ell}]R_k)\le-M$, where $M=(D-k+1)e/k$. Since $C_km_k$ has integer coefficients, if $v_\beta+v_j-c_{k-1}>v_R$, the remainder term is the unique lowest-valuation term and hence $c_k+v_R\ge0$, giving $c_k\ge M$. In the complementary case,
+\[
+v_\beta+v_j-c_{k-1}\le v_R\le-M.
+\]
+The leading coefficient identity $a_k/C_k=\beta_k a_{k-1}/C_{k-1}$ and $a_k\in\mathbb Z$ give $c_k+v_\beta+e-c_{k-1}\ge0$. Combining these inequalities and $v_j\ge0$ yields $c_k\ge M+v_j-e\ge M-e$. Thus in all cases
+\[
+k\,v_p(C_k)\ge (D-2k+1)e.
+\]
+This is the content of the Lean~\texttt{s234\_ultrametric\_Ck\_dominance} inequality; in particular no lower bound on $v_p(\beta_k)$ is assumed. Multiplying over all $p \mid a_{k-1}$ gives $C_k^k \ge a_{k-1}^{D-2k+1}$, and $2^k a_k \ge 3 C_k$ yields $(2^k a_k)^k \ge 3^k a_{k-1}^{D-2k+1}$, so Lemma~\ref{lem:tower} gives $a_t \ge 2^{2^{t(\lfloor t/2\rfloor-1)}}$. For the final modulus bound, put $k=t$ and apply Lemma~\ref{lem:newton} to the primitive polynomial $P_{t-1}(c+x)$; translation preserves its content and its leading coefficient $a_{t-1}$. Choose an equality index
 \[
 m^*\in[D-2k,D-k-1],\qquad
 r:=D-k-m^*\in[1,k],
@@ -203,8 +211,17 @@ v_p([x^r]\widehat S)=-m^*a^*/b^*-e
 \le-\frac{D-k}{k}e.
 \]
 Since $Q_{t-1}=P_{t-1}/C_{t-1}$, the quotient polynomial satisfies
-$S_t(c+x)=C_{t-1}\widehat S(x)$. The floor stabilization gives a rational constant $\delta$ for which
-$S_t(c+Lu)+\delta=y_t(c+Lu)\in\mathbb Z$ for all sufficiently large integers $u$. A rational polynomial integer-valued on a tail is integer-valued on all integers (translate the tail and use its finite-difference/Newton expansion). Applying Lemma~\ref{lem:polya}, and enlarging its factorial to $D!$, to the coefficient of $u^r$ gives
+$S_t(c+x)=C_{t-1}\widehat S(x)$. Let $Y_t(u)$ be the rational polynomial to which the stabilized floor output $y_t(c+Lu)$ agrees for all sufficiently large integers $u$. Polynomial division gives
+\[
+\frac{(c+Lu)^D}{Q_{t-1}(c+Lu)}
+=S_t(c+Lu)+\frac{R_t(c+Lu)}{Q_{t-1}(c+Lu)},
+\qquad
+\frac{R_t(c+Lu)}{Q_{t-1}(c+Lu)}\longrightarrow0,
+\]
+because $\deg R_t<\deg Q_{t-1}$. The floor identity therefore shows that
+$Y_t(u)-S_t(c+Lu)$ is bounded on a tail. It is a rational polynomial in $u$, so it is constant; call this constant $\delta$. Hence
+$S_t(c+Lu)+\delta=Y_t(u)=y_t(c+Lu)\in\mathbb Z$
+for all sufficiently large integers $u$. A rational polynomial integer-valued on a tail is integer-valued on all integers: translate the tail to start at zero, take its forward differences there to obtain integer coefficients in the binomial basis, and use that $\binom{u}{j}\in\mathbb Z$ for every integer $u$. Applying Lemma~\ref{lem:polya}, and enlarging its factorial to $D!$, to the coefficient of $u^r$ gives
 \[
 D!\,L^r C_{t-1}[x^r]\widehat S\in\mathbb Z.
 \]
