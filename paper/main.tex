@@ -617,6 +617,53 @@ $\widetilde Q(\alpha_{\rm TM},1)\ne0$, and
 The claimed lower bound follows.
 \end{proof}
 
+\begin{lemma}[Logarithmic matrix compression of shifted Thue--Morse blocks]\label{lem:tm-block-compression}
+Let $t_j=s_2(j)\bmod2$ be the Thue--Morse word and put
+\[
+S(q)=\begin{pmatrix}q&1\\1&0\end{pmatrix},\qquad
+P_k^{(e)}=\prod_{j=0}^{2^k-1}S(1+(t_j\oplus e)),
+\quad e\in\{0,1\},
+\]
+where products are taken in increasing order of $j$. Then
+\[
+P_0^{(0)}=S(1),\quad P_0^{(1)}=S(2),\qquad
+P_{k+1}^{(0)}=P_k^{(0)}P_k^{(1)},\quad
+P_{k+1}^{(1)}=P_k^{(1)}P_k^{(0)}.
+\]
+Consequently, for any known shift $s\ge0$ and length $m\ge1$,
+the continuant matrix
+\[
+P_{s,m}=\prod_{j=0}^{m-1}S(1+t_{s+j})
+\]
+can be computed using $O(\log(m+1))$ integer $2\times2$ matrix
+multiplications. The inverse matrix batches the corresponding
+Euclidean remainder block at the same arithmetic-operation cost.
+\end{lemma}
+\begin{proof}
+The binary digit-sum parity satisfies
+$t_{2^k+j}=1-t_j$ for $0\le j<2^k$. Splitting the length-$2^{k+1}$
+word into its first and second halves gives the two recurrences.
+More generally, if $r$ is divisible by $2^k$, then
+\[
+t_{r+j}=t_r\oplus t_j\qquad(0\le j<2^k),
+\]
+so the matrix product on the aligned block
+$[r,r+2^k)$ is $P_k^{(t_r)}$. Any interval of $m$ consecutive
+integers has a dyadic decomposition into at most
+$2\lceil\log_2(m+1)\rceil$ aligned blocks. Precompute the two
+matrices $P_k^{(0)},P_k^{(1)}$ for $k\le\lceil\log_2m\rceil$
+using the displayed recurrences, then multiply the corresponding
+block matrices in interval order. This takes $O(\log(m+1))$
+matrix multiplications. Each $2\times2$ matrix multiplication
+uses a constant number of Model-B arithmetic operations.
+Finally, a Euclidean step with quotient $q$ maps the remainder
+column by $S(q)^{-1}=\begin{psmallmatrix}0&1\\1&-q\end{psmallmatrix}$.
+For a block with quotients $q_0,\ldots,q_{m-1}$, the composed
+remainder map is
+$S(q_{m-1})^{-1}\cdots S(q_0)^{-1}=P_{s,m}^{-1}$.
+Since $\det P_{s,m}\in\{1,-1\}$, this inverse has integer entries.
+\end{proof}
+
 \begin{remark}[Scope of the shift-avoidance lemma]
 This result removes the external common-factor obstruction for each
 fixed Case-A pair by choosing an aligned shift after that pair is
@@ -1429,7 +1476,7 @@ The repository explores interleaving batched Farey-GCD calls at budgets $j=1,2,4
 \end{remark}
 
 \begin{remark}[Continued-fraction hard-core claims remain exploratory]
-The repository includes experiments with lacunary bounded-quotient words and the Thue--Morse continued fraction. The bounded-partial-quotient and non-periodicity properties of the Thue--Morse word do not, by themselves, prove that all nine listed algorithmic shortcuts are defeated, nor do they imply an $\Omega(\sqrt n)$ lower bound on every computation-tree branch. Those stronger claims are withdrawn pending a separate proof.
+The repository includes experiments with lacunary bounded-quotient words and the Thue--Morse continued fraction. Lemma~\ref{lem:tm-block-compression} shows that the automatic Thue--Morse quotient blocks themselves admit logarithmic matrix powering when their shift and length are known. Thus bounded partial quotients and non-periodicity do not imply that the Euclidean trace is incompressible, do not prove that all nine listed algorithmic shortcuts are defeated, and do not imply an $\Omega(\sqrt n)$ lower bound on every computation-tree branch. Those stronger claims are withdrawn pending a separate proof.
 \end{remark}
 
 % ==============================================================================
