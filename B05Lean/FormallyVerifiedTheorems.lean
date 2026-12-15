@@ -906,4 +906,108 @@ theorem ip_packing_parity (m B : Nat) (hm : 1 ≤ m) (hBeven : B % 2 = 0) (hB : 
     rw [Nat.mul_mod, hBeven]; simp
   rw [Nat.add_mod, hBH, Nat.zero_add, Nat.mod_mod]
 
+/-! ### 10. Truth-Table Bit Extraction (Free-Constant Collapse Core) -/
+
+/-- Truth-table integer `P_f = ∑_{y=0}^{N-1} f(y) * 2^y`. -/
+def truthTableInt (f : Nat → Nat) : Nat → Nat
+  | 0 => 0
+  | N + 1 => truthTableInt f N + f N * 2 ^ N
+
+private theorem truthTableInt_lt (f : Nat → Nat) (hf : ∀ y, f y ≤ 1) :
+    ∀ N, truthTableInt f N < 2 ^ N
+  | 0 => by simp [truthTableInt]
+  | N + 1 => by
+    have ih := truthTableInt_lt f hf N
+    have hfn : f N ≤ 1 := hf N
+    have hmul : f N * 2 ^ N ≤ 1 * 2 ^ N := Nat.mul_le_mul_right (2 ^ N) hfn
+    dsimp [truthTableInt]
+    rw [Nat.pow_succ]
+    omega
+
+/-- **Theorem (Free-Constant Collapse Discrete Core)**:
+    For any Boolean function `f : Nat → Nat` (`f y ≤ 1`), `P_f = ∑_{y < N} f(y) 2^y`
+    satisfies `⌊P_f / 2^x⌋ mod 2 = f(x)` for every `0 ≤ x < N`. -/
+theorem truth_table_bit_extract (f : Nat → Nat) (hf : ∀ y, f y ≤ 1) :
+    ∀ (N x : Nat), x < N → (truthTableInt f N / 2 ^ x) % 2 = f x := by
+  intro N
+  induction N with
+  | zero => intro x hx; omega
+  | succ N ih =>
+    intro x hx
+    have hpow_pos : 0 < 2 ^ x := Nat.pow_pos (by omega : 0 < 2)
+    by_cases hEq : x = N
+    · subst hEq
+      dsimp [truthTableInt]
+      have hlt := truthTableInt_lt f hf x
+      rw [Nat.add_comm, Nat.mul_comm (f x) (2 ^ x), Nat.mul_add_div hpow_pos,
+          Nat.div_eq_of_lt hlt, Nat.add_zero]
+      have hfx := hf x
+      omega
+    · have hlt : x < N := by omega
+      have hsplit : N = x + 1 + (N - x - 1) := by omega
+      have hpowN : 2 ^ N = 2 ^ x * (2 * 2 ^ (N - x - 1)) := by
+        calc 2 ^ N = 2 ^ (x + 1 + (N - x - 1)) := congrArg (2 ^ ·) hsplit
+          _ = 2 ^ (x + 1) * 2 ^ (N - x - 1) := Nat.pow_add 2 (x + 1) (N - x - 1)
+          _ = (2 ^ x * 2) * 2 ^ (N - x - 1) := by rw [Nat.pow_succ]
+          _ = 2 ^ x * (2 * 2 ^ (N - x - 1)) := Nat.mul_assoc _ _ _
+      dsimp [truthTableInt]
+      have hrew : truthTableInt f N + f N * 2 ^ N =
+          2 ^ x * (2 * (f N * 2 ^ (N - x - 1))) + truthTableInt f N := by
+        rw [hpowN]; grind
+      rw [hrew, Nat.mul_add_div hpow_pos]
+      have heven : (2 * (f N * 2 ^ (N - x - 1))) % 2 = 0 := by omega
+      rw [Nat.add_mod, heven, Nat.zero_add, Nat.mod_mod]
+      exact ih x hlt
+
+/-! ### 11. Boolean Multilinear Convex-Combination Bound (Parallel Real Linear Floor Core) -/
+
+/-- Scaled multilinear extension `∑_{v ∈ {0,1}^k} Φ(v) ∏_{i < k} (M + (-1)^{v_i} p_i)`. -/
+def multilinearExt (M : Int) (p : Nat → Int) : (k : Nat) → (Nat → Int) → Int
+  | 0, Phi => Phi 0
+  | k + 1, Phi =>
+      (M + p k) * multilinearExt M p k (fun v => Phi v) +
+      (M - p k) * multilinearExt M p k (fun v => Phi (v + 2 ^ k))
+
+/-- **Theorem (Boolean Multilinear Convex-Combination Bound)**:
+    If `M ≥ 0`, `-M ≤ p_i ≤ M` for all `i`, and `-1 ≤ Φ(v) ≤ 1` for all `v`, then
+    `|multilinearExt M p k Phi| ≤ (2 * M)^k`. Dividing by `(2 * M)^k` yields the
+    pointwise `|Φ̃(x)| ≤ 1` bound used in the parallel arbitrary-real linear floor proof. -/
+theorem boolean_convex_combination_bound (M : Int) (p : Nat → Int)
+    (hp : ∀ i, -M ≤ p i ∧ p i ≤ M) :
+    ∀ (k : Nat) (Phi : Nat → Int),
+      (∀ v, -1 ≤ Phi v ∧ Phi v ≤ 1) →
+      -(2 * M) ^ k ≤ multilinearExt M p k Phi ∧ multilinearExt M p k Phi ≤ (2 * M) ^ k := by
+  intro k
+  induction k with
+  | zero =>
+    intro Phi hPhi
+    simpa [multilinearExt] using hPhi 0
+  | succ k ih =>
+    intro Phi hPhi
+    have hL := ih (fun v => Phi v) (fun v => hPhi v)
+    have hR := ih (fun v => Phi (v + 2 ^ k)) (fun v => hPhi (v + 2 ^ k))
+    have hpk := hp k
+    have ha : 0 ≤ M + p k := by omega
+    have hb : 0 ≤ M - p k := by omega
+    let B : Int := (2 * M) ^ k
+    have hL1 : (M + p k) * (-B) ≤ (M + p k) * multilinearExt M p k (fun v => Phi v) :=
+      Int.mul_le_mul_of_nonneg_left hL.1 ha
+    have hL2 : (M + p k) * multilinearExt M p k (fun v => Phi v) ≤ (M + p k) * B :=
+      Int.mul_le_mul_of_nonneg_left hL.2 ha
+    have hR1 : (M - p k) * (-B) ≤ (M - p k) * multilinearExt M p k (fun v => Phi (v + 2 ^ k)) :=
+      Int.mul_le_mul_of_nonneg_left hR.1 hb
+    have hR2 : (M - p k) * multilinearExt M p k (fun v => Phi (v + 2 ^ k)) ≤ (M - p k) * B :=
+      Int.mul_le_mul_of_nonneg_left hR.2 hb
+    have hpow : (2 * M) ^ (k + 1) = (2 * M) * B := by
+      dsimp [B]
+      rw [Int.pow_succ, Int.mul_comm]
+    dsimp [multilinearExt]
+    constructor
+    · have hsum : (M + p k) * (-B) + (M - p k) * (-B) = -((2 * M) ^ (k + 1)) := by
+        rw [hpow]; grind
+      omega
+    · have hsum : (M + p k) * B + (M - p k) * B = (2 * M) ^ (k + 1) := by
+        rw [hpow]; grind
+      omega
+
 end B05Lean

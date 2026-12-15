@@ -62,7 +62,8 @@ Thm.~\ref{thm:divisor-depth-lb}(2) & Unrestricted $\MB$ (Quad.\ \& $\mathrm{PARI
 Thm.~\ref{thm:euclidean-chain-lb} & Unbounded-depth standard Euclidean chains & $T_B(n)=\Omega(\log n)$ & Sec.~\ref{sec:nested} \\
 Thm.~\ref{thm:idem-direct-lb} & Direct $\IDEM_n$ full output (depth $r$) & $\log_2 n\le C(T+1)2^r$ & Sec.~\ref{sec:nested} \\
 Thms.~\ref{thm:barrier}, \ref{thm:pure-caseB-blowup}, \ref{thm:p02-reversed-jet-blowup} & Stabilization / Pure Case-B / Reversed-Jet & $2^{\Omega(T^2)}$ modulus \& jet blow-up & Sec.~\ref{sec:barrier} \\
-Thms.~\ref{thm:parity-lb}--\ref{thm:parity-ub} & $\mathrm{PARITY}_n$ restricted LB \& unrestricted UB & $2\sqrt{\log_2 n}-O(1)\le T_B\le O(\sqrt{n})$ & Sec.~\ref{sec:parity} \\
+Thms.~\ref{thm:parity-lb}--\ref{thm:parity-ub} & $\mathrm{PARITY}_n$ restricted LB, real-floor LB \& UB & $\Omega(n/\log n)$ (parallel real), $\Omega(\sqrt{n})$ (adaptive real), $O(\sqrt{n})$ UB & Sec.~\ref{sec:parity} \\
+Thm.~\ref{thm:free-constant-collapse} & Non-uniform $\MB$ with free integer constants & $O(1)$ for every Boolean $f$ (constant-oblivious barrier) & Sec.~\ref{sec:parity} \\
 Thms.~\ref{thm:tm-sandwich-log-recovery}--\ref{thm:tm-unknown-shift-recovery} & Fixed \& coupled-shift Thue--Morse sandwiches & Direct $O(\log n)$ recovery algorithms & App.~\ref{app:tm-sandwich} \\
 \bottomrule
 \end{tabular}
@@ -615,21 +616,55 @@ On every regular cell the output sign is constant and the cell is an interval in
 
 \end{proof}
 
-\begin{remark}[Parallel arbitrary-real linear floors remain open]\label{rem:parallel-linear-floor-open}
-The earlier draft asserted that every Boolean combination of
-$k$ parallel bits
-$\lfloor\alpha_i x+\beta_i\rfloor\bmod2$ with non-negligible
-correlation with $\mathrm{PARITY}_n$ must have
-$k=\Omega(n/\log n)$. The draft supplied only a simultaneous
-Dirichlet-approximation and Beurling--Selberg outline: it did not
-quantify the exceptional inputs near the floor discontinuities
-uniformly over arbitrary real $\alpha_i,\beta_i$, and it did not
-define the claimed correlation threshold. The outline is therefore
-not a proof. We withdraw that lower-bound claim. The interval
-Gel'fond estimate above is proved, but by itself it does not imply
-the parallel-linear-floor statement. No lower bound for this
-subclass is claimed here.
-\end{remark}
+\begin{theorem}[Parallel arbitrary-real linear floors and adaptive linear-floor trees; Lean core~\texttt{boolean\_convex\_combination\_bound}]\label{thm:parallel-linear-floor}
+Let $\eta=\frac14\log_2(27/16)\approx0.188722$. For every $n\ge1$, $k\ge1$, arbitrary real parameters $\alpha_1,\dots,\alpha_k,\beta_1,\dots,\beta_k\in\mathbb R$, and arbitrary Boolean function $\Phi:\{0,1\}^k\to\{\pm1\}$, write $b_j(x):=\lfloor\alpha_j x+\beta_j\rfloor\bmod2$.
+\begin{enumerate}
+\item \emph{(Parallel arbitrary-real linear floors.)} If
+\[
+\left|\frac{1}{2^n}\sum_{x=0}^{2^n-1}(-1)^{s_2(x)}\,\Phi\bigl(b_1(x),\dots,b_k(x)\bigr)\right|\ge\rho>0,
+\]
+then
+\[
+\eta n\le k\log_2\!\left(\frac{C_0(k+2)}{\rho}\right)+O\!\left(\log\frac{k+2}{\rho}\right)
+\]
+for an absolute constant $C_0>0$. In particular, for any fixed correlation $\rho>0$ (including exact computation $\rho=1$), $k=\Omega(n/\log n)$.
+\item \emph{(Adaptive arbitrary-real linear-floor decision trees.)} Any depth-$T$ adaptive ternary decision tree that computes $\mathrm{PARITY}_n(x)$ using arbitrary-real linear floor bits $\lfloor\alpha_t x+\beta_t\rfloor\bmod2$ (with parameters $(\alpha_t,\beta_t)\in\mathbb R^2$ chosen adaptively at every node) and arbitrary degree-$2^T$ polynomial comparisons satisfies
+\[
+T\ge\sqrt{\frac{\eta}{\log_2 3}}\,\sqrt{n}-O(\log n)\approx 0.345\sqrt{n}.
+\]
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+\emph{(1)} Put $\gamma_j:=\alpha_j/2$, $\delta_j:=\beta_j/2$, $t_j(x):=\gamma_j x+\delta_j$, and $g(t):=(-1)^{\lfloor 2t\rfloor}$, so $(-1)^{b_j(x)}=g(t_j(x))$. Set $M:=\lceil 40k/\rho\rceil$ and partition $\{1,\dots,k\}$ into:
+\begin{itemize}
+\item \emph{Major arcs} ($j\in\mathcal J_2$, $|\mathcal J_2|=k_2$): there exists $h_j\in\{1,\dots,M\}$ with $\|h_j\gamma_j\|<M/2^n$, where $\|u\|:=\min_{m\in\mathbb Z}|u-m|$;
+\item \emph{Minor arcs} ($j\in\mathcal J_1$, $|\mathcal J_1|=k_1$): $\|h\gamma_j\|\ge M/2^n$ for all $h\in\{1,\dots,M\}$.
+\end{itemize}
+
+For each $j\in\mathcal J_2$, write $h_j\gamma_j=a_j+\varepsilon_j$ ($a_j\in\mathbb Z$, $|\varepsilon_j|<M/2^n$). On each residue class $x=r+h_j u$, the term $2a_j u$ is even, so $b_j(x)=\lfloor 2a_j r/h_j+2\delta_j+(2\varepsilon_j/h_j)x\rfloor\bmod2$. As $x$ traverses $[0,2^n)$, the linear drift $(2\varepsilon_j/h_j)x$ spans length $<2M/h_j\le2M$, hence crosses at most $2M$ integers and changes $b_j(x)$ at most $2M$ times. Putting $L:=\operatorname{lcm}_{j\in\mathcal J_2}h_j\le M^{k_2}$ and intersecting the $k_2$ partitions splits $[0,2^n)$ into $K_2\le M^{k_2}(2k_2M+1)$ disjoint cells $C=I_C\cap(r_C+L\mathbb Z)$ on each of which all major-arc bits are constant; let $\Phi_C:\{0,1\}^{k_1}\to\{\pm1\}$ be the induced Boolean function of the minor-arc bits on $C$.
+
+For each $j\in\mathcal J_1$, define the discontinuity neighborhood $E_j:=\{x\in[0,2^n):\operatorname{dist}(t_j(x),\tfrac12\mathbb Z)\le\delta\}$ with $\delta:=\frac{1}{4M}$. Let $\Delta_M(t):=\frac1M(\sin(\pi Mt)/\sin(\pi t))^2=\sum_{|h|<M}(1-|h|/M)e(ht)\ge0$ be the Fej\'er kernel. For $|t|\le\delta$, $\sin(\pi M|t|)\ge 2\sqrt2 M|t|$ and $|\sin(\pi t)|\le\pi|t|$, giving $\Delta_M(t)\ge\frac{8}{\pi^2}M>\frac45M$. Thus $\mathbf 1_{\operatorname{dist}(t,\frac12\mathbb Z)\le\delta}\le\frac{5}{4M}(\Delta_M(t)+\Delta_M(t-\frac12))=\frac{5}{2M}\sum_{|h|<M,\,2\mid h}(1-|h|/M)e(ht)$. Summing over $x\in[0,2^n)$ and using $|\sum_{x=0}^{2^n-1}e(h\gamma_j x)|\le\frac{1}{2\|h\gamma_j\|}\le\frac{2^n}{2M}$ for $1\le|h|<M$ yields $|E_j|\le\frac{5}{2M}(2^n+2^n)=\frac{5}{M}2^n$. Hence $E:=\bigcup_{j\in\mathcal J_1}E_j$ satisfies $|E|\le\frac{5k_1}{M}2^n\le\frac{\rho}{8}2^n$.
+
+Next, for $r\ge1$, let $K_r(u):=\frac{4^r}{\binom{2r}{r}}\cos^{2r}(\pi u)=\sum_{|h|\le r}\frac{\binom{2r}{r+h}}{\binom{2r}{r}}e(hu)\ge0$ (so $\int_0^1 K_r=1$ and $\widehat{K_r}(h)\in[0,1]$) and set $P:=g*K_r$. Then: (i)~$|P(t)|\le1$ everywhere; (ii)~$\|\widehat P\|_1\le\frac{4}{\pi}\sum_{1\le h\le r}\frac{1}{h}\le2\ln(r+2)$; and (iii)~for $\operatorname{dist}(t,\frac12\mathbb Z)>\delta$, using $\binom{2r}{r}\ge\frac{4^r}{2\sqrt r}$ and $\cos(\pi u)\le e^{-\pi^2 u^2/2}$, we have $|P(t)-g(t)|\le 2\int_{\delta\le|u|\le1/2}K_r(u)\,du\le 4\sqrt r\,e^{-r\pi^2\delta^2}$. Choose $r=\Theta(M^2\log(M+2))$ so that $4\sqrt r\,e^{-r\pi^2\delta^2}\le\varepsilon:=\frac{\rho}{4(k+1)}$.
+
+On each cell $C$, define the trigonometric polynomial
+\[
+\widetilde\Phi_C(x)
+:=\sum_{S\subseteq\mathcal J_1}\widehat{\Phi_C}(S)\prod_{i\in S}P(t_i(x))
+=\sum_{v\in\{0,1\}^{k_1}}\Phi_C(v)\prod_{i\in\mathcal J_1}\frac{1+(-1)^{v_i}P(t_i(x))}{2}.
+\]
+Because $P(t)\in[-1,1]$ everywhere, the product weights form a probability distribution on $\{0,1\}^{k_1}$, so $|\widetilde\Phi_C(x)|\le1$ for \emph{every} $x\in\mathbb R$ (Lean discrete core~\texttt{boolean\_convex\_combination\_bound}). Consequently, on $x\in E$ we have $|\Phi(x)-\widetilde\Phi_C(x)|\le2$, contributing at most $2|E|\le\frac{\rho}{4}2^n$. On $x\notin E$, the product distribution differs from the point mass at $b_{\mathcal J_1}(x)$ in total variation distance by at most $\sum_{i\in\mathcal J_1}\frac12|g(t_i(x))-P(t_i(x))|\le\frac{k_1\varepsilon}{2}$, so $|\Phi(x)-\widetilde\Phi_C(x)|\le k_1\varepsilon\le\frac{\rho}{4}$.
+
+Finally, expanding $\widetilde\Phi_C$ in its Walsh--Fourier representation ($\sum_S|\widehat{\Phi_C}(S)|\le 2^{k_1/2}$), representing $\mathbf 1_{x\equiv r_C\pmod L}$ with Fourier $\ell^1$ norm $1$, and applying Lemma~\ref{lem:gelfond-interval} to each of the $K_2$ cells gives
+\[
+\rho\,2^n
+\le\frac{\rho}{2}2^n
++5.4\,K_2\,2^{k_1/2}\bigl(2\ln(r+2)\bigr)^{k_1}\,2^{n(1-\eta)}.
+\]
+Subtracting $\frac{\rho}{2}2^n$ and taking base-$2$ logarithms yields $\eta n\le k_2\log_2 M+k_1\log_2(2\sqrt2\ln(r+2))+O(\log((k+2)/\rho))\le k\log_2(C_0(k+2)/\rho)+O(\log((k+2)/\rho))$.
+
+\emph{(2)} A depth-$T$ ternary tree has at most $3^T$ leaves, partitioning $[0,2^n)$ into monochromatic sets $S_\ell$. By pigeonhole, some leaf $\ell^*$ satisfies $|\sum_{x\in S_{\ell^*}}(-1)^{s_2(x)}|\ge 3^{-T}2^n$. Along path $\ell^*$, the at most $T$ degree-$2^T$ polynomial comparisons split $[0,2^n)$ into at most $T2^T+1$ intervals, and the at most $k\le T$ linear-floor outcomes fix a single pattern $v^*\in\{0,1\}^k$. Repeating the proof of part~(1) for the indicator $\Psi(b)=\mathbf 1_{b=v^*}\in\{0,1\}$ (whose multilinear extension $\prod_{i\in\mathcal J_1}\frac{1+(-1)^{v_i^*}P(t_i(x))}{2}$ lies in $[0,1]$ everywhere and has Walsh--Fourier $\ell^1$ norm $1$) on each of the at most $T2^T+1$ intervals with $\rho=3^{-T}$ and $M=\lceil 40T\cdot 3^T\rceil$ gives $\eta n\le k_2\log_2 M+O(T\log T)\le(\log_2 3)T^2+O(T\log T)$, whence $T\ge\sqrt{\eta/\log_2 3}\,\sqrt{n}-O(\log n)$.
+\end{proof}
 
 \begin{remark}[Scope of the branchwise hybrid argument]
 The modulus is path-dependent and is used only to describe one
@@ -805,6 +840,13 @@ O(\log n+b+n/b)=O(\sqrt n).
 \]
 
 For (2), writing $x(2^n-1)=(x-1)2^n+(2^n-x)$ with $0<2^n-x<2^n$ immediately gives $\lfloor x(2^n-1)/2^n\rfloor=x-1$.
+\end{proof}
+
+\begin{theorem}[Free-constant collapse and constant-oblivious barrier; Lean core~\texttt{truth\_table\_bit\_extract}]\label{thm:free-constant-collapse}
+In non-uniform $\MB$ augmented with arbitrary $n$-dependent integer constants supplied at unit cost (same operation set $\{+,-,\times,<,=,>,\lfloor u/v\rfloor,\mathrm{div}_{\mathrm{exact}}\}$), \emph{every} Boolean function $f:\{0,1\}^n\to\{0,1\}$ (including $\mathrm{PARITY}_n$, integer factorization, and arbitrary random functions) is computable in $O(1)$ operations (an absolute constant independent of $n$). Consequently, no lower-bound technique that remains valid under free $n$-dependent integer constants—including pure algebraic-degree bounds, Milnor--Thom semi-algebraic component counts without height bounds, sign-rank, and two-party communication complexity—can prove any $\omega(1)$ lower bound for $\mathrm{PARITY}_n$ in $\MB$.
+\end{theorem}
+\begin{proof}
+Set $J=2^n$ (for $n\ge2$; $n=1$ is trivial) and supply as free constants the truth-table integer $P_f:=\sum_{y=0}^{2^n-1}f(y)2^y$ together with the S35 parameters $(Q_1,Q_2,Z,W,J)$ of Lemma~\ref{lem:s35}. On input $x\in\{0,\dots,2^n-1\}$, Lemma~\ref{lem:s35} computes $2^x$ in $O(1)$ $\MB$ operations (four remainders and one rounding division). Computing $q:=\lfloor P_f/2^x\rfloor$ and outputting $q-2\lfloor q/2\rfloor$ takes four additional operations and equals $f(x)$ identically (Lean~\texttt{truth\_table\_bit\_extract}). Notice the sharp phase transition against Theorem~\ref{thm:parallel-linear-floor}(2): even arbitrary real constants with adaptive linear (constant-divisor) floors require $\Omega(\sqrt n)$ steps for $\mathrm{PARITY}_n$, whereas variable-divisor floors ($\operatorname{rem}_{Z-x}(Q_a)$ in Lemma~\ref{lem:s35}) combined with free integer constants collapse complexity to $O(1)$.
 \end{proof}
 
 \begin{remark}[Verification scope of the parity upper-bound construction]
@@ -994,7 +1036,7 @@ The repository includes experiments with lacunary bounded-quotient words and the
 \section{Machine Verification in Lean~4 and Open Frontier}\label{sec:lean}
 % ==============================================================================
 
-The repository contains $10$ Lean~4.36.0 modules ($119$ public theorems in total) with \emph{zero external dependencies}; CI builds the entire library, checks for zero \texttt{sorry}, and runs \texttt{\#print axioms} on $64$ core declarations across all $10$ modules (confirming zero \texttt{sorryAx} and only standard Lean kernel axioms). These formalizations machine-check the exact algebraic identities, mathematical floor stabilization (\texttt{Int.fdiv}), uniform even-prefix scale selection, four primitive GCD extractions, Thue--Morse all-interval cancellation, inner-product base-digit packing, witness theorems, valuation/ideal transition rules, and counterexamples listed below; the asymptotic complexity proofs (Theorems~\ref{thm:divisor-depth-lb}--\ref{thm:idem-direct-lb}, \ref{thm:parity-lb}--\ref{thm:parity-ub}) are analytic and verified by exact-arithmetic Python test suites.
+The repository contains $10$ Lean~4.36.0 modules ($121$ public theorems in total) with \emph{zero external dependencies}; CI builds the entire library, checks for zero \texttt{sorry}, and runs \texttt{\#print axioms} on $66$ core declarations across all $10$ modules (confirming zero \texttt{sorryAx} and only standard Lean kernel axioms). These formalizations machine-check the exact algebraic identities, mathematical floor stabilization (\texttt{Int.fdiv}), uniform even-prefix scale selection, four primitive GCD extractions, Thue--Morse all-interval cancellation, inner-product base-digit packing, truth-table bit extraction, Boolean multilinear convex-combination bounds, witness theorems, valuation/ideal transition rules, and counterexamples listed below; the asymptotic complexity proofs (Theorems~\ref{thm:divisor-depth-lb}--\ref{thm:idem-direct-lb}, \ref{thm:parity-lb}--\ref{thm:free-constant-collapse}) are analytic and verified by exact-arithmetic Python test suites.
 
 \begin{center}
 \begin{tabular}{@{}lll@{}}
@@ -1010,7 +1052,7 @@ Lean~4 Module & Key Axiom-Audited Theorems & Paper Reference \\
 \texttt{S227\_BarrierInvariants.lean} & \texttt{s225\_line1009\_counterexample}, \texttt{s227\_consecutive\_gcd}, \texttt{s234\_primitivity\_invariant}, \texttt{s202\_exact\_freeze} & Theorem~\ref{thm:upper} \\
 \texttt{Step1ParityAndCarry.lean} & \texttt{batch\_legendre\_carry\_cancellation}, \texttt{tmTable\_bit}, \texttt{mul\_free\_affine\_tail\_freeze}, \texttt{popcount\_mul\_pow2\_sub\_one} & Thms.~\ref{thm:divisor-depth-lb}, \ref{thm:parity-lb}--\ref{thm:parity-ub} \\
 \texttt{AuditClosures.lean} & \texttt{square\_witness\_between\_consec\_squares}, \texttt{idem\_gcd\_coprime\_iff}, \texttt{idem\_lower/upper\_shear\_coords}, \texttt{round6\_four\_remainder\_identities}, \texttt{pure\_caseB\_remainder\_powering}, \texttt{p02\_chained\_quotient\_step}, \texttt{factor\_sensitive\_exponent\_bound} & Thms.~\ref{thm:pure-caseB-blowup}--\ref{thm:idem-direct-lb}, Sec.~\ref{sec:lean} \\
-\texttt{FormallyVerifiedTheorems.lean} & \texttt{floor\_poly\_stabilize\_on\_multiples}, \texttt{uniform\_even\_prefix\_scale}, \texttt{four\_gcd\_extractions}, \texttt{constant\_divisor\_floor\_freeze}, \texttt{pure\_caseB\_necessary\_period}, \texttt{tmSign\_interval\_bound}, \texttt{vh\_exact\_div}, \texttt{vh\_floor\_unit\_divisor\_iff}, \texttt{ip\_packing\_parity} & Lemma~\ref{lem:ip-packing}, Secs.~\ref{sec:nested} \& \ref{sec:parity}--\ref{sec:lean} \\
+\texttt{FormallyVerifiedTheorems.lean} & \texttt{floor\_poly\_stabilize\_on\_multiples}, \texttt{uniform\_even\_prefix\_scale}, \texttt{four\_gcd\_extractions}, \texttt{constant\_divisor\_floor\_freeze}, \texttt{pure\_caseB\_necessary\_period}, \texttt{tmSign\_interval\_bound}, \texttt{vh\_exact\_div}, \texttt{vh\_floor\_unit\_divisor\_iff}, \texttt{ip\_packing\_parity}, \texttt{truth\_table\_bit\_extract}, \texttt{boolean\_convex\_combination\_bound} & Lemma~\ref{lem:ip-packing}, Thms.~\ref{thm:parallel-linear-floor} \& \ref{thm:free-constant-collapse}, Secs.~\ref{sec:nested} \& \ref{sec:parity}--\ref{sec:lean} \\
 \bottomrule
 \end{tabular}
 \end{center}

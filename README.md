@@ -28,8 +28,8 @@ This repository accompanies the paper ***The MST (1991) Stabilization Barrier, N
    - **Standard Euclidean chains (Section 4.1):** Unbounded-depth standard Euclidean remainder chains (with bounded outside floor depth) require $T = \Omega(\log n)$.
    - **Direct $\mathrm{IDEM}_n$ full-output bound (Section 4.1):** On fixed-discriminant $\mathrm{IDEM}_n$ inputs, $\log_2 n \le C(T+1)2^r$ (giving $\Omega_r(\log n)$ for bounded $r$ and unconditional $\Omega(\log\log n)$ without depth restriction). The earlier Mansour GCD-generator transfer is **withdrawn** ([`research/structured_gcd_bridge.md`](research/structured_gcd_bridge.md); counterexample $(9,2)\mapsto(83,9)$ and $O(1)$ promise coprimality $\gcd(a,b)=1 \iff b\mid(a-1)$ are Lean-checked).
    - **Exact obstructions isolating the unrestricted frontier:** Fixed-shift and coupled unknown-shift Thue–Morse sandwiches admit $O(\log n)$ recovery; four floor-remainder identities extract $(Vh,Ub,Ug,Va)$; a strictly Case-B remainder-powering chain forces necessary period $\log_2 L \ge 2^{\Omega(T^2)}$; and a strictly chained non-exact floor quotient sequence with uniform large degree drops $e_i = D-1$ drives the reversed-jet $[t^1]$ coefficient to bitlength $2^{\Omega(T^2)}$ in depth $O(T)$, refuting an unconditional $2^{O(T)}$ reversed-jet innovation bound.
-3. **Unconditional & restricted parity bounds (`Section 7`):** Section 4.1 gives an unconditional $T_B(\mathrm{PARITY}_n) \ge 2\sqrt{\log_2 n} - O(1)$ lower bound, while Theorem 7.2 (via the uniform S35 power-lookup Lemma 7.5) proves an unconditional $O(\sqrt n)$ upper bound. Theorem 7.1 gives non-stabilizing lower bounds for $\{+,-,\times,<,=,>\}$ ($n/\log_2 6 - O(\log n)$), branchwise bounded small-divisor/small-quotient trees, and multiplication-free $\mathcal{M}_B$ ($\ge \log_2 n - O(1)$). The earlier parallel arbitrary-real linear-floor $\Omega(n/\log n)$ claim remains **withdrawn**.
-4. **Machine-checked Lean 4.36.0 library:** **10** standalone zero-dependency modules (**119** public theorems) compile with zero `sorry`, and CI runs `#print axioms` on **64 core declarations** across all 10 modules (verifying zero `sorryAx`). The Lean library formalizes the algebraic, witness, valuation, and counterexample cores; the asymptotic complexity proofs remain analytic and are backed by exact-arithmetic Python test suites.
+3. **Unconditional, real-floor, and constant-oblivious parity bounds (`Section 5`):** Section 3 gives an unconditional $T_B(\mathrm{PARITY}_n) \ge 2\sqrt{\log_2 n} - O(1)$ lower bound, while Theorem 5.3 (via the uniform S35 power-lookup Lemma 5.3) proves an unconditional $O(\sqrt n)$ upper bound. Theorem 5.1 gives non-stabilizing lower bounds for $\{+,-,\times,<,=,>\}$ ($n/\log_2 6 - O(\log n)$), branchwise bounded small-divisor/small-quotient trees, and multiplication-free $\mathcal{M}_B$ ($\ge \log_2 n - O(1)$). **Theorem 5.2** now rigorously closes the previously open **parallel arbitrary-real linear-floor** problem with $k = \Omega(n/\log n)$ (via a Major/Minor-arc + Fejér/cosine-kernel + Boolean convex-combination proof) and extends it to $T \ge 0.345\sqrt{n}$ for **adaptive** arbitrary-real linear-floor decision trees. Contrasting this, **Theorem 5.4 (Free-Constant Collapse)** proves that with free $n$-dependent integer constants, *every* Boolean function is computable in $O(1)$ $\mathcal{M}_B$ steps via S35, establishing an absolute barrier against all constant-oblivious lower-bound methods.
+4. **Machine-checked Lean 4.36.0 library:** **10** standalone zero-dependency modules (**121** public theorems) compile with zero `sorry`, and CI runs `#print axioms` on **66 core declarations** across all 10 modules (verifying zero `sorryAx`). The Lean library formalizes the algebraic, witness, valuation, truth-table extraction, multilinear convex-combination, and counterexample cores; the asymptotic complexity proofs remain analytic and are backed by exact-arithmetic Python test suites.
 
 ---
 
@@ -61,7 +61,8 @@ flowchart LR
 | **Twin identities** (`S233, S237`) | **Algebraic examples** | Exact twin identity, CRT congruences, Pell-6 example; universal $N^{1/3}-1$ separation withdrawn via $N=2(2k+1)$ counterexample | Lean 4 + Python |
 | **Circuit calibration** | **Conditional** | IDEM-specific TC lower bound would imply $\Omega(\sqrt n)$ under stated compilation hypothesis | Conditional derivation |
 | **Consecutive-remainder & $p$-adic invariants** | **Algorithmic (`Section 6`)** | Normalized consecutive-remainder GCD recovery and $p$-adic valuation stripping; Thue–Morse hard-core claim withdrawn | Lean 4 + Python |
-| **Theorem 7.1** (`S239–240`) | **Restricted parity** | $\{+,-,\times,<,=,>\}$ ($n/\log_2 6 - O(\log n)$), branchwise small-gate hybrid, multiplication-free ($\ge \log_2 n - O(1)$); parallel real-linear claim withdrawn | Analytic + Lean helpers + Python |
+| **Parallel & adaptive real linear floors** | **Proved (`Section 5`)** | Arbitrary-real parallel linear floors require $k = \Omega(n/\log n)$; adaptive arbitrary-real linear-floor trees with degree-$2^T$ comparisons require $T \ge 0.345\sqrt{n}$ | Analytic + Lean core + Python |
+| **Free-constant collapse** | **Proved barrier (`Section 5`)** | Free $n$-dependent integer constants collapse every Boolean function to $O(1)$ $\mathcal{M}_B$ steps via S35 (rules out all constant-oblivious lower-bound methods) | Analytic + Lean core + Python |
 | **Theorem 7.2** (`S242`) | **Proved upper bound** | Uniform S35 lemma proves unconditional $O(\sqrt n)$ $\mathcal{M}_B$ parity algorithm + Batch-Legendre carry cancellation | Analytic + Lean helpers + Python |
 | **Theorem 7.3** (`S241`) | **General identity + finite data** | Gowers degeneracy bound; parameterized IP packing ($2^{m/2}$ sign-rank); finite $n=12$ spectral experiments | Analytic + Python |
 | **Unrestricted $\Omega(\log n)$ conjecture** | **Open (`Section 4.1`)** | Unrestricted $\mathcal{M}_B$ (unbounded divisor depth + reused dividends + hidden-factor $\mathrm{div}_{\mathrm{exact}}$ cancellation) remains open | Open Problem |
@@ -73,10 +74,10 @@ flowchart LR
 
 ## Lean 4 Formalization
 
-All **10 Lean 4.36.0 modules** (**119** public theorems) sit at the repository root and compile with **zero external dependencies** (no Mathlib required). CI builds the entire library, checks for zero `sorry`, and runs `#print axioms` on **64 core declarations** across all 10 modules (zero `sorryAx`).
+All **10 Lean 4.36.0 modules** (**121** public theorems) sit at the repository root and compile with **zero external dependencies** (no Mathlib required). CI builds the entire library, checks for zero `sorry`, and runs `#print axioms` on **66 core declarations** across all 10 modules (zero `sorryAx`).
 
 <details>
-<summary><b>Click to expand: Paper-to-Lean-4 Traceability Matrix (10 modules, 64 CI axiom-audited declarations)</b></summary>
+<summary><b>Click to expand: Paper-to-Lean-4 Traceability Matrix (10 modules, 66 CI axiom-audited declarations)</b></summary>
 
 | Paper Reference | Lean 4 Module | Key Axiom-Audited Declarations |
 | :--- | :--- | :--- |
@@ -89,7 +90,7 @@ All **10 Lean 4.36.0 modules** (**119** public theorems) sit at the repository r
 | Theorem 6.1 | [`B05Lean/S227_BarrierInvariants.lean`](B05Lean/S227_BarrierInvariants.lean) | `s225_line1009_counterexample`, `s227_consecutive_gcd`, `s234_primitivity_invariant`, `s202_exact_freeze` |
 | Sec. 4.1, Thms. 7.1–7.2 | [`B05Lean/Step1ParityAndCarry.lean`](B05Lean/Step1ParityAndCarry.lean) | `batch_legendre_carry_cancellation`, `tmSign_pair_cancel`, `tmSign_three_consec_bound`, `tmSign_interval_witness`, `tmTable_bit`, `mul_free_affine_tail_freeze`, `popcount_mul_pow2_sub_one` |
 | Sec. 4 & Sec. 8 | [`B05Lean/AuditClosures.lean`](B05Lean/AuditClosures.lean) | `square_witness_between_consec_squares`, `idem_gcd_coprime_iff`, `gcd_lift_direction_counterexample`, `idem_lower_shear_coords`, `idem_upper_shear_coords`, `idem_grid_chart_det`, `idem_col_scale_invariance`, `round6_four_remainder_identities`, `pure_caseB_remainder_powering`, `pure_caseB_even_plus_powering`, `p02_chained_quotient_step`, `modelB_register_growth`, `factor_sensitive_exponent_bound` |
-| Secs. 4, 7 & 8 | [`B05Lean/FormallyVerifiedTheorems.lean`](B05Lean/FormallyVerifiedTheorems.lean) | `floor_poly_stabilize_on_multiples`, `square_witness_not_perfect_square`, `parity_witness_opposite_parity`, `am_gm_four_mul_le_sq`, `uniform_even_prefix_scale`, `four_gcd_extractions`, `constant_divisor_floor_freeze`, `pure_caseB_floor_reduction`, `pure_caseB_necessary_period`, `tmSign_interval_bound`, `vh_exact_div`, `vh_floor_both_in_ideal`, `vh_floor_unit_divisor_iff`, `vh_floor_nonideal_num`, `ip_packing_parity` |
+| Secs. 3, 5 & 7 | [`B05Lean/FormallyVerifiedTheorems.lean`](B05Lean/FormallyVerifiedTheorems.lean) | `floor_poly_stabilize_on_multiples`, `square_witness_not_perfect_square`, `parity_witness_opposite_parity`, `am_gm_four_mul_le_sq`, `uniform_even_prefix_scale`, `four_gcd_extractions`, `constant_divisor_floor_freeze`, `pure_caseB_floor_reduction`, `pure_caseB_necessary_period`, `tmSign_interval_bound`, `vh_exact_div`, `vh_floor_both_in_ideal`, `vh_floor_unit_divisor_iff`, `vh_floor_nonideal_num`, `ip_packing_parity`, `truth_table_bit_extract`, `boolean_convex_combination_bound` |
 
 </details>
 
@@ -110,6 +111,7 @@ python verification/verify_b05_s226_s229.py
 python verification/verify_round3_tomography.py
 python verification/verify_s237_s238_sandwich.py
 python verification/verify_step1_parity_master.py
+python verification/verify_routeB_parity_theorems.py
 python verification/probe_step1_round2_rigidity.py
 python verification/test_repair_regressions.py
 python verification/verify_mst.py
