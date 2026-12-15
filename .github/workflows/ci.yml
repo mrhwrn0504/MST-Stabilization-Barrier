@@ -20,7 +20,7 @@ jobs:
         run: |
           lake build 2>&1 | tee build.log
           ! grep -q "uses 'sorry'" build.log
-      - name: Audit axioms on all 66 core theorems (zero sorryAx check)
+      - name: Audit axioms on all 68 core theorems (zero sorryAx check)
         run: |
           lake env lean --stdin <<'EOF' | tee axioms.log
           import B05Lean
@@ -90,6 +90,8 @@ jobs:
           #print axioms B05Lean.ip_packing_parity
           #print axioms B05Lean.truth_table_bit_extract
           #print axioms B05Lean.boolean_convex_combination_bound
+          #print axioms B05Lean.idem_grid_chart_size_bound
+          #print axioms B05Lean.idem_right_shear_mod_h
           EOF
           ! grep -q "sorryAx" axioms.log
 
@@ -112,6 +114,7 @@ jobs:
           python verification/verify_s237_s238_sandwich.py
           python verification/verify_step1_parity_master.py
           python verification/verify_routeB_parity_theorems.py
+          python verification/verify_routeC_ideal_entry.py
           python verification/probe_step1_round2_rigidity.py
           python verification/test_repair_regressions.py
           python verification/verify_mst.py

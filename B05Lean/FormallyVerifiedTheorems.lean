@@ -1010,4 +1010,81 @@ theorem boolean_convex_combination_bound (M : Int) (p : Nat → Int)
         rw [hpow]; grind
       omega
 
+/-! ### 12. Route C: Exact-Division-Only `IDEM_n` Chart Bound & Right-Shear Ideal Core -/
+
+/-- **Theorem (Grid-Chart Size Bound for Floor-Free Exact-Division-Only `IDEM_n`)**:
+    On the `SL_2` chart `M_0(u,v,z) = [[1+uv, u+z(1+uv)], [v, 1+vz]]` with `1 ≤ u, v, z ≤ S`,
+    the coordinates `(N_0, E_0, R_0)` satisfy `E_0^2 = E_0 + N_0 * R_0` and
+    `N_0 ≤ 6 * S^5`, `E_0 ≤ 6 * S^5`, `R_0 ≤ 6 * S^5`. -/
+theorem idem_grid_chart_size_bound (u v z S : Nat)
+    (hu1 : 1 ≤ u) (hu : u ≤ S) (hv : v ≤ S) (hz : z ≤ S) :
+    let h0 := 1 + u * v
+    let g0 := u + z * h0
+    let a0 := v
+    let b0 := 1 + v * z
+    let N0 := h0 * g0
+    let E0 := h0 * b0
+    let R0 := a0 * b0
+    E0 * E0 = E0 + N0 * R0 ∧ N0 ≤ 6 * S ^ 5 ∧ E0 ≤ 6 * S ^ 5 ∧ R0 ≤ 6 * S ^ 5 := by
+  dsimp only
+  have hS : 1 ≤ S := by omega
+  have hS2 : 1 ≤ S * S := Nat.mul_pos hS hS
+  have hS3 : 1 ≤ S * S * S := Nat.mul_pos hS2 hS
+  have huv : u * v ≤ S * S := Nat.mul_le_mul hu hv
+  have hvz : v * z ≤ S * S := Nat.mul_le_mul hv hz
+  have hh0 : 1 + u * v ≤ 2 * (S * S) := by omega
+  have hzh0 : z * (1 + u * v) ≤ S * (2 * (S * S)) := Nat.mul_le_mul hz hh0
+  have huS3 : u ≤ S * (S * S) := by
+    calc u ≤ S := hu
+      _ = S * 1 := (Nat.mul_one S).symm
+      _ ≤ S * (S * S) := Nat.mul_le_mul_left S hS2
+  have hg0 : u + z * (1 + u * v) ≤ 3 * (S * S * S) := by
+    have : S * (2 * (S * S)) = 2 * (S * S * S) := by grind
+    have : S * (S * S) = S * S * S := by grind
+    omega
+  have hb0 : 1 + v * z ≤ 2 * (S * S) := by omega
+  have hN0 : (1 + u * v) * (u + z * (1 + u * v)) ≤ 6 * S ^ 5 := by
+    have hmul := Nat.mul_le_mul hh0 hg0
+    have hpow : 2 * (S * S) * (3 * (S * S * S)) = 6 * S ^ 5 := by grind
+    omega
+  have hE0 : (1 + u * v) * (1 + v * z) ≤ 6 * S ^ 5 := by
+    have hmul := Nat.mul_le_mul hh0 hb0
+    have h4 : 2 * (S * S) * (2 * (S * S)) = 4 * (S * S * S * S) := by grind
+    have hS4 : S * S * S * S ≤ S ^ 5 := by
+      have h5 : S ^ 5 = (S * S * S * S) * S := by grind
+      calc S * S * S * S = (S * S * S * S) * 1 := (Nat.mul_one _).symm
+        _ ≤ (S * S * S * S) * S := Nat.mul_le_mul_left _ hS
+        _ = S ^ 5 := h5.symm
+    omega
+  have hR0 : v * (1 + v * z) ≤ 6 * S ^ 5 := by
+    have hmul := Nat.mul_le_mul hv hb0
+    have h2 : S * (2 * (S * S)) = 2 * (S * S * S) := by grind
+    have hS35 : S * S * S ≤ S ^ 5 := by
+      have h5 : S ^ 5 = (S * S * S) * (S * S) := by grind
+      calc S * S * S = (S * S * S) * 1 := (Nat.mul_one _).symm
+        _ ≤ (S * S * S) * (S * S) := Nat.mul_le_mul_left _ hS2
+        _ = S ^ 5 := h5.symm
+    omega
+  refine ⟨?_, hN0, hE0, hR0⟩
+  grind
+
+/-- **Theorem (Right-Column Shear Ideal Identities)**:
+    For any `SL_2` matrix `(h, g0; a0, b0)` (`h * b0 - g0 * a0 = 1`), the right-column shear
+    `M(K) = (h, g0 + K * h; a0, b0 + K * a0)` preserves determinant `1`, satisfies
+    `N(K) = h * g0 + K * h^2`, `E(K) = h * b0 + K * h * a0`, `R(K) = a0 * b0 + K * a0^2`,
+    and keeps `h ∣ N(K)` and `h ∣ E(K)` for every `K`. -/
+theorem idem_right_shear_mod_h (h g0 a0 b0 K : Int) (hdet : h * b0 - g0 * a0 = 1) :
+    let gK := g0 + K * h
+    let bK := b0 + K * a0
+    let NK := h * gK
+    let EK := h * bK
+    let RK := a0 * bK
+    h * bK - gK * a0 = 1 ∧
+    NK = h * g0 + K * (h * h) ∧
+    EK = h * b0 + K * (h * a0) ∧
+    RK = a0 * b0 + K * (a0 * a0) ∧
+    h ∣ NK ∧ h ∣ EK := by
+  dsimp only
+  refine ⟨?_, ?_, ?_, ?_, ⟨g0 + K * h, rfl⟩, ⟨b0 + K * a0, rfl⟩⟩ <;> grind
+
 end B05Lean
