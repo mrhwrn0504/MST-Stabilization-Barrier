@@ -319,17 +319,14 @@ theorem nat_le_of_pow_le_pow {a b k : Nat} (hk : 1 ≤ k) (h : a ^ k ≤ b ^ k) 
     have hpow : b ^ k < a ^ k := Nat.pow_lt_pow_left hba (by omega)
     omega
 
-/-- **S234 UNCONDITIONAL SUPER-EXPONENTIAL TOWER THEOREM (`2^{2^{Omega(t^2)}}`)**:
-    For ANY `t >= 4`, `D = 2 ^ (t + 2)`, and ANY sequence `a : Nat → Nat` with `a 0 = 3`
-    satisfying the exact S234 step-growth recurrence
-      `(2^k * a k)^k >= 3^k * a (k - 1) ^ (D - 2*k + 1)`  (`1 <= k <= t`),
-    we have the exact, zero-float, unconditional super-exponential lower bound:
-      `a t >= 2 ^ (2 ^ (t * (t / 2 - 1)))`! -/
-theorem s234_superexp_tower (t : Nat) (ht : 4 ≤ t) (a : Nat → Nat)
+/-- **S234 UNCONDITIONAL SUPER-EXPONENTIAL TOWER (ALL INDICES `j <= t`)**:
+    Exposes the intermediate bounds `a j >= 2 ^ (2 ^ (j * (t / 2 - 1)))` for every `j <= t`
+    (needed at `j = t - 1` in the final modulus step of Theorem 3.1(1)). -/
+theorem s234_superexp_tower_all (t : Nat) (ht : 4 ≤ t) (a : Nat → Nat)
     (ha0 : a 0 = 3)
     (hstep : ∀ k, 1 ≤ k → k ≤ t →
       3 ^ k * a (k - 1) ^ (2 ^ (t + 2) - 2 * k + 1) ≤ (2 ^ k * a k) ^ k) :
-    2 ^ (2 ^ (t * (t / 2 - 1))) ≤ a t := by
+    ∀ j, j ≤ t → 2 ^ (2 ^ (j * (t / 2 - 1))) ≤ a j := by
   let s := t / 2
   have hs_ge2 : 2 ≤ s := by dsimp [s]; omega
   -- Key exponent bound: for all 1 <= k <= t, k * 2^s <= 2^(t+2) - 2*k + 1
@@ -349,57 +346,65 @@ theorem s234_superexp_tower (t : Nat) (ht : 4 ≤ t) (a : Nat → Nat)
       rw [Nat.pow_succ]; omega
     omega
   -- Prove by induction on k <= t that `2 ^ (2 ^ (k * (s - 1))) <= a k`
-  have hind : ∀ k, k ≤ t → 2 ^ (2 ^ (k * (s - 1))) ≤ a k := by
-    intro k
-    induction k with
-    | zero =>
-      intro _; rw [ha0]; simp
-    | succ m ih =>
-      intro hmt
-      have ihm := ih (by omega)
-      have hrec := hstep (m + 1) (by omega) hmt
-      have hexp := hexp_bound (m + 1) (by omega) hmt
-      -- From ihm: a m >= 2 >= 1, so a m ^ ((m+1)*2^s) <= a m ^ (2^(t+2) - 2*(m+1) + 1)
-      have ham_pos : 1 ≤ a m := Nat.le_trans (Nat.pow_pos (by omega)) ihm
-      have hpow_mono : a m ^ ((m + 1) * 2 ^ s) ≤ a m ^ (2 ^ (t + 2) - 2 * (m + 1) + 1) :=
-        Nat.pow_le_pow_right ham_pos hexp
-      have hmul_pow : (3 * a m ^ (2 ^ s)) ^ (m + 1) ≤ (2 ^ (m + 1) * a (m + 1)) ^ (m + 1) := by
-        calc (3 * a m ^ (2 ^ s)) ^ (m + 1)
-            = 3 ^ (m + 1) * (a m ^ (2 ^ s)) ^ (m + 1) := Nat.mul_pow _ _ _
-          _ = 3 ^ (m + 1) * a m ^ (2 ^ s * (m + 1)) := by rw [← Nat.pow_mul]
-          _ = 3 ^ (m + 1) * a m ^ ((m + 1) * 2 ^ s) := by rw [Nat.mul_comm (2 ^ s) (m + 1)]
-          _ ≤ 3 ^ (m + 1) * a m ^ (2 ^ (t + 2) - 2 * (m + 1) + 1) := Nat.mul_le_mul_left _ hpow_mono
-          _ ≤ (2 ^ (m + 1) * a (m + 1)) ^ (m + 1) := hrec
-      have hroot : 3 * a m ^ (2 ^ s) ≤ 2 ^ (m + 1) * a (m + 1) :=
-        nat_le_of_pow_le_pow (by omega) hmul_pow
-      -- Now lower-bound a m ^ (2^s) using ihm:
-      -- (2 ^ (2 ^ (m*(s-1)))) ^ (2^s) = 2 ^ (2^(m*(s-1) + s)) = 2 ^ (2 * 2^((m+1)*(s-1)))
-      let E := 2 ^ ((m + 1) * (s - 1))
-      have hE_ge : m + 1 ≤ E := by
-        have hle : m + 1 ≤ (m + 1) * (s - 1) := by
-          have : 1 ≤ s - 1 := by omega
-          calc m + 1 = (m + 1) * 1 := (Nat.mul_one _).symm
-            _ ≤ (m + 1) * (s - 1) := Nat.mul_le_mul_left _ this
-        exact Nat.le_trans (nat_le_two_pow (m + 1)) (Nat.pow_le_pow_right (by omega) hle)
-      have hpow_am : 2 ^ (E + E) ≤ a m ^ (2 ^ s) := by
-        have hexp_eq : 2 ^ (m * (s - 1)) * 2 ^ s = E + E := by
-          dsimp [E]
-          rw [← Nat.pow_add]
-          have hidx : m * (s - 1) + s = (m + 1) * (s - 1) + 1 := by
-            rw [Nat.add_mul, Nat.one_mul]; omega
-          rw [hidx, Nat.pow_succ]; omega
-        calc 2 ^ (E + E) = 2 ^ (2 ^ (m * (s - 1)) * 2 ^ s) := by rw [hexp_eq]
-          _ = (2 ^ (2 ^ (m * (s - 1)))) ^ (2 ^ s) := Nat.pow_mul 2 _ _
-          _ ≤ a m ^ (2 ^ s) := Nat.pow_le_pow_left ihm (2 ^ s)
-      have h2m1_le : 2 ^ (m + 1) ≤ 2 ^ E := Nat.pow_le_pow_right (by omega) hE_ge
-      have hfinal_mul : 2 ^ (m + 1) * 2 ^ E ≤ 2 ^ (m + 1) * a (m + 1) := by
-        calc 2 ^ (m + 1) * 2 ^ E
-            ≤ 2 ^ E * 2 ^ E := Nat.mul_le_mul_right _ h2m1_le
-          _ = 2 ^ (E + E) := (Nat.pow_add 2 E E).symm
-          _ ≤ a m ^ (2 ^ s) := hpow_am
-          _ ≤ 3 * a m ^ (2 ^ s) := by omega
-          _ ≤ 2 ^ (m + 1) * a (m + 1) := hroot
-      exact Nat.le_of_mul_le_mul_left hfinal_mul (Nat.pow_pos (by omega))
-  exact hind t (Nat.le_refl t)
+  intro k
+  induction k with
+  | zero =>
+    intro _; rw [ha0]; simp
+  | succ m ih =>
+    intro hmt
+    have ihm := ih (by omega)
+    have hrec := hstep (m + 1) (by omega) hmt
+    have hexp := hexp_bound (m + 1) (by omega) hmt
+    have ham_pos : 1 ≤ a m := Nat.le_trans (Nat.pow_pos (by omega)) ihm
+    have hpow_mono : a m ^ ((m + 1) * 2 ^ s) ≤ a m ^ (2 ^ (t + 2) - 2 * (m + 1) + 1) :=
+      Nat.pow_le_pow_right ham_pos hexp
+    have hmul_pow : (3 * a m ^ (2 ^ s)) ^ (m + 1) ≤ (2 ^ (m + 1) * a (m + 1)) ^ (m + 1) := by
+      calc (3 * a m ^ (2 ^ s)) ^ (m + 1)
+          = 3 ^ (m + 1) * (a m ^ (2 ^ s)) ^ (m + 1) := Nat.mul_pow _ _ _
+        _ = 3 ^ (m + 1) * a m ^ (2 ^ s * (m + 1)) := by rw [← Nat.pow_mul]
+        _ = 3 ^ (m + 1) * a m ^ ((m + 1) * 2 ^ s) := by rw [Nat.mul_comm (2 ^ s) (m + 1)]
+        _ ≤ 3 ^ (m + 1) * a m ^ (2 ^ (t + 2) - 2 * (m + 1) + 1) := Nat.mul_le_mul_left _ hpow_mono
+        _ ≤ (2 ^ (m + 1) * a (m + 1)) ^ (m + 1) := hrec
+    have hroot : 3 * a m ^ (2 ^ s) ≤ 2 ^ (m + 1) * a (m + 1) :=
+      nat_le_of_pow_le_pow (by omega) hmul_pow
+    let E := 2 ^ ((m + 1) * (s - 1))
+    have hE_ge : m + 1 ≤ E := by
+      have hle : m + 1 ≤ (m + 1) * (s - 1) := by
+        have : 1 ≤ s - 1 := by omega
+        calc m + 1 = (m + 1) * 1 := (Nat.mul_one _).symm
+          _ ≤ (m + 1) * (s - 1) := Nat.mul_le_mul_left _ this
+      exact Nat.le_trans (nat_le_two_pow (m + 1)) (Nat.pow_le_pow_right (by omega) hle)
+    have hpow_am : 2 ^ (E + E) ≤ a m ^ (2 ^ s) := by
+      have hexp_eq : 2 ^ (m * (s - 1)) * 2 ^ s = E + E := by
+        dsimp [E]
+        rw [← Nat.pow_add]
+        have hidx : m * (s - 1) + s = (m + 1) * (s - 1) + 1 := by
+          rw [Nat.add_mul, Nat.one_mul]; omega
+        rw [hidx, Nat.pow_succ]; omega
+      calc 2 ^ (E + E) = 2 ^ (2 ^ (m * (s - 1)) * 2 ^ s) := by rw [hexp_eq]
+        _ = (2 ^ (2 ^ (m * (s - 1)))) ^ (2 ^ s) := Nat.pow_mul 2 _ _
+        _ ≤ a m ^ (2 ^ s) := Nat.pow_le_pow_left ihm (2 ^ s)
+    have h2m1_le : 2 ^ (m + 1) ≤ 2 ^ E := Nat.pow_le_pow_right (by omega) hE_ge
+    have hfinal_mul : 2 ^ (m + 1) * 2 ^ E ≤ 2 ^ (m + 1) * a (m + 1) := by
+      calc 2 ^ (m + 1) * 2 ^ E
+          ≤ 2 ^ E * 2 ^ E := Nat.mul_le_mul_right _ h2m1_le
+        _ = 2 ^ (E + E) := (Nat.pow_add 2 E E).symm
+        _ ≤ a m ^ (2 ^ s) := hpow_am
+        _ ≤ 3 * a m ^ (2 ^ s) := by omega
+        _ ≤ 2 ^ (m + 1) * a (m + 1) := hroot
+    exact Nat.le_of_mul_le_mul_left hfinal_mul (Nat.pow_pos (by omega))
+
+/-- **S234 UNCONDITIONAL SUPER-EXPONENTIAL TOWER THEOREM (`2^{2^{Omega(t^2)}}`)**:
+    For ANY `t >= 4`, `D = 2 ^ (t + 2)`, and ANY sequence `a : Nat → Nat` with `a 0 = 3`
+    satisfying the exact S234 step-growth recurrence
+      `(2^k * a k)^k >= 3^k * a (k - 1) ^ (D - 2*k + 1)`  (`1 <= k <= t`),
+    we have the exact, zero-float, unconditional super-exponential lower bound:
+      `a t >= 2 ^ (2 ^ (t * (t / 2 - 1)))`! -/
+theorem s234_superexp_tower (t : Nat) (ht : 4 ≤ t) (a : Nat → Nat)
+    (ha0 : a 0 = 3)
+    (hstep : ∀ k, 1 ≤ k → k ≤ t →
+      3 ^ k * a (k - 1) ^ (2 ^ (t + 2) - 2 * k + 1) ≤ (2 ^ k * a k) ^ k) :
+    2 ^ (2 ^ (t * (t / 2 - 1))) ≤ a t :=
+  s234_superexp_tower_all t ht a ha0 hstep t (Nat.le_refl t)
 
 end B05Lean

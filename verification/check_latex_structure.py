@@ -1,4 +1,4 @@
-"""Lightweight structural checks for paper/main.tex.
+r"""Lightweight structural checks for paper/main.tex.
 
 This is not a TeX compiler. It catches unmatched environments, duplicate labels,
 and unresolved \ref/\eqref targets before the manuscript is reviewed.
@@ -71,7 +71,16 @@ unresolved = sorted(set(refs) - label_set)
 if unresolved:
     raise SystemExit(f"Unresolved references: {', '.join(unresolved)}")
 
+# Check balanced inline `$` delimiters in every paragraph of the document body
+doc_body = clean.split(r"\begin{document}", 1)[-1]
+off = clean[: clean.find(r"\begin{document}")].count("\n") + 1
+for para in doc_body.split("\n\n"):
+    dollars = len(re.findall(r"(?<!\\)\$", para))
+    if dollars % 2 != 0:
+        raise SystemExit(f"Unmatched '$' ({dollars} occurrences) near line {off}: {para[:80]!r}")
+    off += para.count("\n") + 2
+
 print(
     f"PASS: {len(labels)} unique labels; all "
-    f"{len(refs)} ref/eqref targets resolve; all TeX environments are balanced."
+    f"{len(refs)} ref/eqref targets resolve; all TeX environments and '$' math delimiters are balanced."
 )

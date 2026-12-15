@@ -48,7 +48,9 @@ h\ge X_{\max}^{\alpha}
 
 若发现一个统一常数步 / O(log T) 算法可以从输入产生 h，先分析它是否已构成更强反例；若是，则放弃该困难族。若某个“valuation 不变量”在一个 h-unit divisor 上失败，必须先修复分类，不能靠增加 p-adic 引理堆叠。
 
-## 2. P0/P1：反转 jet 的联合创新预算（Round 8B）
+## 2. P0/P1：反转 jet 的联合创新预算（Round 8B）—— **已触发停止规则 5（W + L + T，2026-12-15）**
+
+> **最新状态：** 一般多项式被除数下的 $2^{O(T)}$ 反转 jet 创新预算猜想已被显式反例否定（见 `paper/main.tex` Theorem `thm:p02-reversed-jet-blowup`、`B05Lean.p02_chained_quotient_step`、`03_FAILURES_AND_COUNTEREXAMPLES.md` §11）：严格链式商序列 $P_{2j}=x^{2D-2}$、$P_{2j+1}=Q_{2j}Q_{2j+1}^2+(x^{D-1}-x^{2D-2})Q_{2j+1}+1$ 在每步均有非零余数与大次数差 $e_i=D-1$，但 $Q_{2s}^*(t)=1-2^{D^s}t$ 的 $[t^1]$ 系数位长在深度 $O(T)$ 下达 $2^{\Omega(T^2)}$。因此唯一存活的核心 P0 前沿收束为 **§1 第一理想进入引理（P0-1）**（及无首项抵消的受限反转 jet 子类）。
 
 ### 已知恒等式
 

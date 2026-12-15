@@ -1488,14 +1488,68 @@ def test_structured_gcd_idem_embedding_and_generator_witnesses():
         assert check_embedding(a_non_coprime, b) == b
         assert check_embedding(a_coprime, b) == 1
 
-        # The GCD-preserving generator lift keeps v | u(u-1).
+        for a in (a_non_coprime, a_coprime):
+            assert (gcd(a, b) == 1) == ((a - 1) % b == 0)
+
+        # The Mansour GCD generator lift rotates the IDEM promise to
+        # u | v*(v-1), which all 60 cases in this grid violate despite
+        # preserving gcd(upper, lower) == gcd(a, b).
         for lam in (alpha3, 2 * alpha3, 5 * alpha3):
             for delta in (max(1, alpha1), max(1, alpha1) + 1):
                 for a in (a_non_coprime, a_coprime):
                     upper, lower = lam * a**delta + b, a
-                    assert lower | upper * (upper - 1)
+                    residue = (upper * (upper - 1)) % lower
+                    assert residue == (b * (b - 1)) % a
+                    assert residue != 0
                     assert gcd(upper, lower) == gcd(a, b)
                     assert upper % alpha3 == 1 % alpha3
+
+
+def test_p02_reversed_jet_innovation_blowup():
+    """Exact verification of Theorem 4.18 (P0-2 counterexample):
+    strictly chained non-exact floor quotients with uniform large degree drop
+    e_i = D - 1 at every step yet [t^1] Q_{2s}^*(t) = -2^{D^s} of bitlength 2^{Omega(T^2)}."""
+    for r, s in ((2, 2), (2, 3), (3, 2), (3, 3)):
+        D = 1 << r
+        k = D - 1
+        M_final = 2 ** (D ** s)
+        M_prev = 2 ** (D ** (s - 1))
+        x = M_final + M_prev + 5
+        xk = x ** k
+        xk1 = x ** (k - 1)
+        xD_k1 = x ** (D + k - 1)
+
+        Q_cur = xk - 2 * xk1
+        M_exp = 2
+        for _ in range(s):
+            Q_odd = xD_k1 // Q_cur
+            rem_even = xD_k1 - Q_cur * Q_odd
+            assert rem_even == (M_exp ** D) * xk1 and rem_even > 0
+            P_odd = Q_cur * (Q_odd ** 2) + (xk - xD_k1) * Q_odd + 1
+            Q_next = P_odd // Q_odd
+            assert P_odd - Q_odd * Q_next == 1
+            M_exp = M_exp ** D
+            assert Q_next == xk - M_exp * xk1
+            Q_cur = Q_next
+        assert M_exp == M_final
+
+
+def test_unrestricted_parity_and_square_witnesses():
+    """Exact verification of the Model B multiple witnesses:
+    s_2(M*(2^i - 1)) = i whenever M < 2^i, and s^2 < s^2 + M < (s+1)^2."""
+    from math import isqrt
+    for M in (1, 2, 3, 5, 17, 127, 256, 1009, 65537):
+        i0 = M.bit_length() + 1
+        for i in range(i0, i0 + 8):
+            x = M * ((1 << i) - 1)
+            assert x % M == 0
+            assert x.bit_count() == i
+        for B in (1, 5, 100):
+            s = M * B
+            z0 = s * s
+            z1 = z0 + M
+            assert z0 >= B and z0 % M == 0 and z1 % M == 0
+            assert z0 < z1 < (s + 1) ** 2 and isqrt(z1) ** 2 != z1
 
 
 
@@ -1529,4 +1583,6 @@ if __name__ == "__main__":
     test_two_sided_transfer_all_small_positive_sl2_right_matrices()
     test_unknown_thue_morse_shift_prefix_ambiguity_bound()
     test_fixed_shift_tm_sandwich_is_logarithmically_recoverable()
-    print("PASS: prefix matrix invariants, prefix-scale selection, negative-offset sandwich bounds, Case-B residue freezing, exact Case-A denominator identity, RRT small-value counterexample, counterexamples, homogeneous GCD, pseudo-division identities, Case-A gcd regression, and aligned-shift resultant bound, one-call pseudo-division height bound, prime-separated uniform Case-A family with actual Euclidean-tail transfer, nested-floor stabilized-height blow-up, exact-division AP stabilization examples, repeated-quotient matrix powering, Thue-Morse block matrix compression, unknown-shift Thue-Morse prefix ambiguity, logarithmic fixed-shift sandwich recovery, and logarithmic coupled unknown-shift sandwich recovery, and arbitrary-positive-SL2 prefix transfer")
+    test_p02_reversed_jet_innovation_blowup()
+    test_unrestricted_parity_and_square_witnesses()
+    print("PASS: all mathematical regressions, GCD lift refutation, P0-2 reversed-jet blow-up counterexample, and Model B witnesses verified.")

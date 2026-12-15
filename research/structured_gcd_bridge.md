@@ -1,6 +1,6 @@
 # Structured GCD bridge for IDEM factorization
 
-Status: exploratory research note. The local identities below are proved. The proposed use of the two-variable GCD path lemma is a lower-bound route, not a new theorem about unrestricted Model B.
+Status: **Single-point embedding retained (`P+L+T`); Mansour generator-lift lower-bound transfer formally withdrawn (`W`).** Sections 2 and 3 document the exact obstructions, both machine-checked in `B05Lean/AuditClosures.lean` (`idem_gcd_coprime_iff`, `gcd_lift_direction_counterexample`) and tested in `verification/test_repair_regressions.py`.
 
 ## 1. Exact embedding
 
@@ -53,104 +53,27 @@ R=\left\lfloor\frac{a(a-1)}b\right\rfloor.
 \]
 On the restricted set \(b\mid a(a-1)\), this is the exact quotient and the resulting quadratic is a valid IDEM instance. If \(a,b<2^n\), then \(N,E<2^n\) and \(R<2^{2n}\), so the coefficient bitlength increases by at most a constant factor.
 
-## 2. Divisibility is preserved by the GCD generator recurrence
+## 2. The generator rotates the divisibility condition (withdrawn transfer)
 
-The two-variable GCD path construction in the Mansour--Schieber--Tiwari thesis uses generator chains of the form
+Take \(u>v>0\) and \(x=\lambda u^\delta+v,\ y=u\), where \(\delta\ge1\) is an integer. Then
 \[
-u_i=\lambda_i u_{i+1}^{\delta_i}+u_{i+2},
-\qquad \delta_i\ge1,\quad \lambda_i\equiv0\pmod{\alpha_3}.
+\gcd(x,y)=\gcd(u,v),\qquad
+x(x-1)\equiv v(v-1)\pmod u.
 \]
-Consequently
+The base promise \(v\mid u(u-1)\) does **not** imply the rotated promise \(u\mid v(v-1)\). Whenever \(u>v^2\) and \(v>1\), the rotated divisibility fails automatically. Explicit counterexample (formalized in Lean as `B05Lean.gcd_lift_direction_counterexample`):
 \[
-u_i\equiv u_{i+2}\pmod{u_{i+1}}.
+(9,2)\longmapsto(83,9),\qquad 2\mid 9\cdot 8,\qquad \gcd(83,9)=\gcd(9,2)=1,\qquad 83\cdot 82\equiv 2\pmod 9.
 \]
-Therefore, if
+The same obstruction holds for linear lifts (\(\delta=1\)). The earlier regression in `verification/test_repair_regressions.py` accidentally used Python bitwise OR `|` instead of divisibility, masking 60/60 failures across the tested parameter grid; that assertion has been repaired. Consequently, the Mansour two-variable GCD path lemma cannot be transferred to the IDEM promise domain via this generator recurrence.
+
+## 3. Coprimality on the promised domain costs $O(1)$ Model B steps
+
+Under the IDEM promise \(b\mid a(a-1)\) with \(a\ge1\) (formalized in Lean as `B05Lean.idem_gcd_coprime_iff`):
 \[
-u_{i+1}\mid u_{i+2}(u_{i+2}-1),
+\gcd(a,b)=1 \iff b\mid(a-1) \iff a-1 = b\left\lfloor\frac{a-1}{b}\right\rfloor.
 \]
-then
-\[
-u_{i+1}\mid u_i(u_i-1).
-\]
-The same recurrence preserves gcd:
-\[
-\gcd(u_i,u_{i+1})=\gcd(u_{i+2},u_{i+1}).
-\]
-Thus a base generator pair satisfying \(v\mid u(u-1)\) yields a top pair \((a,b)\) satisfying \(b\mid a(a-1)\), while preserving the gcd. This is exactly the condition needed for the IDEM embedding above.
+Forward direction: \(\gcd(a,b)=1\) cancels \(a\) from \(b\mid a(a-1)\), leaving \(b\mid(a-1)\). Reverse direction: any common divisor of \(a\) and \(b\) divides \(a-(a-1)=1\). Thus coprimality on the promised IDEM domain is decidable in $O(1)$ Model B steps, ruling out any transfer of general coprimality lower bounds via postprocessing to $H^2=1$.
 
-## 3. Two witnesses inside the actual GCD base set
+## 4. Replacement: Direct $\IDEM_n$ Full-Output Lower Bound
 
-The base set in the two-variable GCD path lemma is
-\[
-u>v^{\alpha_1},\qquad v>\alpha_2,\qquad
-u\equiv v\equiv1\pmod{\alpha_3}.
-\]
-A direct two-witness construction is enough once the factorization output is postprocessed to the Boolean question \(\gcd(a,b)=1\); the more elaborate many-divisor root-count construction is unnecessary.
-
-Let \(q=1+\alpha_3\), choose the least \(e\ge1\) with \(q^e>\alpha_2\), and set \(b=q^e\). Then \(b>\alpha_2\) and \(b\equiv1\pmod{\alpha_3}\). Define
-\[
-a_{\rm cop}=1+\alpha_3 b^{\alpha_1},
-\qquad
-a_{\rm non}=b^{\alpha_1+1}.
-\]
-Both satisfy
-\[
-a>b^{\alpha_1},\qquad
-a\equiv b\equiv1\pmod{\alpha_3}.
-\]
-For the first,
-\[
-a_{\rm cop}\equiv1\pmod b,\qquad
-\gcd(a_{\rm cop},b)=1.
-\]
-For the second, \(b\mid a_{\rm non}\), so
-\[
-\gcd(a_{\rm non},b)=b>1.
-\]
-In both cases \(b\mid a(a-1)\), so both are valid inputs to the exact IDEM embedding in Section 1.
-
-The generator recurrence preserves both the divisibility condition and the gcd. Therefore the two base witnesses generate two valid IDEM inputs that lie in the same path subset supplied by the two-variable GCD path lemma, but have different coprimality answers. Append to the factorization tree the constant-size computation of \(H^2\) and the comparison \(H^2=1\). The path lemma's common-path property then forces the two inputs to receive the same Boolean answer, a contradiction.
-
-The witness size is controlled. Since \(e\) is minimal,
-\[
-b=q^e\le q\alpha_2.
-\]
-Consequently
-\[
-\log a_{\rm cop},\ \log a_{\rm non}
-=O\!\left(\alpha_1(\log\alpha_2+\log\alpha_3)+\log\alpha_3\right).
-\]
-Under the path lemma's bounds \(\alpha_i\le2^{2^{O(h)}}\), this is \(2^{2^{O(h)}}\) bits. For \(h<c\log\log n\) with sufficiently small \(c\), the witnesses fit the generator-size allowance in the original GCD lower-bound proof. Thus this route can transfer its \(\Omega(\log\log n)\) obstruction to the IDEM subfamily.
-
-
-## 4. What this does and does not establish
-
-The exact IDEM embedding and the divisibility-preservation identity are independent algebraic facts. Together with the two-witness construction, they give a direct way to import the two-variable GCD path argument to this restricted IDEM subfamily.
-
-This does **not** currently improve the repository's \(\Omega(\sqrt{\log n})\) lower bound. The imported GCD argument yields only an \(\Omega(\log\log n)\)-scale obstruction, which is weaker than the existing square-root lower bound. The known two-variable path construction controls the size of the top inputs by repeatedly lifting generators with powers \(\delta_i\). The growth of those lift exponents remains the limiting quantitative step if this route is to be strengthened.
-
-The separate Just--Meyer auf der Heide--Wigderson geometry-of-numbers route should not be treated as a ready-made solution: their 1989 paper's lower-bound result is for the restricted constant-division model \(\{+,-,\mathrm{DIV}_c\}\), not the full multiplication plus variable-division model used here. It remains a possible source of ideas, not a theorem that can be directly imported.
-
-The reference method is the two-variable GCD path construction in Mansour's MIT thesis, Chapter 4, especially its generator sets, path lemma, and GCD witness argument:
-https://bitsavers.trailing-edge.com/pdf/mit/lcs/tr/MIT-LCS-TR-0481.pdf
-
-## 5. Next decisive experiment
-
-The next useful experiment is to strengthen the generator-lift induction under the additional invariant
-\[
-u_{i+1}\mid u_i(u_i-1).
-\]
-The target is not a generic bound for arbitrary nested floors. It is a bound for the restricted generator chains that preserve this divisibility invariant.
-
-One concrete candidate is a **linear lift** \(x=\lambda y+z\), rather than \(x=\lambda y^\delta+z\). For \(P,Q\in\mathbb Z[x,y]\) of total degree at most \(D\), choose \(\lambda\) among \(D+1\) positive multiples of the current congruence modulus so that the leading coefficient \(c=Q_d(\lambda,1)\) is nonzero. After substitution, \(\widetilde Q(y,z)=Q(\lambda y+z,y)\) has leading coefficient \(c\) as a polynomial in \(y\), independent of \(z\). Polynomial division in \(y\) gives
-\[
-\widetilde P=\widetilde Q\,S+R,\qquad \deg_y R<d.
-\]
-The total degree of \(R\) is at most \(D\). On a region \(y>z^A\) with \(A>D+1\), the remainder-to-denominator ratio is bounded in the shape
-\[
-\left|\frac{R(y,z)}{\widetilde Q(y,z)}\right|
-\le C_1\,y^{-1+(D-d+1)/A},
-\]
-once \(y\) is sufficiently large. Thus it tends to zero. Clearing the rational coefficients of \(S\) and fixing a residue class can make its fractional part constant; a sign cell handles the case where that fractional part is zero.
-
-This is only a candidate lemma, not yet a valid replacement for the thesis path construction. Three issues remain: (i) the coefficient-height and modulus growth after repeated polynomial divisions may still be too large; (ii) the sign cell must retain both gcd witnesses; and (iii) the old path sets require a power-separation condition on the top pair, which a linear lift does not automatically preserve. The decisive experiment is to redesign the nested path sets so that the lower generator retains \(y>z^A\) while the top input only needs a weaker linear separation. If that redesign fails, do not force the linear-lift route.
+Instead of transferring GCD coprimality, Theorem~\ref{thm:idem-direct-lb} in `paper/main.tex` establishes a direct full-output lower bound $\log_2 n\le C(T+1)2^r$ on $\IDEM_n$ using unimodular lower/upper shears, weighted $\Rring$-block pseudo-division, and column-scaling grid contradiction (with algebraic core formalized in `B05Lean/AuditClosures.lean`). This yields $T=\Omega_r(\log n)$ for bounded divisor-side depth $r$ and an unconditional $T=\Omega(\log\log n)$ on $\IDEM_n$ without restricting $r$. Unrestricted $\Omega(\log n)$ remains open.

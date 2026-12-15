@@ -6,3 +6,4 @@ import B05Lean.RRingNormalForm
 import B05Lean.PadicNewtonWindow
 import B05Lean.PolyaAndS234Barrier
 import B05Lean.Step1ParityAndCarry
+import B05Lean.AuditClosures

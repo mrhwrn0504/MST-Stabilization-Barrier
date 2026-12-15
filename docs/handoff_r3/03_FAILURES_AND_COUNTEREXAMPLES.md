@@ -204,3 +204,11 @@ u\equiv0\pmod p,\quad u\equiv1\pmod q,\quad u\equiv1\pmod a,
 均满足第二坐标整除第一坐标乘第一坐标减一的条件，且 gcd 分别为 1 和 p。它们共享第一坐标 u（即 IDEM 的 E）。
 
 **状态：C / 基础 CRT 构造可直接证明；不是新下界，不是共同路径证明。** 该变体与 Round 3 已有的同 E CRT 双见证高度相关，是否提供新路径价值尚未证明。不能把它当成已经解决旧生成器方向问题；旧 Mansour generator 的整除方向错误仍然存在。若继续，应先检查它是否比已存在的同 E witness 产生新的不可分辨性，而不是重做 CRT。
+
+## 11. P0-2（Round 8B 反转 jet 创新预算 $2^{O(T)}$ 猜想）已被精确反例否定（2026-12-15，状态：W + L + T）
+
+对 $D=2^r\ge4$, $k=D-1$, $Q_0(x)=x^{k-1}(x-2)$，定义严格链式非精确 Floor 商序列 $Q_{i+1}=\lfloor P_i/Q_i\rfloor$：
+\[
+P_{2j}=x^{D+k-1},\qquad P_{2j+1}=Q_{2j}Q_{2j+1}^2+(x^k-x^{D+k-1})Q_{2j+1}+1.
+\]
+在 $x>2^{D^s}+2^{D^{s-1}}$ 上，每一步均为非零余数的严格 Floor、次数差恒为 $e_i=D-1$，但 $P_{2j+1}$ 中 $Q_{2j}Q_{2j+1}-x^{D+k-1}=-2^{D^{j+1}}x^{k-1}$ 的首项抵消把余数直接注入 $[t^1]$ 项，产生 $Q_{2s}^*(t)=1-2^{D^s}t$，在深度 $T=O(r+s)$ 下使反转 jet 系数位长与创新范数 $\|P_{2s-1}^*-1\|_\rho$（对任意 $\rho\ge2^{-2^{O(T)}}$）均达 $2^{\Omega(T^2)}$。精确两步恒等式已由 Lean 4 形式化（`B05Lean.p02_chained_quotient_step`）并纳入 `verification/test_repair_regressions.py`。触发 Round 8B 停止规则 5：禁止继续尝试证明不限制首项抵消的通用反转 jet 创新界。

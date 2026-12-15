@@ -16,25 +16,60 @@ jobs:
         run: |
           curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
           echo "$HOME/.elan/bin" >> $GITHUB_PATH
-      - name: Build all 8 Lean modules (zero sorry check)
+      - name: Build all 9 Lean modules (zero sorry check)
         run: |
           lake build 2>&1 | tee build.log
           ! grep -q "uses 'sorry'" build.log
-      - name: Audit axioms on core theorems (zero sorryAx check)
+      - name: Audit axioms on all 46 core theorems (zero sorryAx check)
         run: |
           lake env lean --stdin <<'EOF' | tee axioms.log
           import B05Lean
+          #print axioms B05Lean.idem_identity
+          #print axioms B05Lean.quad_expansion
+          #print axioms B05Lean.primitive_content
           #print axioms B05Lean.unique_primitive_factorization
+          #print axioms B05Lean.RElemVal.eval_mul
+          #print axioms B05Lean.even_odd_monomial_disjoint
+          #print axioms B05Lean.counterexample_odd_K_degree
+          #print axioms B05Lean.sandwich_det_one
+          #print axioms B05Lean.sandwich_a11_decomp
           #print axioms B05Lean.b02_filter_S1
           #print axioms B05Lean.b02_filter_S2
+          #print axioms B05Lean.vpRat_normalize
           #print axioms B05Lean.newton_window_lemma
+          #print axioms B05Lean.s234_ultrametric_Ck_dominance
+          #print axioms B05Lean.polya_factorial_mul_lead_int
           #print axioms B05Lean.polya_progression_p_val
+          #print axioms B05Lean.s234_superexp_tower_all
           #print axioms B05Lean.s234_superexp_tower
           #print axioms B05Lean.s237_twin_identity
+          #print axioms B05Lean.v3_pell6_exact
+          #print axioms B05Lean.sameN_crt_congruences
+          #print axioms B05Lean.sameN_unit_gap_counterexample
+          #print axioms B05Lean.s225_line1009_counterexample
           #print axioms B05Lean.s227_consecutive_gcd
+          #print axioms B05Lean.s234_primitivity_invariant
+          #print axioms B05Lean.s202_exact_freeze
           #print axioms B05Lean.batch_legendre_carry_cancellation
+          #print axioms B05Lean.tmSign_pair_cancel
+          #print axioms B05Lean.tmSign_three_consec_bound
+          #print axioms B05Lean.tmSign_interval_witness
           #print axioms B05Lean.tmTable_bit
           #print axioms B05Lean.mul_free_affine_tail_freeze
+          #print axioms B05Lean.popcount_mul_pow2_sub_one
+          #print axioms B05Lean.square_witness_between_consec_squares
+          #print axioms B05Lean.idem_gcd_coprime_iff
+          #print axioms B05Lean.gcd_lift_direction_counterexample
+          #print axioms B05Lean.idem_lower_shear_coords
+          #print axioms B05Lean.idem_upper_shear_coords
+          #print axioms B05Lean.idem_grid_chart_det
+          #print axioms B05Lean.idem_col_scale_invariance
+          #print axioms B05Lean.round6_four_remainder_identities
+          #print axioms B05Lean.pure_caseB_remainder_powering
+          #print axioms B05Lean.pure_caseB_even_plus_powering
+          #print axioms B05Lean.p02_chained_quotient_step
+          #print axioms B05Lean.modelB_register_growth
+          #print axioms B05Lean.factor_sensitive_exponent_bound
           EOF
           ! grep -q "sorryAx" axioms.log
 
@@ -58,3 +93,5 @@ jobs:
           python verification/verify_step1_parity_master.py
           python verification/probe_step1_round2_rigidity.py
           python verification/test_repair_regressions.py
+          python verification/verify_mst.py
+          for f in verification/rounds/*.py; do python "$f"; done

@@ -172,4 +172,75 @@ theorem mul_free_affine_tail_freeze (Au Bu Av Bv x q : Int)
   rw [hsplit, Int.add_mul_ediv_right _ _ (Int.ne_of_gt hden), Int.ediv_eq_zero_of_lt hlow hhigh]
   omega
 
+/-- Disjoint binary-block additivity of `popcount`. -/
+theorem popcount_add_mul_pow2 (a b i : Nat) (hb : b < 2 ^ i) :
+    popcount (a * 2 ^ i + b) = popcount a + popcount b := by
+  induction i generalizing a b with
+  | zero =>
+    have hb0 : b = 0 := by simp at hb; omega
+    subst hb0; simp [popcount_zero]
+  | succ i ih =>
+    have hpow : 2 ^ (i + 1) = 2 * 2 ^ i := by rw [Nat.pow_succ, Nat.mul_comm]
+    have hb2 : b / 2 < 2 ^ i := by rw [hpow] at hb; omega
+    have hsplit : a * 2 ^ (i + 1) + b = 2 * (a * 2 ^ i + b / 2) + b % 2 := by
+      have h1 : a * 2 ^ (i + 1) = 2 * (a * 2 ^ i) := by rw [hpow]; ac_rfl
+      rw [h1, Nat.mul_add]; omega
+    by_cases hpar : b % 2 = 0
+    · have hb_eq : b = 2 * (b / 2) := by omega
+      rw [hsplit, hpar, Nat.add_zero, popcount_double, ih a (b / 2) hb2]
+      conv => rhs; rw [hb_eq, popcount_double]
+    · have hpar1 : b % 2 = 1 := by omega
+      have hb_eq : b = 2 * (b / 2) + 1 := by omega
+      rw [hsplit, hpar1, popcount_double_succ, ih a (b / 2) hb2]
+      conv => rhs; rw [hb_eq, popcount_double_succ]
+      omega
+
+/-- Exact bitwise-complement popcount identity on `[0, 2^i)`. -/
+theorem popcount_complement (a i : Nat) (ha : a < 2 ^ i) :
+    popcount a + popcount (2 ^ i - 1 - a) = i := by
+  induction i generalizing a with
+  | zero =>
+    have ha0 : a = 0 := by simp at ha; omega
+    subst ha0; simp [popcount_zero]
+  | succ i ih =>
+    have hpow : 2 ^ (i + 1) = 2 * 2 ^ i := by rw [Nat.pow_succ, Nat.mul_comm]
+    have ha2 : a / 2 < 2 ^ i := by rw [hpow] at ha; omega
+    have hih := ih (a / 2) ha2
+    have h2i_pos : 0 < 2 ^ i := Nat.pow_pos (by decide : 0 < 2)
+    by_cases hpar : a % 2 = 0
+    · have ha_eq : a = 2 * (a / 2) := by omega
+      have hcomp : 2 ^ (i + 1) - 1 - a = 2 * (2 ^ i - 1 - a / 2) + 1 := by
+        rw [hpow]; omega
+      have hpa : popcount a = popcount (a / 2) := by
+        conv => lhs; rw [ha_eq]
+        exact popcount_double (a / 2)
+      rw [hcomp, popcount_double_succ, hpa]
+      omega
+    · have ha_eq : a = 2 * (a / 2) + 1 := by omega
+      have hcomp : 2 ^ (i + 1) - 1 - a = 2 * (2 ^ i - 1 - a / 2) := by
+        rw [hpow]; omega
+      have hpa : popcount a = popcount (a / 2) + 1 := by
+        conv => lhs; rw [ha_eq]
+        exact popcount_double_succ (a / 2)
+      rw [hcomp, popcount_double, hpa]
+      omega
+
+/-- **Unrestricted Model B `PARITY_n` Witness Identity**:
+    For every `M > 0` and every `i` with `M < 2^i`, the multiple `x_i = M * (2^i - 1)`
+    has binary digit sum `popcount (M * (2^i - 1)) = i` identically!
+    Hence `x_i` and `x_{i+1}` are both divisible by `M` yet have opposite bit-parity. -/
+theorem popcount_mul_pow2_sub_one (M i : Nat) (hM : 0 < M) (hbound : M < 2 ^ i) :
+    popcount (M * (2 ^ i - 1)) = i := by
+  have h2i_pos : 0 < 2 ^ i := Nat.pow_pos (by decide : 0 < 2)
+  have hmul : M * (2 ^ i - 1) = (M - 1) * 2 ^ i + (2 ^ i - 1 - (M - 1)) := by
+    have h1 : M * (2 ^ i - 1) + M = M * 2 ^ i := by
+      calc M * (2 ^ i - 1) + M = M * (2 ^ i - 1 + 1) := by rw [Nat.mul_add, Nat.mul_one]
+        _ = M * 2 ^ i := by rw [Nat.sub_add_cancel h2i_pos]
+    have h2 : (M - 1) * 2 ^ i + 2 ^ i = M * 2 ^ i := by
+      calc (M - 1) * 2 ^ i + 2 ^ i = (M - 1 + 1) * 2 ^ i := by rw [Nat.add_mul, Nat.one_mul]
+        _ = M * 2 ^ i := by rw [Nat.sub_add_cancel hM]
+    omega
+  rw [hmul, popcount_add_mul_pow2 (M - 1) (2 ^ i - 1 - (M - 1)) i (by omega)]
+  exact popcount_complement (M - 1) i (by omega)
+
 end B05Lean
