@@ -29,7 +29,7 @@ This repository accompanies the paper ***The MST (1991) Stabilization Barrier, N
    - **Direct $\mathrm{IDEM}_n$ full-output bound (Section 4.1):** On fixed-discriminant $\mathrm{IDEM}_n$ inputs, $\log_2 n \le C(T+1)2^r$ (giving $\Omega_r(\log n)$ for bounded $r$ and unconditional $\Omega(\log\log n)$ without depth restriction). The earlier Mansour GCD-generator transfer is **withdrawn** ([`research/structured_gcd_bridge.md`](research/structured_gcd_bridge.md); counterexample $(9,2)\mapsto(83,9)$ and $O(1)$ promise coprimality $\gcd(a,b)=1 \iff b\mid(a-1)$ are Lean-checked).
    - **Exact obstructions isolating the unrestricted frontier:** Fixed-shift and coupled unknown-shift Thue–Morse sandwiches admit $O(\log n)$ recovery; four floor-remainder identities extract $(Vh,Ub,Ug,Va)$; a strictly Case-B remainder-powering chain forces necessary period $\log_2 L \ge 2^{\Omega(T^2)}$; and a strictly chained non-exact floor quotient sequence with uniform large degree drops $e_i = D-1$ drives the reversed-jet $[t^1]$ coefficient to bitlength $2^{\Omega(T^2)}$ in depth $O(T)$, refuting an unconditional $2^{O(T)}$ reversed-jet innovation bound.
 3. **Unconditional & restricted parity bounds (`Section 7`):** Section 4.1 gives an unconditional $T_B(\mathrm{PARITY}_n) \ge 2\sqrt{\log_2 n} - O(1)$ lower bound, while Theorem 7.2 (via the uniform S35 power-lookup Lemma 7.5) proves an unconditional $O(\sqrt n)$ upper bound. Theorem 7.1 gives non-stabilizing lower bounds for $\{+,-,\times,<,=,>\}$ ($n/\log_2 6 - O(\log n)$), branchwise bounded small-divisor/small-quotient trees, and multiplication-free $\mathcal{M}_B$ ($\ge \log_2 n - O(1)$). The earlier parallel arbitrary-real linear-floor $\Omega(n/\log n)$ claim remains **withdrawn**.
-4. **Machine-checked Lean 4.36.0 library:** **9** standalone zero-dependency modules compile with zero `sorry`, and CI runs `#print axioms` on **46 core declarations** across all 9 modules (verifying zero `sorryAx`). The Lean library formalizes the algebraic, witness, valuation, and counterexample cores; the asymptotic complexity proofs remain analytic and are backed by exact-arithmetic Python test suites.
+4. **Machine-checked Lean 4.36.0 library:** **10** standalone zero-dependency modules (**119** public theorems) compile with zero `sorry`, and CI runs `#print axioms` on **64 core declarations** across all 10 modules (verifying zero `sorryAx`). The Lean library formalizes the algebraic, witness, valuation, and counterexample cores; the asymptotic complexity proofs remain analytic and are backed by exact-arithmetic Python test suites.
 
 ---
 
@@ -73,10 +73,10 @@ flowchart LR
 
 ## Lean 4 Formalization
 
-All **9 Lean 4.36.0 modules** sit at the repository root and compile with **zero external dependencies** (no Mathlib required). CI builds the entire library, checks for zero `sorry`, and runs `#print axioms` on **46 core declarations** across all 9 modules (zero `sorryAx`).
+All **10 Lean 4.36.0 modules** (**119** public theorems) sit at the repository root and compile with **zero external dependencies** (no Mathlib required). CI builds the entire library, checks for zero `sorry`, and runs `#print axioms` on **64 core declarations** across all 10 modules (zero `sorryAx`).
 
 <details>
-<summary><b>Click to expand: Paper-to-Lean-4 Traceability Matrix (9 modules, 46 CI axiom-audited declarations)</b></summary>
+<summary><b>Click to expand: Paper-to-Lean-4 Traceability Matrix (10 modules, 64 CI axiom-audited declarations)</b></summary>
 
 | Paper Reference | Lean 4 Module | Key Axiom-Audited Declarations |
 | :--- | :--- | :--- |
@@ -89,6 +89,7 @@ All **9 Lean 4.36.0 modules** sit at the repository root and compile with **zero
 | Theorem 6.1 | [`B05Lean/S227_BarrierInvariants.lean`](B05Lean/S227_BarrierInvariants.lean) | `s225_line1009_counterexample`, `s227_consecutive_gcd`, `s234_primitivity_invariant`, `s202_exact_freeze` |
 | Sec. 4.1, Thms. 7.1–7.2 | [`B05Lean/Step1ParityAndCarry.lean`](B05Lean/Step1ParityAndCarry.lean) | `batch_legendre_carry_cancellation`, `tmSign_pair_cancel`, `tmSign_three_consec_bound`, `tmSign_interval_witness`, `tmTable_bit`, `mul_free_affine_tail_freeze`, `popcount_mul_pow2_sub_one` |
 | Sec. 4 & Sec. 8 | [`B05Lean/AuditClosures.lean`](B05Lean/AuditClosures.lean) | `square_witness_between_consec_squares`, `idem_gcd_coprime_iff`, `gcd_lift_direction_counterexample`, `idem_lower_shear_coords`, `idem_upper_shear_coords`, `idem_grid_chart_det`, `idem_col_scale_invariance`, `round6_four_remainder_identities`, `pure_caseB_remainder_powering`, `pure_caseB_even_plus_powering`, `p02_chained_quotient_step`, `modelB_register_growth`, `factor_sensitive_exponent_bound` |
+| Secs. 4, 7 & 8 | [`B05Lean/FormallyVerifiedTheorems.lean`](B05Lean/FormallyVerifiedTheorems.lean) | `floor_poly_stabilize_on_multiples`, `square_witness_not_perfect_square`, `parity_witness_opposite_parity`, `am_gm_four_mul_le_sq`, `uniform_even_prefix_scale`, `four_gcd_extractions`, `constant_divisor_floor_freeze`, `pure_caseB_floor_reduction`, `pure_caseB_necessary_period`, `tmSign_interval_bound`, `vh_exact_div`, `vh_floor_both_in_ideal`, `vh_floor_unit_divisor_iff`, `vh_floor_nonideal_num`, `ip_packing_parity` |
 
 </details>
 
@@ -97,7 +98,7 @@ All **9 Lean 4.36.0 modules** sit at the repository root and compile with **zero
 ## Quick Start
 
 ```bash
-# Build all 9 Lean 4.36.0 modules (zero dependencies, zero sorry)
+# Build all 10 Lean 4.36.0 modules (zero dependencies, zero sorry)
 lake build
 
 # Check LaTeX structure and cross-references
@@ -120,8 +121,8 @@ for f in verification/rounds/*.py; do python "$f"; done
 
 ```text
 .
-├── .github/workflows/ci.yml      # Lean 4 build, 46-theorem axiom audit & Python CI
-├── B05Lean/                      # 9 zero-dependency Lean 4.36.0 modules
+├── .github/workflows/ci.yml      # Lean 4 build, 64-theorem axiom audit & Python CI
+├── B05Lean/                      # 10 zero-dependency Lean 4.36.0 modules (119 theorems)
 ├── B05Lean.lean                  # Root Lean library import
 ├── lakefile.toml                 # Lake 5.0.0 manifest
 ├── lean-toolchain                # Pinned to leanprover/lean4:v4.36.0

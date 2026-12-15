@@ -16,11 +16,11 @@ jobs:
         run: |
           curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
           echo "$HOME/.elan/bin" >> $GITHUB_PATH
-      - name: Build all 9 Lean modules (zero sorry check)
+      - name: Build all 10 Lean modules (zero sorry check)
         run: |
           lake build 2>&1 | tee build.log
           ! grep -q "uses 'sorry'" build.log
-      - name: Audit axioms on all 46 core theorems (zero sorryAx check)
+      - name: Audit axioms on all 64 core theorems (zero sorryAx check)
         run: |
           lake env lean --stdin <<'EOF' | tee axioms.log
           import B05Lean
@@ -70,6 +70,24 @@ jobs:
           #print axioms B05Lean.p02_chained_quotient_step
           #print axioms B05Lean.modelB_register_growth
           #print axioms B05Lean.factor_sensitive_exponent_bound
+          #print axioms B05Lean.int_fdiv_eq_of_bounds_pos
+          #print axioms B05Lean.int_fdiv_neg_neg
+          #print axioms B05Lean.int_fdiv_eq_of_bounds_neg
+          #print axioms B05Lean.floor_poly_stabilize_on_multiples
+          #print axioms B05Lean.square_witness_not_perfect_square
+          #print axioms B05Lean.parity_witness_opposite_parity
+          #print axioms B05Lean.am_gm_four_mul_le_sq
+          #print axioms B05Lean.uniform_even_prefix_scale
+          #print axioms B05Lean.four_gcd_extractions
+          #print axioms B05Lean.constant_divisor_floor_freeze
+          #print axioms B05Lean.pure_caseB_floor_reduction
+          #print axioms B05Lean.pure_caseB_necessary_period
+          #print axioms B05Lean.tmSign_interval_bound
+          #print axioms B05Lean.vh_exact_div
+          #print axioms B05Lean.vh_floor_both_in_ideal
+          #print axioms B05Lean.vh_floor_unit_divisor_iff
+          #print axioms B05Lean.vh_floor_nonideal_num
+          #print axioms B05Lean.ip_packing_parity
           EOF
           ! grep -q "sorryAx" axioms.log
 
