@@ -4,13 +4,14 @@
 
 ### *Proof-Theoretic Barriers, Closed Restricted $\Omega(\log n)$ Bounds, and Lean 4 Formalization*
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25261376.svg)](https://doi.org/10.5281/zenodo.25261376)
 [![CI](https://github.com/mrhwrn0504/MST-Stabilization-Barrier/actions/workflows/ci.yml/badge.svg)](https://github.com/mrhwrn0504/MST-Stabilization-Barrier/actions/workflows/ci.yml)
 [![Lean 4.36.0](https://img.shields.io/badge/Lean-4.36.0-blue.svg)](https://leanprover-community.github.io/)
 [![Dependencies](https://img.shields.io/badge/dependencies-zero-brightgreen.svg)](#lean-4-formalization)
 [![Sorry Count](https://img.shields.io/badge/sorry-0-brightgreen.svg)](#lean-4-formalization)
 [![License](https://img.shields.io/badge/License-Apache_2.0-orange.svg)](LICENSE)
 
-[**Paper (PDF)**](paper/main.pdf) &bull; [**LaTeX Source**](paper/main.tex) &bull; [**Lean 4 Modules**](B05Lean/) &bull; [**Python Suites**](verification/) &bull; [**Citation**](CITATION.cff)
+[**Preprint (DOI)**](https://doi.org/10.5281/zenodo.25261376) &bull; [**Paper (PDF)**](paper/main.pdf) &bull; [**LaTeX Source**](paper/main.tex) &bull; [**Lean 4 Modules**](B05Lean/) &bull; [**Python Suites**](verification/) &bull; [**Citation**](CITATION.cff)
 
 </div>
 
