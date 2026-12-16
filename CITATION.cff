@@ -5,7 +5,9 @@ authors:
   - family-names: Wang
     given-names: Quanzhi
     email: mrhwrn120504@gmail.com
-date-released: 2026-12-08
+date-released: 2026-12-16
+version: "1.2.1"
+repository-code: "https://github.com/mrhwrn0504/MST-Stabilization-Barrier"
 license: Apache-2.0
 keywords:
   - floor-operation
