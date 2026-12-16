@@ -1087,4 +1087,42 @@ theorem idem_right_shear_mod_h (h g0 a0 b0 K : Int) (hdet : h * b0 - g0 * a0 = 1
   dsimp only
   refine ⟨?_, ?_, ?_, ?_, ⟨g0 + K * h, rfl⟩, ⟨b0 + K * a0, rfl⟩⟩ <;> grind
 
+/-! ### 13. v1.3.0 Non-Freezing Cores: Near-Balanced Rational Identity & Depth-d Coupling Bound -/
+
+/-- **Theorem (Two-Step Near-Balanced Polynomial Division Core)**:
+    For any integers `c, pLead, x, Q, Qrest, P` with `P = pLead * x * Q + P1` (wait: exact two-step
+    elimination of degrees `d+1` and `d`), writing `P1 = c * P - pLead * x * Q` and
+    `R = c * P1 - p1Lead * Q`, we have the exact identity
+    `c^2 * P = (c * pLead * x + p1Lead) * Q + R`. -/
+theorem near_balanced_rational_decomp (c pLead p1Lead x P Q : Int) :
+    let P1 := c * P - pLead * x * Q
+    let R := c * P1 - p1Lead * Q
+    c * c * P = (c * pLead * x + p1Lead) * Q + R := by
+  dsimp only
+  grind
+
+/-- Exact upper-bound recurrence for the effective lower-triangular coupling matrix
+    `C = (I - A)^{-1} A` of a depth-`d` nested linear floor:
+    `C_bound A 0 = A`, `C_bound A (k + 1) = A + A * ∑_{s=0}^{k} C_bound A s`. -/
+def couplingSumBound (A : Nat) : Nat → Nat
+  | 0 => A
+  | k + 1 => A + A * couplingSumBound A k + couplingSumBound A k
+
+/-- **Theorem (Depth-`d` Lower-Triangular Coupling Geometric Bound)**:
+    The cumulative sum `S_k` of the first `k + 1` off-diagonal layers of `C = (I - A)^{-1} A`
+    satisfies `couplingSumBound A k + 1 = (A + 1) ^ (k + 1)`, so every effective coupling
+    entry satisfies `|c_{j,i}| ≤ (A + 1)^(j - i) - 1 < (A + 1)^d`. -/
+theorem depth_d_coupling_bound (A : Nat) :
+    ∀ k : Nat, couplingSumBound A k + 1 = (A + 1) ^ (k + 1) := by
+  intro k
+  induction k with
+  | zero =>
+    simp [couplingSumBound]
+  | succ k ih =>
+    dsimp [couplingSumBound]
+    rw [Nat.pow_succ]
+    have hmul : (A + 1) ^ (k + 1) * (A + 1) = (couplingSumBound A k + 1) * (A + 1) := by
+      rw [ih]
+    grind
+
 end B05Lean

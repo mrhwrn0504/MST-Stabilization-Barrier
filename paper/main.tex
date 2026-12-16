@@ -42,9 +42,9 @@
 We study the worst-case deterministic arithmetic step complexity $T_B(n)$ of complete integer linear factorization of quadratic polynomials $aX^2+bX+c$ ($|a|,|b|,|c|<2^n$, $n$ unknown) and bit-parity $\mathrm{PARITY}_n(x)$ in the unit-cost integer computation-tree model $\MB$ of Mansour, Schieber, and Tiwari~\cite{MST91gcd,MST91floor} over $\{+,-,\times,<,=,>,\lfloor u/v\rfloor,\mathrm{div}_{\mathrm{exact}}\}$ with free constants $\{0,1\}$, where unrestricted complexity remains open within $\Omega(\sqrt{\log n}) \le T_B(n) \le O(\sqrt{n})$. We establish five sets of results:
 (1)~\emph{Closed nested-floor $\Omega(\log n)$ and unrestricted $\Omega(\sqrt{\log n})$ bounds:} a divisor-side depth-$r$ lower bound $T_B(n)\ge(\log_2 n)/(r+1)-O(1)$ and a generalized degree-excess / sparse-denominator bound $\log_2 n \le \sum_{j=1}^f \log_2(1+\lfloor\Delta_j/\ell_j\rfloor)+O(T)$ (closing unbounded-depth balanced-degree trees to $\Omega(\log n)$ and yielding unrestricted $T_B(n)\ge 2\sqrt{\log_2 n}-O(1)$ for \emph{both} problems), an $\Omega(\log n)$ bound for unbounded-depth standard Euclidean chains, and a direct full-output bound $\log_2 n\le C(T+1)2^r$ on fixed-discriminant $\IDEM_n$;
 (2)~\emph{Exact $2^{\Omega(T^2)}$ stabilization barriers:} an explicit congruence-stabilization modulus obstruction ($\log_2 L\ge 2^{\Omega(T^2)}$), a Pure Case-B remainder-powering obstruction, a reversed-jet $[t^1]$ bitlength blow-up ($2^{\Omega(T^2)}$ in depth $O(T)$), and $O(\log n)$ recovery for fixed-shift and coupled-shift Thue--Morse sandwiches;
-(3)~\emph{$\mathrm{PARITY}_n$ real-floor bounds, $O(\sqrt n)$ upper bound, and free-constant collapse:} unconditional $\Omega(n/\log n)$ (parallel) and $\Omega(\sqrt n)$ (adaptive) lower bounds for arbitrary-real linear floors, a uniform $O(\sqrt n)$ $\MB$ upper bound via S35 power lookup, and a \emph{constant-oblivious barrier} showing that free $n$-dependent integer constants collapse every Boolean function to $O(1)$ $\MB$ steps;
+(3)~\emph{$\mathrm{PARITY}_n$ non-freezing real/rational floor bounds, $O(\sqrt n)$ upper bound, and free-constant collapse:} unconditional $\Omega(n/\log n)$ (parallel) and $\Omega(\sqrt n)$ (adaptive) lower bounds for arbitrary-real linear floors and for near-balanced variable-divisor rational floors ($\deg P_i\le\deg Q_i+1$, $D\le 2^{\eta n/2}$, $H\le 2^{n/4}$), an arbitrary depth-$d$ nested real linear-floor bound $k=\Omega(n/(d^4\log(Adn/\rho)))$ via $\T^d$ Fourier factorization, a uniform $O(\sqrt n)$ $\MB$ upper bound via S35 power lookup, and a \emph{constant-oblivious barrier} showing that free $n$-dependent integer constants collapse every Boolean function to $O(1)$ $\MB$ steps;
 (4)~\emph{First Ideal Entry bounds on $\IDEM_n$:} an unconditional $T\ge\frac{n}{5\log_2 6}-O(1)$ lower bound for floor-free trees with unrestricted $\mathrm{div}_{\mathrm{exact}}$ and a $\le D/h$ prime-$h$ right-shear alignment dichotomy; and
-(5)~\emph{Zero-dependency Lean~4.36.0 verification:} $10$ modules ($123$ public theorems, $0$ \texttt{sorry}, $68$ CI axiom-audited declarations) machine-checking the discrete algebraic, floor-stabilization, valuation, truth-table, convex-combination, and counterexample cores, paired with exact-arithmetic Python test suites.
+(5)~\emph{Zero-dependency Lean~4.36.0 verification:} $10$ modules ($125$ public theorems, $0$ \texttt{sorry}, $70$ CI axiom-audited declarations) machine-checking the discrete algebraic, floor-stabilization, valuation, truth-table, convex-combination, rational-decomposition, coupling-bound, and counterexample cores, paired with exact-arithmetic Python test suites.
 \end{abstract}
 
 % ==============================================================================
@@ -67,7 +67,7 @@ Thm.~\ref{thm:divisor-depth-lb}(2) & Degree-excess / unrestricted $\MB$ (both) &
 Thm.~\ref{thm:euclidean-chain-lb} & Unbounded-depth standard Euclidean chains & $T_B(n)=\Omega(\log n)$ & Sec.~\ref{sec:nested} \\
 Thm.~\ref{thm:idem-direct-lb} & Direct $\IDEM_n$ full output (depth $r$) & $\log_2 n\le C(T+1)2^r$ & Sec.~\ref{sec:nested} \\
 Thms.~\ref{thm:barrier}, \ref{thm:pure-caseB-blowup}, \ref{thm:p02-reversed-jet-blowup} & Stabilization / Pure Case-B / Reversed-Jet & $2^{\Omega(T^2)}$ modulus \& jet blow-up & Sec.~\ref{sec:barrier} \\
-Thms.~\ref{thm:parity-lb}--\ref{thm:parity-ub} & $\mathrm{PARITY}_n$ real-floor LB \& uniform UB & $\Omega(n/\log n)$ (par.), $\Omega(\sqrt{n})$ (adapt.), $O(\sqrt{n})$ UB & Sec.~\ref{sec:parity} \\
+Thms.~\ref{thm:parity-lb}--\ref{thm:parity-ub} & $\mathrm{PARITY}_n$ real, rational \& depth-$d$ floors; UB & $\Omega(n/\log n)$, $\Omega(\sqrt n)$, $\Omega(n/(d^4\log(Adn)))$; $O(\sqrt n)$ UB & Sec.~\ref{sec:parity} \\
 Thm.~\ref{thm:free-constant-collapse} & Non-uniform $\MB$ with free integer constants & $O(1)$ for every Boolean $f$ (constant-oblivious barrier) & Sec.~\ref{sec:parity} \\
 Thm.~\ref{thm:idem-exact-div-only-lb} \& Prop.~\ref{prop:idem-h-unit-alignment} & Floor-free $\mathrm{div}_{\mathrm{exact}}$ $\IDEM_n$ \& prime-$h$ shear & $T\ge\frac{n}{5\log_2 6}-O(1)$; $h$-unit hits $\le D/h$ & Sec.~\ref{sec:lean} \\
 Thms.~\ref{thm:tm-sandwich-log-recovery}--\ref{thm:tm-unknown-shift-recovery} & Fixed \& coupled-shift Thue--Morse sandwiches & Direct $O(\log n)$ recovery algorithms & App.~\ref{app:tm-sandwich} \\
@@ -676,6 +676,54 @@ Subtracting $\frac{\rho}{2}2^n$ and taking base-$2$ logarithms yields $\eta n\le
 \emph{(2)} A depth-$T$ ternary tree has at most $3^T$ leaves, partitioning $[0,2^n)$ into monochromatic sets $S_\ell$. By pigeonhole, some leaf $\ell^*$ satisfies $|\sum_{x\in S_{\ell^*}}(-1)^{s_2(x)}|\ge 3^{-T}2^n$. Along path $\ell^*$, the at most $T$ degree-$2^T$ polynomial comparisons split $[0,2^n)$ into at most $T2^T+1$ intervals, and the at most $k\le T$ linear-floor outcomes fix a single pattern $v^*\in\{0,1\}^k$. Repeating the proof of part~(1) for the indicator $\Psi(b)=\mathbf 1_{b=v^*}\in\{0,1\}$ (whose multilinear extension $\prod_{i\in\mathcal J_1}\frac{1+(-1)^{v_i^*}P(t_i(x))}{2}$ lies in $[0,1]$ everywhere and has Walsh--Fourier $\ell^1$ norm $1$) on each of the at most $T2^T+1$ intervals with $\rho=3^{-T}$ and $M=\lceil 40T\cdot 3^T\rceil$ gives $\eta n\le k_2\log_2 M+O(T\log T)\le(\log_2 3)T^2+O(T\log T)$, whence $T\ge\sqrt{\eta/\log_2 3}\,\sqrt{n}-O(\log n)$.
 \end{proof}
 
+\begin{theorem}[Near-balanced variable-divisor rational floors for $\mathrm{PARITY}_n$; Lean core~\texttt{near\_balanced\_rational\_decomp}]\label{thm:near-balanced-rational-floor}
+Let $n\ge4$, $D\ge1$, $H\ge1$, and let $P_1,\dots,P_k,Q_1,\dots,Q_k\in\Z[x]$ satisfy $Q_i\not\equiv0$, $\deg Q_i\le D$, $\deg P_i\le\deg Q_i+1$, and $\|P_i\|_1,\|Q_i\|_1\le H$. Put $b_i(x):=\lfloor P_i(x)/Q_i(x)\rfloor\bmod2$ on the dyadic half-interval $I_n:=[2^{n-1},2^n)$ (where $s_2(x)=1+s_2(x-2^{n-1})$).
+\begin{enumerate}
+\item \emph{(Parallel.)} If a Boolean function $\Phi(b_1,\dots,b_k)\in\{\pm1\}$ achieves correlation $\ge\rho>0$ with $(-1)^{s_2(x)}$ on $I_n$, and $32MH^3<2^n$ where $M:=\lceil 40k/\rho\rceil$, then
+\[
+\eta(n-1)\le k\log_2\!\left(\frac{C_0(k+2)}{\rho}\right)+\log_2(D+2)+O\!\left(\log\frac{k+2}{\rho}\right).
+\]
+In particular, for $D\le 2^{\eta n/2}$, $H\le 2^{n/4}$, and fixed $\rho>0$, $k=\Omega(n/\log n)$—an exponential improvement over the $\frac12\log_2 n$ stabilization bound of Theorem~\ref{thm:divisor-depth-lb}(1) even when both divisor $Q_i(x)\sim 2^{Dn}$ and quotient $q_i(x)\sim 2^n$ are huge.
+\item \emph{(Adaptive.)} Any depth-$T$ adaptive ternary decision tree computing $\mathrm{PARITY}_n$ on $I_n$ using near-balanced variable-divisor rational floor bits ($\deg P_t\le\deg Q_t+1$, $\deg Q_t\le D\le 2^{\eta n/2}$, $\|P_t\|_1,\|Q_t\|_1\le H\le 2^{n/5}$) and degree-$2^T$ polynomial comparisons satisfies $T=\Omega(\sqrt n)$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Write $Q_i(x)=c_ix^{d_i}+\widetilde Q_i(x)$ ($c_i\in\Z\setminus\{0\}$). Two-step polynomial division (Lean~\texttt{near\_balanced\_rational\_decomp}) gives
+\[
+\frac{P_i(x)}{Q_i(x)}=\alpha_i x+\beta_i+\frac{R_i(x)}{c_i^2 Q_i(x)},
+\]
+with $\deg R_i\le d_i-1$ and $\|R_i\|_1\le 4H^3$. Since $2^{n-1}\ge 2H$, every $x\in I_n$ satisfies $|Q_i(x)|\ge\frac12 x^{d_i}$, hence $|R_i(x)/(c_i^2Q_i(x))|\le 8H^3/x\le 16H^3/2^n<\frac{1}{2M}$. Partition $\{1,\dots,k\}$ into major and minor arcs for $\gamma_i=\alpha_i/2$ as in Theorem~\ref{thm:parallel-linear-floor} (with $2^{n-1}$ replacing $2^n$). On the minor-arc good set $x\in I_n\setminus E$, every $i\in\mathcal J_1$ satisfies $\operatorname{dist}(\alpha_i x+\beta_i,\Z)>\frac{1}{2M}$, so the tail cannot cross an integer and $\lfloor P_i(x)/Q_i(x)\rfloor=\lfloor\alpha_i x+\beta_i\rfloor$ identically. On each major-arc residue class $x=r+h_iu$, $P_i(x)/Q_i(x)-2a_iu$ lies in an interval of length $<2M+1$; for each of the at most $2M+2$ integers $m$ in that range, $P_i(r+h_iu)-(2a_iu+m)Q_i(r+h_iu)=0$ has at most $D+1$ roots (unless identically zero), giving at most $(2M+2)(D+1)$ transitions per residue class and $K_2\le M^{k_2}(k_2(2M+2)(D+1)+1)$ cells in total. Applying the exact convex-combination and Gel'fond steps of Theorem~\ref{thm:parallel-linear-floor} yields parts~(1) and~(2).
+\end{proof}
+
+\begin{theorem}[Arbitrary depth-$d$ nested real linear floors on $\T^d$; Lean core~\texttt{depth\_d\_coupling\_bound}]\label{thm:depth-d-nested-linear-floor}
+Fix any depth $d\ge1$ and coupling bound $A\ge1$. Consider $k$ depth-$d$ nested arbitrary-real linear floor bits $b^{(s)}(x):=y_d^{(s)}(x)\bmod2$ ($s=1,\dots,k$), where each $b^{(s)}$ is defined recursively by
+\[
+y_j(x):=\left\lfloor\sum_{i=1}^{j-1}\alpha_{j,i}\,y_i(x)+\beta_j x+\gamma_j\right\rfloor\qquad(1\le j\le d),
+\]
+with arbitrary real $\beta_j,\gamma_j\in\R$ and $|\alpha_{j,i}|\le A$.
+\begin{enumerate}
+\item \emph{(Parallel.)} If a Boolean combination $\Phi(b^{(1)},\dots,b^{(k)})\in\{\pm1\}$ achieves correlation $\ge\rho>0$ with $(-1)^{s_2(x)}$ on $[0,2^n)$, then
+\[
+\eta n\le C\,k\,d^4\log_2\!\left(\frac{Ad(k+2)}{\rho}\right)+O\!\left(d^4\log\frac{Ad(k+2)}{\rho}\right),
+\]
+whence $k=\Omega\bigl(n/(d^4\log(Adn/\rho))\bigr)$.
+\item \emph{(Adaptive.)} Any depth-$T$ adaptive ternary decision tree computing $\mathrm{PARITY}_n$ using depth-$d$ nested arbitrary-real linear floor bits ($|\alpha_{j,i}|\le A$) and degree-$2^T$ polynomial comparisons satisfies $T=\Omega\bigl(\min(\sqrt n/d^2,\,n/(d^4\log(Adn)))\bigr)$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+For each nested floor, let $C=(c_{j,i})_{1\le i<j\le d}$ be the effective lower-triangular coupling matrix $c_{j,i}=\alpha_{j,i}+\sum_{i<s<j}\alpha_{j,s}c_{s,i}$; by induction (Lean~\texttt{depth\_d\_coupling\_bound}), $|c_{j,i}|<(A+1)^d$. Define the pure linear coordinates $L_1(x)=\beta_1 x+\gamma_1$, $L_j(x)=\beta_j x+\gamma_j+\sum_{i<j}\alpha_{j,i}L_i(x)$, and the $1$-periodic maps $\phi_j(t_1,\dots,t_j):=\{t_j-\sum_{i<j}c_{j,i}\phi_i\}$ on $\T^d$. Inducting on $j$ gives $y_j(x)=L_j(x)-\phi_j-\sum_{i<j}c_{j,i}\phi_i$, and therefore $(-1)^{b(x)}=G^{(d)}(L_1(x),\dots,L_{d-1}(x),\frac12L_d(x))$ identically, where $G^{(d)}(t_1,\dots,t_d):=g(t_d-\frac12\sum_{i=1}^{d-1}c_{d,i}\phi_i)$.
+
+Integrating $\widehat{G^{(d)}}(m_1,\dots,m_d)$ from $t_d$ down to $t_1$ via the change of variables $w_j=t_j-\sum_{i<j}c_{j,i}\phi_i$ factors the $d$-dimensional Fourier coefficient exactly into $d$ elementary $1$-dimensional integrals:
+\[
+\bigl|\widehat{G^{(d)}}(m_1,\dots,m_d)\bigr|
+\le\frac{2}{\pi|m_d|}\prod_{j=1}^{d-1}\min\!\left(1,\frac{1}{\pi|m_j+\Lambda_j(m_{j+1},\dots,m_d)|}\right)
+\quad(m_d\text{ odd}),
+\]
+where $\Lambda_j=\frac12c_{d,j}m_d+\sum_{s=j+1}^{d-1}c_{s,j}m_s$. Convolving $G^{(d)}$ with the $d$-dimensional product cosine kernel $K_{r_1,\dots,r_d}(s_1,\dots,s_d)=\prod_{j=1}^d K_{r_j}(s_j)$ produces $P^{(d)}$ with $|P^{(d)}|\le1$ everywhere, $\|\widehat{P^{(d)}}\|_1\le (O(d^2\log(AdM)))^d$, and exponential tail decay outside the $\delta_j$-neighborhoods of the $d$ discontinuity hypersurfaces (with $\delta_j=\delta/(2d(A+1)^d)^{d-j}$).
+
+For each floor's frequency vector $\vec\omega=(\theta_1,\dots,\theta_{d-1},\frac12\theta_d)\in\R^d$, test the $d$-dimensional Diophantine non-resonance condition $\|\vec m\cdot\vec\omega\|\ge(2B_d+1)^d/2^n$ on $\|\vec m\|_\infty\le B_d=(AdM)^{O(d^2)}$. Whenever a resonance $\vec m\ne0$ occurs with largest nonzero index $s$, splitting into at most $B_d$ residue classes mod $|m_s|$ and $O(B_d^{d+1})$ slow-drift intervals eliminates $\theta_s$ as a rational linear combination of $(\theta_1,\dots,\theta_{s-1})$, strictly reducing torus dimension $d\mapsto d-1$. After at most $d$ reductions, every floor is either constant or non-resonant on $\T^{d'}$ ($d'\le d$), with cell-splitting cost $B_d^{O(d^2)}$ per floor. Applying the Boolean convex-combination bound (Lean~\texttt{boolean\_convex\_combination\_bound}) and Lemma~\ref{lem:gelfond-interval} yields $\eta n\le Ckd^4\log_2(Ad(k+2)/\rho)+O(d^4\log(Ad(k+2)/\rho))$, proving~(1); setting $\rho=3^{-T}$ and $k\le T$ as in Theorem~\ref{thm:parallel-linear-floor}(2) yields~(2).
+\end{proof}
+
 \begin{remark}[Scope of the branchwise hybrid argument]
 The modulus is path-dependent and is used only to describe one
 residue-class cell. The proof bounds the exponential sum on each such
@@ -1046,7 +1094,7 @@ The repository includes experiments with lacunary bounded-quotient words and the
 \section{Machine Verification in Lean~4 and Open Frontier}\label{sec:lean}
 % ==============================================================================
 
-The repository contains $10$ Lean~4.36.0 modules ($123$ public theorems in total) with \emph{zero external dependencies}; CI builds the entire library, checks for zero \texttt{sorry}, and runs \texttt{\#print axioms} on $68$ core declarations across all $10$ modules (confirming zero \texttt{sorryAx} and only standard Lean kernel axioms). These formalizations machine-check the exact algebraic identities, mathematical floor stabilization (\texttt{Int.fdiv}), uniform even-prefix scale selection, four primitive GCD extractions, Thue--Morse all-interval cancellation, inner-product base-digit packing, truth-table bit extraction, Boolean multilinear convex-combination bounds, $\IDEM_n$ grid-chart size and right-shear ideal identities, witness theorems, valuation/ideal transition rules, and counterexamples listed below; the asymptotic complexity proofs (Theorems~\ref{thm:divisor-depth-lb}--\ref{thm:idem-direct-lb}, \ref{thm:parity-lb}--\ref{thm:free-constant-collapse}, \ref{thm:idem-exact-div-only-lb}) are analytic and verified by exact-arithmetic Python test suites.
+The repository contains $10$ Lean~4.36.0 modules ($125$ public theorems in total) with \emph{zero external dependencies}; CI builds the entire library, checks for zero \texttt{sorry}, and runs \texttt{\#print axioms} on $70$ core declarations across all $10$ modules (confirming zero \texttt{sorryAx} and only standard Lean kernel axioms). These formalizations machine-check the exact algebraic identities, mathematical floor stabilization (\texttt{Int.fdiv}), uniform even-prefix scale selection, four primitive GCD extractions, Thue--Morse all-interval cancellation, inner-product base-digit packing, truth-table bit extraction, Boolean multilinear convex-combination bounds, near-balanced rational decomposition, depth-$d$ coupling bounds, $\IDEM_n$ grid-chart size and right-shear ideal identities, witness theorems, valuation/ideal transition rules, and counterexamples listed below; the asymptotic complexity proofs (Theorems~\ref{thm:divisor-depth-lb}--\ref{thm:idem-direct-lb}, \ref{thm:parity-lb}--\ref{thm:free-constant-collapse}, \ref{thm:idem-exact-div-only-lb}) are analytic and verified by exact-arithmetic Python test suites.
 
 \begin{center}
 \begin{tabular}{@{}lll@{}}
@@ -1062,7 +1110,7 @@ Lean~4 Module & Key Axiom-Audited Theorems & Paper Reference \\
 \texttt{S227\_BarrierInvariants.lean} & \texttt{s225\_line1009\_counterexample}, \texttt{s227\_consecutive\_gcd}, \texttt{s234\_primitivity\_invariant}, \texttt{s202\_exact\_freeze} & Theorem~\ref{thm:upper} \\
 \texttt{Step1ParityAndCarry.lean} & \texttt{batch\_legendre\_carry\_cancellation}, \texttt{tmTable\_bit}, \texttt{mul\_free\_affine\_tail\_freeze}, \texttt{popcount\_mul\_pow2\_sub\_one} & Thms.~\ref{thm:divisor-depth-lb}, \ref{thm:parity-lb}--\ref{thm:parity-ub} \\
 \texttt{AuditClosures.lean} & \texttt{square\_witness\_between\_consec\_squares}, \texttt{idem\_gcd\_coprime\_iff}, \texttt{idem\_lower/upper\_shear\_coords}, \texttt{round6\_four\_remainder\_identities}, \texttt{pure\_caseB\_remainder\_powering}, \texttt{p02\_chained\_quotient\_step}, \texttt{factor\_sensitive\_exponent\_bound} & Thms.~\ref{thm:pure-caseB-blowup}--\ref{thm:idem-direct-lb}, Sec.~\ref{sec:lean} \\
-\texttt{FormallyVerifiedTheorems.lean} & \texttt{floor\_poly\_stabilize\_on\_multiples}, \texttt{uniform\_even\_prefix\_scale}, \texttt{four\_gcd\_extractions}, \texttt{constant\_divisor\_floor\_freeze}, \texttt{pure\_caseB\_necessary\_period}, \texttt{tmSign\_interval\_bound}, \texttt{vh\_exact\_div}, \texttt{vh\_floor\_unit\_divisor\_iff}, \texttt{ip\_packing\_parity}, \texttt{truth\_table\_bit\_extract}, \texttt{boolean\_convex\_combination\_bound}, \texttt{idem\_grid\_chart\_size\_bound}, \texttt{idem\_right\_shear\_mod\_h} & Lemma~\ref{lem:ip-packing}, Thms.~\ref{thm:parallel-linear-floor}, \ref{thm:free-constant-collapse}, \ref{thm:idem-exact-div-only-lb}, Prop.~\ref{prop:idem-h-unit-alignment} \\
+\texttt{FormallyVerifiedTheorems.lean} & \texttt{floor\_poly\_stabilize\_on\_multiples}, \texttt{uniform\_even\_prefix\_scale}, \texttt{four\_gcd\_extractions}, \texttt{constant\_divisor\_floor\_freeze}, \texttt{pure\_caseB\_necessary\_period}, \texttt{tmSign\_interval\_bound}, \texttt{vh\_exact\_div}, \texttt{vh\_floor\_unit\_divisor\_iff}, \texttt{ip\_packing\_parity}, \texttt{truth\_table\_bit\_extract}, \texttt{boolean\_convex\_combination\_bound}, \texttt{idem\_grid\_chart\_size\_bound}, \texttt{idem\_right\_shear\_mod\_h}, \texttt{near\_balanced\_rational\_decomp}, \texttt{depth\_d\_coupling\_bound} & Lemma~\ref{lem:ip-packing}, Thms.~\ref{thm:parallel-linear-floor}--\ref{thm:depth-d-nested-linear-floor}, \ref{thm:free-constant-collapse}, \ref{thm:idem-exact-div-only-lb}, Prop.~\ref{prop:idem-h-unit-alignment} \\
 \bottomrule
 \end{tabular}
 \end{center}
